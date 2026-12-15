@@ -10,6 +10,7 @@ interface NormalizedPoint {
 
 export interface SignaturePadProps {
   onChange?: (pngDataUrl: string | null) => void;
+  onClear?: () => void;
   label?: string;
   clearLabel?: string;
   placeholder?: string;
@@ -22,6 +23,7 @@ export interface SignaturePadProps {
  */
 export function SignaturePad({
   onChange,
+  onClear,
   label = uiText.signature.label,
   clearLabel = uiText.signature.clear,
   placeholder = uiText.signature.placeholder,
@@ -157,6 +159,7 @@ export function SignaturePad({
     setHasSignature(false);
     redrawScreen();
     onChange?.(null);
+    onClear?.();
   };
 
   return (

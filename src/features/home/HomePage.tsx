@@ -18,6 +18,8 @@ interface TelemetrySystem {
   secondaryVal: string;
   secondaryUnit: string;
   nominal: string;
+  progressLabel: string;
+  progress: number;
 }
 
 export interface HomePageProps {
@@ -118,6 +120,19 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   <span className="ltr-val">{activeSystem.secondaryVal}</span>
                   <span className="telemetry-gauge-unit ltr-val">{activeSystem.secondaryUnit}</span>
                 </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="tele-prog-meta">
+                <span>{activeSystem.progressLabel}</span>
+                <span className="font-mono tabular ltr-val">{activeSystem.progress}%</span>
+              </div>
+              <div className="u-inset-sm prog-track">
+                <div
+                  className="prog-fill"
+                  style={{ width: `${activeSystem.progress}%` }}
+                />
               </div>
             </div>
 

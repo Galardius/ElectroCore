@@ -43,6 +43,126 @@
   gap: var(--space-md);
 }
 
+.view-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+}
+
+.view-switcher-tab {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--ease-surface), background var(--ease-surface), border-color var(--ease-surface), box-shadow var(--ease-surface);
+}
+
+.view-switcher-tab:hover {
+  color: var(--text-primary);
+}
+
+.view-switcher-tab.active {
+  background: var(--bg-surface);
+  color: var(--accent-orange);
+  font-weight: 600;
+  border-color: var(--border-hairline);
+  box-shadow: var(--neu-raised-sm);
+}
+
+.breadcrumb-bar {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.breadcrumb-trail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.breadcrumb-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--ease-surface);
+}
+
+.breadcrumb-link:hover {
+  color: var(--accent-orange);
+}
+
+.breadcrumb-sep {
+  color: var(--text-muted);
+}
+
+.breadcrumb-current {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.equipment-groups-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-md);
+}
+
+.equipment-group-card {
+  padding: var(--space-lg);
+  text-align: right;
+  cursor: pointer;
+  display: grid;
+  gap: var(--space-md);
+  font-family: var(--font-sans);
+}
+
+.equipment-group-card:hover {
+  border-color: rgba(255, 94, 26, 0.4);
+  transform: translateY(-1px);
+}
+
+.equipment-group-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.equipment-group-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.equipment-group-pill {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .category-pills {
   display: flex;
   flex-wrap: wrap;

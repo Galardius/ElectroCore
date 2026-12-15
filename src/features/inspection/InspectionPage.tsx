@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import checklistsData from '../../data/checklists.json';
 import type { ChecklistTemplate } from '../../domain/types';
 import { SignaturePad } from '../../shared/SignaturePad';
+import { Toast } from '../../shared/Toast';
 import './InspectionPage.css';
 
 type CheckStatus = 'pass' | 'fail';
@@ -37,12 +38,25 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
   const [techId, setTechId] = useState('');
   const [notes, setNotes] = useState('');
   const [signaturePng, setSignaturePng] = useState<string | null>(null);
+  const [sigResetKey, setSigResetKey] = useState(0);
+  const [toast, setToast] = useState<{ message: string; visible: boolean }>({
+    message: '',
+    visible: false,
+  });
   const [statusesByTemplate, setStatusesByTemplate] = useState<
     Record<string, Record<number, CheckStatus>>
   >({});
   const [inspectionTimestamp] = useState<string>(() =>
     formatCurrentDateTime(new Date()),
   );
+
+  const showToast = useCallback((message: string) => {
+    setToast({ message, visible: true });
+  }, []);
+
+  const hideToast = useCallback(() => {
+    setToast((prev) => ({ ...prev, visible: false }));
+  }, []);
 
   const formSectionRef = useRef<HTMLDivElement | null>(null);
   const previewSectionRef = useRef<HTMLDivElement | null>(null);
@@ -73,6 +87,27 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
     formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleResetForm = () => {
+    setTechName('');
+    setTechId('');
+    setNotes('');
+    setSignaturePng(null);
+    setSigResetKey((prev) => prev + 1);
+    if (activeTemplate) {
+      setStatusesByTemplate((prev) => {
+        const next = { ...prev };
+        delete next[activeTemplate.id];
+        return next;
+      });
+    }
+    showToast(uiText.inspection.toast.formReset);
+  };
+
+  const handlePrint = () => {
+    showToast(uiText.inspection.toast.printLaunched);
+    window.print();
+  };
+
   if (!activeTemplate) {
     return null;
   }
@@ -96,7 +131,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
           <button
             type="button"
             className="btn-primary"
-            onClick={() => window.print()}
+            onClick={handlePrint}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="6 9 6 2 18 2 18 9" />
@@ -215,20 +250,33 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
             />
           </div>
 
-          <SignaturePad onChange={setSignaturePng} />
+          <SignaturePad
+            key={sigResetKey}
+            onChange={setSignaturePng}
+            onClear={() => showToast(uiText.inspection.toast.signatureCleared)}
+          />
 
           <div className="inspection-form-footer">
-            <button
-              type="button"
-              className="btn-neu mobile-preview-btn"
-              onClick={scrollToPreview}
-            >
-              {uiText.inspection.previewJump}
-            </button>
+            <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn-neu"
+                onClick={handleResetForm}
+              >
+                {uiText.inspection.resetButton}
+              </button>
+              <button
+                type="button"
+                className="btn-neu mobile-preview-btn"
+                onClick={scrollToPreview}
+              >
+                {uiText.inspection.previewJump}
+              </button>
+            </div>
             <button
               type="button"
               className="btn-primary"
-              onClick={() => window.print()}
+              onClick={handlePrint}
             >
               {uiText.inspection.printButton}
             </button>
@@ -373,6 +421,8 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
           </article>
         </div>
       </div>
+
+      <Toast message={toast.message} visible={toast.visible} onHide={hideToast} />
     </div>
   );
 }

@@ -239,3 +239,35 @@ body {
   pointer-events: none;
   white-space: nowrap;
 }
+
+/* Neumorphic Toast Notification */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity var(--ease-surface), transform var(--ease-surface);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  .toast {
+    bottom: calc(var(--dock-height) + 12px);
+    left: 14px;
+    right: 14px;
+  }
+}

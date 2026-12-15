@@ -7,8 +7,18 @@ import './EquipmentPage.css';
 const ITEMS = equipmentData as EquipmentItem[];
 const ALL_DOMAIN = '__all__';
 
+type CatalogViewMode = 'byType' | 'byDept' | 'all';
+
+interface EquipmentGroupSummary {
+  name: string;
+  count: number;
+  totalQty: number;
+}
+
 export function EquipmentPage() {
   const [query, setQuery] = useState('');
+  const [viewMode, setViewMode] = useState<CatalogViewMode>('byType');
+  const [drillValue, setDrillValue] = useState<string | null>(null);
   const [selectedDomain, setSelectedDomain] = useState<string>(ALL_DOMAIN);
 
   const domains = useMemo(() => {
@@ -21,17 +31,13 @@ export function EquipmentPage() {
     return Array.from(unique);
   }, []);
 
-  const filteredItems = useMemo(() => {
+  const searchFilteredItems = useMemo(() => {
     const normalized = query.trim().toLowerCase();
+    if (!normalized) {
+      return ITEMS;
+    }
 
     return ITEMS.filter((item) => {
-      if (selectedDomain !== ALL_DOMAIN && item.domain !== selectedDomain) {
-        return false;
-      }
-      if (!normalized) {
-        return true;
-      }
-
       const haystack = [
         item.name,
         item.notes,
@@ -45,7 +51,53 @@ export function EquipmentPage() {
 
       return haystack.includes(normalized);
     });
-  }, [query, selectedDomain]);
+  }, [query]);
+
+  const groupedSummaries = useMemo<EquipmentGroupSummary[]>(() => {
+    if (viewMode === 'all') return [];
+
+    const map = new Map<string, EquipmentGroupSummary>();
+    for (const item of searchFilteredItems) {
+      const key = (viewMode === 'byType' ? item.domain : item.dept).trim();
+      if (!key) continue;
+      const existing = map.get(key);
+      if (existing) {
+        existing.count += 1;
+        existing.totalQty += item.qty;
+      } else {
+        map.set(key, { name: key, count: 1, totalQty: item.qty });
+      }
+    }
+
+    return Array.from(map.values());
+  }, [searchFilteredItems, viewMode]);
+
+  const filteredItems = useMemo(() => {
+    if (viewMode === 'byType' && drillValue) {
+      return searchFilteredItems.filter((item) => item.domain === drillValue);
+    }
+    if (viewMode === 'byDept' && drillValue) {
+      return searchFilteredItems.filter((item) => item.dept === drillValue);
+    }
+    if (viewMode === 'all' && selectedDomain !== ALL_DOMAIN) {
+      return searchFilteredItems.filter((item) => item.domain === selectedDomain);
+    }
+    return searchFilteredItems;
+  }, [searchFilteredItems, viewMode, drillValue, selectedDomain]);
+
+  const handleViewChange = (nextView: CatalogViewMode) => {
+    setViewMode(nextView);
+    setDrillValue(null);
+  };
+
+  const activeViewLabel =
+    viewMode === 'byType'
+      ? uiText.equipment.views.byType
+      : viewMode === 'byDept'
+        ? uiText.equipment.views.byDept
+        : uiText.equipment.views.all;
+
+  const showGroupGrid = viewMode !== 'all' && drillValue === null;
 
   return (
     <div className="equipment-page">
@@ -62,6 +114,21 @@ export function EquipmentPage() {
       </div>
 
       <section className="u-card equipment-controls">
+        <div className="view-switcher u-inset-sm" role="tablist">
+          {(['byType', 'byDept', 'all'] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              role="tab"
+              aria-selected={viewMode === mode}
+              className={`view-switcher-tab ${viewMode === mode ? 'active' : ''}`}
+              onClick={() => handleViewChange(mode)}
+            >
+              {uiText.equipment.views[mode]}
+            </button>
+          ))}
+        </div>
+
         <div>
           <label className="f-label" htmlFor="ec-equipment-search">
             {uiText.equipment.searchLabel}
@@ -76,33 +143,89 @@ export function EquipmentPage() {
           />
         </div>
 
-        <div className="u-inset-sm category-pills" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={selectedDomain === ALL_DOMAIN}
-            className={`category-pill ${selectedDomain === ALL_DOMAIN ? 'active' : ''}`}
-            onClick={() => setSelectedDomain(ALL_DOMAIN)}
-          >
-            {uiText.equipment.allCategories}
-          </button>
-
-          {domains.map((domain) => (
+        {viewMode === 'all' && (
+          <div className="u-inset-sm category-pills" role="tablist">
             <button
-              key={domain}
               type="button"
               role="tab"
-              aria-selected={selectedDomain === domain}
-              className={`category-pill ${selectedDomain === domain ? 'active' : ''}`}
-              onClick={() => setSelectedDomain(domain)}
+              aria-selected={selectedDomain === ALL_DOMAIN}
+              className={`category-pill ${selectedDomain === ALL_DOMAIN ? 'active' : ''}`}
+              onClick={() => setSelectedDomain(ALL_DOMAIN)}
             >
-              {domain}
+              {uiText.equipment.allCategories}
             </button>
-          ))}
-        </div>
+
+            {domains.map((domain) => (
+              <button
+                key={domain}
+                type="button"
+                role="tab"
+                aria-selected={selectedDomain === domain}
+                className={`category-pill ${selectedDomain === domain ? 'active' : ''}`}
+                onClick={() => setSelectedDomain(domain)}
+              >
+                {domain}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
-      {filteredItems.length === 0 ? (
+      {viewMode !== 'all' && drillValue !== null && (
+        <nav className="u-card breadcrumb-bar" aria-label={activeViewLabel}>
+          <div className="breadcrumb-trail">
+            <button
+              type="button"
+              className="breadcrumb-link"
+              onClick={() => setDrillValue(null)}
+            >
+              {activeViewLabel}
+            </button>
+            <span className="breadcrumb-sep" aria-hidden="true">/</span>
+            <span className="breadcrumb-current">{drillValue}</span>
+          </div>
+
+          <button
+            type="button"
+            className="btn-neu"
+            onClick={() => setDrillValue(null)}
+          >
+            {uiText.equipment.backButton}
+          </button>
+        </nav>
+      )}
+
+      {showGroupGrid ? (
+        groupedSummaries.length === 0 ? (
+          <section className="u-card equipment-empty">
+            <h2 className="equipment-empty-title">{uiText.equipment.emptyTitle}</h2>
+            <p className="equipment-empty-desc">{uiText.equipment.emptyDescription}</p>
+          </section>
+        ) : (
+          <section className="equipment-groups-grid">
+            {groupedSummaries.map((group) => (
+              <button
+                key={group.name}
+                type="button"
+                className="u-card equipment-group-card"
+                onClick={() => setDrillValue(group.name)}
+              >
+                <span className="equipment-group-title">{group.name}</span>
+                <div className="equipment-group-stats">
+                  <span className="u-inset-sm equipment-group-pill">
+                    <span className="font-mono tabular ltr-val">{group.count}</span>
+                    <span>{uiText.equipment.itemsUnit}</span>
+                  </span>
+                  <span className="u-inset-sm equipment-group-pill">
+                    <span className="font-mono tabular ltr-val">{group.totalQty}</span>
+                    <span>{uiText.equipment.unitsLabel}</span>
+                  </span>
+                </div>
+              </button>
+            ))}
+          </section>
+        )
+      ) : filteredItems.length === 0 ? (
         <section className="u-card equipment-empty">
           <h2 className="equipment-empty-title">{uiText.equipment.emptyTitle}</h2>
           <p className="equipment-empty-desc">{uiText.equipment.emptyDescription}</p>
