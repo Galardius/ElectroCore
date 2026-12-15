@@ -1,0 +1,396 @@
+/* ==========================================================================
+   ElectroCore — Unified A4 Inspection Generator Styles
+   ========================================================================== */
+
+.inspection-page {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.inspection-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.inspection-heading {
+  display: grid;
+  gap: 2px;
+}
+
+.inspection-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.inspection-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.inspection-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.mobile-preview-btn {
+  display: none;
+}
+
+/* Desktop 2-column workspace: Form on Right (1st in RTL), A4 Sheet on Left (2nd in RTL) */
+.inspection-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+/* Form Panel */
+.inspection-form-card {
+  padding: var(--space-xl);
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.equip-tabs-group {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.equip-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.equip-tab {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  box-shadow: var(--neu-raised-sm);
+  cursor: pointer;
+  text-align: right;
+  display: grid;
+  gap: 4px;
+  transition: border-color var(--ease-surface), box-shadow var(--ease-press), color var(--ease-surface);
+}
+
+.equip-tab:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.equip-tab.active {
+  background: var(--bg-inset);
+  box-shadow: var(--neu-inset-sm);
+  border-color: var(--accent-orange);
+  color: var(--text-primary);
+}
+
+.equip-tab-code {
+  font-size: 10.5px;
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.equip-tab-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tech-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.checklist-section {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.checklist-items {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.checklist-row {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.checklist-item-text {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.45;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.checklist-item-idx {
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.status-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.status-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--neu-raised-sm);
+  transition: border-color var(--ease-surface), color var(--ease-surface), box-shadow var(--ease-press), background var(--ease-surface);
+}
+
+.status-btn.pass.active {
+  background: var(--bg-inset);
+  box-shadow: var(--neu-inset-sm);
+  border-color: var(--accent-mint);
+  color: var(--accent-mint);
+}
+
+.status-btn.fail.active {
+  background: var(--bg-inset);
+  box-shadow: var(--neu-inset-sm);
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+}
+
+.f-textarea {
+  height: auto;
+  min-height: 78px;
+  padding: 10px var(--space-md);
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.inspection-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+/* Live A4 Sheet Preview */
+.a4-preview-column {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+#a4-sheet {
+  background: var(--raw-stone-50);
+  color: var(--raw-ink-dark);
+  border: 1px solid var(--raw-stone-300);
+  border-radius: var(--radius-md);
+  box-shadow: var(--neu-raised);
+  padding: 24px 26px;
+  display: grid;
+  gap: 16px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.a4-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--raw-ink-dark);
+}
+
+.a4-org {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--raw-ink-dark);
+  opacity: 0.75;
+}
+
+.a4-doc-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--raw-ink-dark);
+  margin-top: 2px;
+}
+
+.a4-code-box {
+  text-align: left;
+  display: grid;
+  gap: 2px;
+}
+
+.a4-meta-label {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.68;
+}
+
+.a4-code-val {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--raw-ink-dark);
+}
+
+.a4-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  padding: 10px 12px;
+  background: var(--raw-stone-200);
+  border-radius: var(--radius-sm);
+}
+
+.a4-meta-cell {
+  display: grid;
+  gap: 1px;
+}
+
+.a4-meta-val {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--raw-ink-dark);
+}
+
+.a4-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.a4-table th,
+.a4-table td {
+  border: 1px solid var(--raw-stone-300);
+  padding: 7px 9px;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.a4-table th {
+  background: var(--raw-stone-200);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.a4-col-idx {
+  width: 34px;
+  text-align: center !important;
+}
+
+.a4-col-status {
+  width: 84px;
+  text-align: center !important;
+  font-weight: 700;
+}
+
+.a4-status-pass {
+  color: var(--raw-mint-700);
+}
+
+.a4-status-fail {
+  color: var(--raw-red-600);
+}
+
+.a4-notes-box {
+  border: 1px solid var(--raw-stone-300);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.a4-notes-text {
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.a4-signature-box {
+  border-top: 1px solid var(--raw-stone-300);
+  padding-top: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.a4-signature-frame {
+  width: 210px;
+  height: 70px;
+  border-bottom: 1px dashed var(--raw-ink-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.a4-signature-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.a4-unsigned {
+  font-size: 11px;
+  opacity: 0.5;
+}
+
+/* Mobile <= 840px: Single-column vertical flow + preview toggle/scroll action */
+@media (max-width: 840px) {
+  .mobile-preview-btn {
+    display: inline-flex;
+  }
+
+  .inspection-workspace {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+
+  .inspection-form-card {
+    padding: var(--space-lg);
+  }
+
+  .equip-tabs,
+  .tech-fields-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .checklist-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .status-toggle-group {
+    justify-content: flex-end;
+  }
+
+  #a4-sheet {
+    padding: 18px 16px;
+  }
+
+  .a4-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}

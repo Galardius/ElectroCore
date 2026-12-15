@@ -1,0 +1,217 @@
+/* ==========================================================================
+   ElectroCore — Equipment Directory Styles (Table on Desktop, Cards on Mobile)
+   ========================================================================== */
+
+.equipment-page {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.equipment-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.equipment-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.equipment-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.equipment-count-pill {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.equipment-controls {
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+}
+
+.category-pill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--ease-surface), background var(--ease-surface), border-color var(--ease-surface), box-shadow var(--ease-surface);
+}
+
+.category-pill:hover {
+  color: var(--text-primary);
+}
+
+.category-pill.active {
+  background: var(--bg-surface);
+  color: var(--accent-orange);
+  font-weight: 600;
+  border-color: var(--border-hairline);
+  box-shadow: var(--neu-raised-sm);
+}
+
+/* Desktop Table */
+.equipment-table-wrap {
+  overflow-x: auto;
+  padding: var(--space-sm);
+}
+
+.equipment-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.equipment-table th,
+.equipment-table td {
+  padding: 11px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border-hairline);
+  vertical-align: middle;
+}
+
+.equipment-table th {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.equipment-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.equipment-table tbody tr:hover {
+  background: var(--bg-inset);
+}
+
+.equip-code-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+}
+
+.equip-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.equip-status-badge.active {
+  color: var(--accent-mint);
+}
+
+.equip-status-badge.maintenance {
+  color: var(--accent-orange);
+}
+
+.equip-status-badge.offline {
+  color: var(--accent-red);
+}
+
+/* Mobile Cards */
+.equipment-cards {
+  display: none;
+  gap: var(--space-md);
+}
+
+.equipment-mobile-card {
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.equipment-mobile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.equipment-mobile-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.equipment-mobile-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.equipment-meta-well {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: 2px;
+}
+
+.equipment-meta-label {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.equipment-meta-val {
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.equipment-empty {
+  padding: var(--space-2xl);
+  text-align: center;
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.equipment-empty-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.equipment-empty-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .equipment-table-wrap {
+    display: none;
+  }
+
+  .equipment-cards {
+    display: grid;
+  }
+}

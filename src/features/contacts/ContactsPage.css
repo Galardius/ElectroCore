@@ -1,0 +1,243 @@
+/* ==========================================================================
+   ElectroCore — Contacts & Vendors Directory Styles
+   ========================================================================== */
+
+.contacts-page {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.contacts-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.contacts-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.contacts-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.contacts-count-pill {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.contacts-controls {
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.contacts-category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+}
+
+.contacts-category-pill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--ease-surface), background var(--ease-surface), border-color var(--ease-surface), box-shadow var(--ease-surface);
+}
+
+.contacts-category-pill:hover {
+  color: var(--text-primary);
+}
+
+.contacts-category-pill.active {
+  background: var(--bg-surface);
+  color: var(--accent-orange);
+  font-weight: 600;
+  border-color: var(--border-hairline);
+  box-shadow: var(--neu-raised-sm);
+}
+
+/* Desktop Table */
+.contacts-table-wrap {
+  overflow-x: auto;
+  padding: var(--space-sm);
+}
+
+.contacts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.contacts-table th,
+.contacts-table td {
+  padding: 11px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border-hairline);
+  vertical-align: middle;
+}
+
+.contacts-table th {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.contacts-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.contacts-table tbody tr:hover {
+  background: var(--bg-inset);
+}
+
+.contact-name-cell {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.contact-category-badge {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.contact-phone-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.contact-actions-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.contact-action-link {
+  text-decoration: none;
+}
+
+/* Mobile Cards */
+.contacts-cards {
+  display: none;
+  gap: var(--space-md);
+}
+
+.contact-mobile-card {
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.contact-mobile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.contact-mobile-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.contact-mobile-role {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.contact-mobile-meta {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.contact-meta-well {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.contact-meta-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.contact-meta-val {
+  font-size: 12.5px;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.contact-mobile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.contact-mobile-actions .btn-neu {
+  flex: 1 1 120px;
+}
+
+.contacts-empty {
+  padding: var(--space-2xl);
+  text-align: center;
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.contacts-empty-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.contacts-empty-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .contacts-table-wrap {
+    display: none;
+  }
+
+  .contacts-cards {
+    display: grid;
+  }
+}

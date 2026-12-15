@@ -1,0 +1,129 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import uiText from '../content/ui.he.json';
+import type { DockAction, NavItem, RouteId, ThemeMode } from '../domain/types';
+
+const THEME_STORAGE_KEY = 'ec-theme';
+
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'dark';
+  const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+  return saved === 'light' ? 'light' : 'dark';
+}
+
+export interface AppShellProps {
+  activeRoute?: RouteId;
+  onNavigate?: (route: RouteId) => void;
+  navItems?: NavItem[];
+  mobileDockActions?: DockAction[];
+  statusLabel?: string;
+  children: ReactNode;
+}
+
+export function AppShell({
+  activeRoute = 'home',
+  onNavigate,
+  navItems = [],
+  mobileDockActions = [],
+  statusLabel = uiText.brand.statusActive,
+  children,
+}: AppShellProps) {
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  return (
+    <>
+      <div className="app-header-bar no-print">
+        <header className="app-header">
+          <button
+            type="button"
+            className="brand-lockup"
+            onClick={() => onNavigate?.('home')}
+          >
+            <div className="brand-emblem u-inset-sm" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
+            </div>
+            <div>
+              <div className="brand-title font-tech">
+                <span>{uiText.brand.name}</span>
+                <span className="dot-orange" />
+              </div>
+              <div className="brand-sub">{uiText.brand.subtitle}</div>
+            </div>
+          </button>
+
+          {navItems.length > 0 && (
+            <nav className="top-nav u-inset-sm" aria-label={uiText.nav.ariaLabel}>
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`nav-link ${activeRoute === item.id ? 'active' : ''}`}
+                  onClick={() => onNavigate?.(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+          )}
+
+          <div className="header-actions">
+            <div className="status-pill u-inset-sm font-mono">
+              <span className="dot-mint" />
+              <span>{statusLabel}</span>
+            </div>
+            <button
+              type="button"
+              className="btn-neu icon-toggle"
+              onClick={toggleTheme}
+              aria-label={uiText.theme.toggleLabel}
+              title={uiText.theme.toggleLabel}
+            >
+              {theme === 'dark' ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                </svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              )}
+            </button>
+          </div>
+        </header>
+      </div>
+
+      <main className="app-main">{children}</main>
+
+      <footer className="app-footer font-mono no-print">
+        {uiText.brand.footer}
+      </footer>
+
+      {mobileDockActions.length > 0 && (
+        <div className="mobile-dock no-print">
+          {mobileDockActions.map((action) => (
+            <button
+              key={action.id}
+              type="button"
+              className={`dock-btn ${action.accent ? 'dock-btn--accent' : ''}`}
+              onClick={action.onClick}
+            >
+              {action.icon}
+              <span>{action.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

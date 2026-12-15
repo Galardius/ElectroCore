@@ -1,0 +1,237 @@
+/* ==========================================================================
+   ElectroCore — Adaptive Application Shell (Desktop + Mobile)
+   ========================================================================== */
+
+.app-header-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--bg-frosted);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.app-header {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-2xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: right;
+}
+
+.brand-emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-orange);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.1;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.top-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border-radius: 12px;
+}
+
+.nav-link {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: color var(--ease-surface), background var(--ease-surface), box-shadow var(--ease-surface), border-color var(--ease-surface);
+  white-space: nowrap;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: var(--border-hairline);
+  box-shadow: var(--neu-raised-sm);
+}
+
+.nav-link.active {
+  color: var(--accent-orange);
+  font-weight: 600;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.status-pill {
+  height: 36px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.app-main {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 28px var(--space-2xl) 44px;
+}
+
+.app-footer {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-2xl) 28px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Mobile-Only Sticky Bottom Dock */
+.mobile-dock {
+  display: none;
+}
+
+@media (max-width: 840px) {
+  .top-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    font-size: 13px;
+    background-size: 18px 18px;
+    padding-bottom: calc(var(--dock-height) + var(--space-md));
+  }
+
+  .app-header {
+    padding: 10px var(--space-lg);
+  }
+
+  .brand-emblem {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-title {
+    font-size: 15.5px;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+  }
+
+  .status-pill {
+    height: 34px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  .icon-toggle {
+    width: 34px;
+    height: 34px;
+  }
+
+  .app-main {
+    padding: var(--space-lg) 14px var(--space-xl);
+  }
+
+  .app-footer {
+    padding: var(--space-md) var(--space-lg) 20px;
+    font-size: 10px;
+  }
+
+  .u-card {
+    border-radius: var(--radius-lg);
+  }
+
+  .mobile-dock {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--dock-height);
+    padding: 0 var(--space-md);
+    z-index: 60;
+    background: var(--bg-frosted);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-hairline);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dock-btn {
+    height: 36px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--neu-raised-sm);
+    text-decoration: none;
+  }
+
+  .dock-btn:active {
+    box-shadow: var(--neu-inset-sm);
+  }
+
+  .dock-btn--accent {
+    border-color: rgba(255, 94, 26, 0.45);
+    color: var(--accent-orange);
+  }
+}

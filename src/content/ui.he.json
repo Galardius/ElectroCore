@@ -1,0 +1,296 @@
+{
+  "brand": {
+    "name": "ElectroCore",
+    "subtitle": "אלקטרו-מכניקה // מרכז רפואי ברזילי",
+    "statusActive": "מערכת פעילה",
+    "footer": "ElectroCore // יחידת אלקטרו-מכניקה • מרכז רפואי ברזילי"
+  },
+  "theme": {
+    "toggleLabel": "החלף מצב תאורה"
+  },
+  "nav": {
+    "ariaLabel": "ניווט ראשי",
+    "home": "ראשי",
+    "inspection": "טפסי בדיקה A4",
+    "equipment": "מאגר ציוד",
+    "guides": "מדריכי תקלות",
+    "maintenance": "לו״ז רבעוני",
+    "contacts": "אנשי קשר",
+    "simulators": "סימולטורים"
+  },
+  "dock": {
+    "callOnCall": "חיוג לתורן",
+    "whatsappQuick": "וואטסאפ מהיר"
+  },
+  "signature": {
+    "label": "חתימה דיגיטלית על המסך",
+    "clear": "נקה חתימה",
+    "placeholder": "חתום כאן באמצעות עכבר או אצבע"
+  },
+  "placeholders": {
+    "badge": "בפיתוח // שלב הבא",
+    "description": "מודול זה יושלם בשלבי הפיתוח הבאים וישתלב ישירות עם מעטפת ElectroCore.",
+    "backHome": "חזרה למסך הראשי"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "יחידת אלקטרו-מכניקה // בקרה ותיעוד שטח",
+      "title": "ניהול בדיקות, ציוד קריטי ונהלי תקלות במקום אחד",
+      "subtitle": "מערכת תפעולית מהירה לצוותי השטח במרכז רפואי ברזילי — טפסי בדיקה להדפסת A4, מעקב מערכות ליבה ומדריכי תגובה מהירה.",
+      "primaryCta": "פתיחת טופס בדיקה A4"
+    },
+    "telemetry": {
+      "title": "טלמטריה חיה — מערכות ליבה",
+      "subtitle": "בחירת מערכת לצפייה בערכי ייחוס נומינליים",
+      "statusNominal": "תקין",
+      "nominalLabel": "טווח עבודה תקני",
+      "pressureLabel": "לחץ עבודה",
+      "tempLabel": "טמפרטורה",
+      "flowLabel": "מצב משאבות",
+      "cycleLabel": "מחזור נוכחי",
+      "systems": {
+        "autoclave": {
+          "code": "AUT-11",
+          "name": "אוטוקלאב #11",
+          "location": "אספקה סטרילית",
+          "status": "במחזור עבודה",
+          "primaryLabel": "לחץ תא",
+          "primaryVal": "2.15",
+          "primaryUnit": "BAR",
+          "secondaryLabel": "טמפ׳ עיקור",
+          "secondaryVal": "134.2",
+          "secondaryUnit": "°C",
+          "nominal": "2.05–2.25 BAR | 134–137 °C"
+        },
+        "hotWater": {
+          "code": "HW-P1/P2",
+          "name": "מערכת מים חמים P1/P2",
+          "location": "חדר מכונות מרכזי",
+          "status": "סחרור פעיל",
+          "primaryLabel": "טמפ׳ אספקה",
+          "primaryVal": "62.4",
+          "primaryUnit": "°C",
+          "secondaryLabel": "לחץ קו",
+          "secondaryVal": "4.60",
+          "secondaryUnit": "BAR",
+          "nominal": "60–65 °C | 4.20–5.00 BAR"
+        },
+        "washer": {
+          "code": "PG85",
+          "name": "מכונת שטיפה וחיטוי PG85",
+          "location": "יחידת חיטוי",
+          "status": "המתנה למחזור",
+          "primaryLabel": "טמפ׳ חיטוי",
+          "primaryVal": "93.0",
+          "primaryUnit": "°C",
+          "secondaryLabel": "לחץ הזנה",
+          "secondaryVal": "3.10",
+          "secondaryUnit": "BAR",
+          "nominal": "90–93 °C | 2.50–4.00 BAR"
+        }
+      }
+    },
+    "metrics": [
+      {
+        "id": "systems",
+        "label": "מערכות מנוטרות",
+        "value": "03",
+        "unit": "ליבה",
+        "note": "אוטוקלאב, מים חמים, שטיפה"
+      },
+      {
+        "id": "forms",
+        "label": "תבניות בדיקה A4",
+        "value": "02",
+        "unit": "A4",
+        "note": "מוכנות להדפסה וחתימה"
+      },
+      {
+        "id": "readiness",
+        "label": "זמינות יחידה",
+        "value": "24/7",
+        "unit": "ON-CALL",
+        "note": "מענה תפעולי שוטף"
+      }
+    ],
+    "capabilitiesTitle": "מודולי עבודה",
+    "capabilities": [
+      {
+        "id": "inspection",
+        "route": "inspection",
+        "title": "טפסי בדיקה A4",
+        "description": "מילוי רשימות תיוג יומיות, חתימה דיגיטלית על המסך והפקה נקייה להדפסה.",
+        "actionLabel": "מעבר לטפסים"
+      },
+      {
+        "id": "equipment",
+        "route": "equipment",
+        "title": "מאגר ציוד ומערכות",
+        "description": "איתור מהיר של מזהי ציוד, מיקומים, ערכי סף ונתוני תשתית קריטית.",
+        "actionLabel": "פתיחת מאגר"
+      },
+      {
+        "id": "guides",
+        "route": "guides",
+        "title": "מדריכי איתור תקלות",
+        "description": "צעדי בדיקה מובנים לתקלות לחץ, טמפרטורה, התראות בקרה וקריאות חירום.",
+        "actionLabel": "למדריכים"
+      }
+    ]
+  },
+  "inspection": {
+    "pageTitle": "מחולל טפסי בדיקה A4",
+    "pageSubtitle": "בחירת ציוד, תיעוד ממצאים, חתימה דיגיטלית והדפסה נקייה",
+    "previewJump": "תצוגה מקדימה A4",
+    "backToForm": "חזרה לטופס",
+    "equipmentSelectorLabel": "בחירת מערכת / ציוד לבדיקה",
+    "techNameLabel": "שם הטכנאי",
+    "techNamePlaceholder": "הזן שם מלא",
+    "techIdLabel": "מספר עובד / תג",
+    "techIdPlaceholder": "לדוגמה: 40821",
+    "checklistHeading": "סעיפי בדיקה",
+    "statusPass": "תקין",
+    "statusFail": "לא תקין",
+    "statusPending": "—",
+    "notesLabel": "ממצאים והערות (אופציונלי)",
+    "notesPlaceholder": "פירוט חריגות, פעולות תיקון שבוצעו או המלצות...",
+    "printButton": "הדפסת טופס A4",
+    "sheet": {
+      "orgHeader": "מרכז רפואי ברזילי // יחידת אלקטרו-מכניקה",
+      "docTitle": "טופס בדיקה תקופתית",
+      "formCodeLabel": "קוד טופס",
+      "dateTimeLabel": "תאריך ושעה",
+      "equipmentLabel": "מערכת / ציוד",
+      "locationLabel": "מיקום",
+      "techNameLabel": "טכנאי מבצע",
+      "techIdLabel": "מס׳ עובד",
+      "tableIndex": "#",
+      "tableItem": "סעיף בדיקה",
+      "tableResult": "סטטוס",
+      "notesHeading": "ממצאים והערות",
+      "noNotes": "אין הערות חריגות.",
+      "signatureHeading": "חתימת טכנאי מאשר",
+      "unsignedLabel": "טרם נחתם",
+      "missingValue": "—"
+    }
+  },
+  "equipment": {
+    "pageTitle": "מאגר ציוד ומערכות",
+    "pageSubtitle": "חיפוש מהיר לפי שם ציוד, מספר סידורי, יצרן או מיקום",
+    "searchLabel": "חיפוש במאגר",
+    "searchPlaceholder": "הקלד שם ציוד, מספר סידורי, יצרן או מיקום...",
+    "allCategories": "הכל",
+    "countLabel": "פריטים מוצגים",
+    "emptyTitle": "אין פריטי ציוד להצגה",
+    "emptyDescription": "לא נמצאו פריטים התואמים לחיפוש או שטרם הוזנו נתונים בקובץ equipment.json.",
+    "columns": {
+      "id": "#",
+      "name": "שם ציוד",
+      "domain": "תחום",
+      "group": "קבוצה",
+      "dept": "מחלקה / מיקום",
+      "vendor": "יצרן / ספק",
+      "qty": "כמות",
+      "notes": "סידוריים והערות"
+    },
+    "emptyValue": "—"
+  },
+  "guides": {
+    "pageTitle": "מדריכי איתור תקלות",
+    "pageSubtitle": "קודי תקלה, תסמינים וצעדי בדיקה מובנים לשטח",
+    "searchLabel": "סינון לפי קוד תקלה, מערכת או מילות מפתח",
+    "searchPlaceholder": "לדוגמה: F2082, Miele, לחץ, אוטוקלב...",
+    "allDepartments": "הכל",
+    "countLabel": "תקלות מוצגות",
+    "expandLabel": "הצג נוהל טיפול",
+    "collapseLabel": "הסתר נוהל טיפול",
+    "symptomsLabel": "תיאור תקלה",
+    "stepsLabel": "נוהל טיפול ובדיקה",
+    "emptyTitle": "אין מדריכי תקלות להצגה",
+    "emptyDescription": "לא נמצאו קודי תקלה תואמים לחיפוש הנוכחי."
+  },
+  "maintenance": {
+    "pageTitle": "לוח תחזוקה רבעוני",
+    "pageSubtitle": "פריסת טיפולים תקופתיים לפי רבעונים וקישור ישיר לטפסי בדיקה A4",
+    "quarterLabel": "בחירת רבעון",
+    "groupColumn": "קבוצת ציוד",
+    "actionColumn": "טופס בדיקה",
+    "openInspection": "פתיחת טופס A4",
+    "noTemplate": "—",
+    "rowsCountLabel": "מערכות ברבעון"
+  },
+  "simulators": {
+    "pageTitle": "סימולטורים אינטראקטיביים לתהליכי ליבה",
+    "pageSubtitle": "הדמיית מחזורי עבודה, שינוי פרמטרים ובדיקת תגובת מערכת בזמן אמת",
+    "autoclave": {
+      "code": "AUT-11",
+      "title": "סימולטור אוטוקלאב קיטור #11",
+      "subtitle": "הדמיית שלבי עיקור, לחץ תא וטמפרטורה",
+      "stageLabel": "שלב מחזור",
+      "pressureLabel": "לחץ תא",
+      "tempLabel": "טמפ׳ עיקור",
+      "doorLabel": "נעילת דלת",
+      "doorLocked": "נעולה",
+      "doorOpen": "פתוחה",
+      "startBtn": "התחל מחזור",
+      "resetBtn": "איפוס למצב המתנה",
+      "stages": {
+        "idle": "המתנה",
+        "vacuum": "ואקום מקדים",
+        "sterilize": "עיקור",
+        "exhaust": "שחרור לחץ",
+        "complete": "הסתיים בהצלחה"
+      }
+    },
+    "hotWater": {
+      "code": "HW-P1/P2",
+      "title": "סימולטור מערכת מים חמים P1/P2",
+      "subtitle": "חילוף משאבות מובילה/גיבוי ובקרת טמפרטורת סחרור",
+      "leadPumpLabel": "משאבה מובילה",
+      "flowLabel": "ספיקת סחרור",
+      "supplyTempLabel": "טמפ׳ אספקה",
+      "linePressureLabel": "לחץ קו",
+      "toggleLeadBtn": "החלף משאבה מובילה",
+      "targetTempLabel": "נקודת יעד טמפרטורה"
+    },
+    "washer": {
+      "code": "PG85",
+      "title": "סימולטור מכונת שטיפה וחיטוי PG85",
+      "subtitle": "בקרת תוכנית שטיפה, טמפרטורת חיטוי ומינון כימיקלים",
+      "programLabel": "תוכנית פעילה",
+      "tempLabel": "טמפ׳ תא",
+      "pressureLabel": "לחץ התזה",
+      "detergentLabel": "מינון דטרגנט",
+      "runCycleBtn": "הפעל שלב הבא",
+      "resetBtn": "אפס תוכנית",
+      "programs": {
+        "prewash": "שטיפה מוקדמת",
+        "wash": "שטיפה ראשית",
+        "thermal": "חיטוי תרמי",
+        "dry": "ייבוש"
+      }
+    }
+  },
+  "contacts": {
+    "pageTitle": "אנשי קשר וספקי שירות",
+    "pageSubtitle": "חיוג מהיר, הודעות וואטסאפ, ספקי תחזוקה וגורמי תמיכה",
+    "searchLabel": "חיפוש איש קשר או ספק",
+    "searchPlaceholder": "הקלד שם, חברה, תפקיד או מספר טלפון...",
+    "allCategories": "הכל",
+    "countLabel": "אנשי קשר מוצגים",
+    "callButton": "חיוג",
+    "whatsappButton": "וואטסאפ",
+    "emailLabel": "דוא״ל",
+    "emptyTitle": "לא נמצאו אנשי קשר",
+    "emptyDescription": "לא נמצאו רשומות התואמות לחיפוש או לקטגוריה שנבחרה.",
+    "columns": {
+      "name": "שם / ספק",
+      "category": "קטגוריה",
+      "role": "פירוט ותפקיד",
+      "phone": "טלפון",
+      "notes": "הערות",
+      "actions": "פעולות"
+    },
+    "emptyValue": "—"
+  }
+}

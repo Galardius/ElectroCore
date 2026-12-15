@@ -1,0 +1,241 @@
+/* ==========================================================================
+   ElectroCore — Core UI Primitives & Typography Utilities
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  direction: rtl;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-base);
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+/* Typography & RTL Isolation Helpers */
+.font-tech {
+  font-family: var(--font-tech);
+  letter-spacing: 0.02em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.03em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ltr-val {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+/* Sculpted Neumorphic Surfaces */
+.u-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--neu-raised);
+  border-radius: var(--radius-xl);
+  transition: background 0.22s ease, border-color var(--ease-surface), box-shadow 0.22s ease, transform var(--ease-surface);
+}
+
+.u-inset {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--neu-inset);
+  transition: background-color 0.22s ease, border-color var(--ease-surface), box-shadow 0.22s ease;
+}
+
+.u-inset-sm {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--neu-inset-sm);
+  transition: background-color 0.22s ease, border-color var(--ease-surface), box-shadow 0.22s ease;
+}
+
+/* Primary Action CTA (High-Contrast Signal Orange) */
+.btn-primary {
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: var(--accent-orange-grad);
+  color: var(--accent-orange-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  cursor: pointer;
+  box-shadow: var(--accent-orange-glow);
+  transition: box-shadow var(--ease-surface), transform var(--ease-press), filter var(--ease-surface);
+  white-space: nowrap;
+}
+
+.btn-primary:hover {
+  box-shadow: var(--accent-orange-glow-hover);
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 3px 10px -2px rgba(255, 94, 26, 0.42);
+}
+
+/* Secondary Tactile Neumorphic Button */
+.btn-neu {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: var(--neu-raised-sm);
+  transition: border-color var(--ease-surface), color var(--ease-surface), box-shadow var(--ease-press), transform var(--ease-press);
+  white-space: nowrap;
+}
+
+.btn-neu:hover {
+  color: var(--accent-orange);
+  border-color: rgba(255, 94, 26, 0.35);
+}
+
+.btn-neu:active {
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(1px);
+}
+
+.icon-toggle {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--radius-md);
+}
+
+/* Recessed Form Inputs */
+.f-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 5px;
+}
+
+.f-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.f-input::placeholder {
+  color: var(--text-muted);
+}
+
+.f-input:focus {
+  border-color: rgba(255, 94, 26, 0.65);
+  box-shadow: var(--neu-inset), 0 0 0 2px rgba(255, 94, 26, 0.16);
+}
+
+/* Subtle Dividers & Status LEDs */
+.hairline-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, var(--border-strong) 18%, var(--border-strong) 82%, transparent);
+}
+
+.dot-orange {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-orange);
+  box-shadow: 0 0 9px var(--accent-orange);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.dot-mint {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-mint);
+  box-shadow: var(--accent-mint-glow);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Signature Pad Well */
+.sig-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.sig-well {
+  position: relative;
+  border-radius: 12px;
+  height: 124px;
+  overflow: hidden;
+}
+
+.sig-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.sig-guide {
+  position: absolute;
+  bottom: 22px;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  border-bottom: 1px dashed var(--border-strong);
+  pointer-events: none;
+}
+
+.sig-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+  white-space: nowrap;
+}
