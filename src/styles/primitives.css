@@ -360,6 +360,101 @@ a:focus-visible,
   outline-offset: 2px;
 }
 
+/* Restrained Motion Keyframes & Route Transitions */
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes soft-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes neu-shimmer {
+  0%, 100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.route-stage {
+  animation: route-enter 200ms var(--ease-tactile) both;
+}
+
+.route-skeleton {
+  display: grid;
+  gap: var(--space-lg);
+  opacity: 0;
+  animation: soft-fade-in 180ms ease-out 120ms forwards;
+}
+
+.route-skeleton-header {
+  display: grid;
+  gap: 8px;
+}
+
+.route-skeleton-card {
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.route-skeleton-rows {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.skeleton-bar {
+  border-radius: var(--radius-sm);
+  animation: neu-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-bar--title {
+  height: 24px;
+  width: min(240px, 60%);
+}
+
+.skeleton-bar--sub {
+  height: 14px;
+  width: min(360px, 85%);
+}
+
+.skeleton-bar--wide {
+  height: 40px;
+  width: 100%;
+}
+
+.skeleton-bar--row {
+  height: 52px;
+  width: 100%;
+}
+
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   html {

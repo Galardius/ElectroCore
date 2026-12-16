@@ -38,6 +38,7 @@ function getInitialAccent(): AccentPreset {
 export interface AppShellProps {
   activeRoute?: RouteId;
   onNavigate?: (route: RouteId) => void;
+  onPrefetchRoute?: (route: RouteId) => void;
   navItems?: NavItem[];
   statusLabel?: string;
   children: ReactNode;
@@ -46,6 +47,7 @@ export interface AppShellProps {
 export function AppShell({
   activeRoute = 'home',
   onNavigate,
+  onPrefetchRoute,
   navItems = [],
   statusLabel = uiText.brand.statusActive,
   children,
@@ -138,6 +140,8 @@ export function AppShell({
                     data-seg-active={isActive ? 'true' : undefined}
                     className={`nav-link seg-tab ${isActive ? 'active' : ''}`}
                     aria-current={isActive ? 'page' : undefined}
+                    onMouseEnter={() => onPrefetchRoute?.(item.id)}
+                    onFocus={() => onPrefetchRoute?.(item.id)}
                     onClick={() => onNavigate?.(item.id)}
                   >
                     {item.label}

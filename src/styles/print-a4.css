@@ -13,6 +13,7 @@
     box-shadow: none !important;
     text-shadow: none !important;
     transition: none !important;
+    animation: none !important;
   }
 
   html,

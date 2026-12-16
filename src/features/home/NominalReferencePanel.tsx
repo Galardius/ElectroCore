@@ -88,44 +88,46 @@ export function NominalReferencePanel({
       </div>
 
       <div className="u-inset ref-readout" role="tabpanel">
-        <div className="ref-readout-meta">
-          <span className="ref-location">
-            {renderBidiText(activeSystem.name)} • {activeSystem.location}
-          </span>
-          <span className="ref-spec-tag">{activeSystem.specTag}</span>
-        </div>
-
-        <div className="ref-values">
-          <div className="ref-gauge">
-            <span className="ref-gauge-label">
-              {activeSystem.primaryLabel}
+        <div key={activeSystem.id} className="ref-readout-body">
+          <div className="ref-readout-meta">
+            <span className="ref-location">
+              {renderBidiText(activeSystem.name)} • {activeSystem.location}
             </span>
-            <div className="ref-gauge-reading font-mono tabular" dir="ltr">
-              <span>{activeSystem.primaryVal}</span>
-              <span className="ref-gauge-unit">
-                {activeSystem.primaryUnit}
+            <span className="ref-spec-tag">{activeSystem.specTag}</span>
+          </div>
+
+          <div className="ref-values">
+            <div className="ref-gauge">
+              <span className="ref-gauge-label">
+                {activeSystem.primaryLabel}
               </span>
+              <div className="ref-gauge-reading font-mono tabular" dir="ltr">
+                <span>{activeSystem.primaryVal}</span>
+                <span className="ref-gauge-unit">
+                  {activeSystem.primaryUnit}
+                </span>
+              </div>
+            </div>
+
+            <div className="ref-gauge">
+              <span className="ref-gauge-label">
+                {activeSystem.secondaryLabel}
+              </span>
+              <div className="ref-gauge-reading font-mono tabular" dir="ltr">
+                <span>{activeSystem.secondaryVal}</span>
+                <span className="ref-gauge-unit">
+                  {activeSystem.secondaryUnit}
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="ref-gauge">
-            <span className="ref-gauge-label">
-              {activeSystem.secondaryLabel}
+          <div className="ref-nominal">
+            <span>{uiText.home.referencePanel.nominalLabel}</span>
+            <span className="font-mono tabular ltr-val">
+              {activeSystem.nominal}
             </span>
-            <div className="ref-gauge-reading font-mono tabular" dir="ltr">
-              <span>{activeSystem.secondaryVal}</span>
-              <span className="ref-gauge-unit">
-                {activeSystem.secondaryUnit}
-              </span>
-            </div>
           </div>
-        </div>
-
-        <div className="ref-nominal">
-          <span>{uiText.home.referencePanel.nominalLabel}</span>
-          <span className="font-mono tabular ltr-val">
-            {activeSystem.nominal}
-          </span>
         </div>
       </div>
 

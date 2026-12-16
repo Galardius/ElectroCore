@@ -3,22 +3,32 @@ import { PRIMARY_NAV_ITEMS } from '../domain/navigation';
 import type { RouteId } from '../domain/types';
 import { HomePage } from '../features/home/HomePage';
 import { AppShell } from '../shared/AppShell';
+import { RouteLoadingFallback } from '../shared/RouteLoadingFallback';
 
-const ContactsPage = lazy(() =>
-  import('../features/contacts/ContactsPage').then((m) => ({ default: m.ContactsPage })),
-);
-const EquipmentPage = lazy(() =>
-  import('../features/equipment/EquipmentPage').then((m) => ({ default: m.EquipmentPage })),
-);
-const GuidesPage = lazy(() =>
-  import('../features/guides/GuidesPage').then((m) => ({ default: m.GuidesPage })),
-);
-const InspectionPage = lazy(() =>
-  import('../features/inspection/InspectionPage').then((m) => ({ default: m.InspectionPage })),
-);
-const MaintenancePage = lazy(() =>
-  import('../features/maintenance/MaintenancePage').then((m) => ({ default: m.MaintenancePage })),
-);
+const loadContacts = () =>
+  import('../features/contacts/ContactsPage').then((m) => ({ default: m.ContactsPage }));
+const loadEquipment = () =>
+  import('../features/equipment/EquipmentPage').then((m) => ({ default: m.EquipmentPage }));
+const loadGuides = () =>
+  import('../features/guides/GuidesPage').then((m) => ({ default: m.GuidesPage }));
+const loadInspection = () =>
+  import('../features/inspection/InspectionPage').then((m) => ({ default: m.InspectionPage }));
+const loadMaintenance = () =>
+  import('../features/maintenance/MaintenancePage').then((m) => ({ default: m.MaintenancePage }));
+
+const ContactsPage = lazy(loadContacts);
+const EquipmentPage = lazy(loadEquipment);
+const GuidesPage = lazy(loadGuides);
+const InspectionPage = lazy(loadInspection);
+const MaintenancePage = lazy(loadMaintenance);
+
+const ROUTE_PREFETCHERS: Partial<Record<RouteId, () => Promise<unknown>>> = {
+  contacts: loadContacts,
+  equipment: loadEquipment,
+  guides: loadGuides,
+  inspection: loadInspection,
+  maintenance: loadMaintenance,
+};
 
 const VALID_ROUTES = new Set<RouteId>([
   'home',
@@ -102,6 +112,14 @@ export function App() {
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeRoute]);
+
+  const handlePrefetchRoute = useCallback((route: RouteId) => {
+    ROUTE_PREFETCHERS[route]?.();
+  }, []);
+
   const handleNavigate = useCallback((route: RouteId, query?: string) => {
     const normalizedQuery = query ?? '';
     if (route === 'equipment') {
@@ -168,9 +186,14 @@ export function App() {
     <AppShell
       activeRoute={activeRoute}
       onNavigate={(route) => handleNavigate(route)}
+      onPrefetchRoute={handlePrefetchRoute}
       navItems={PRIMARY_NAV_ITEMS}
     >
-      <Suspense fallback={null}>{renderContent()}</Suspense>
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <div key={activeRoute} className="route-stage">
+          {renderContent()}
+        </div>
+      </Suspense>
     </AppShell>
   );
 }
