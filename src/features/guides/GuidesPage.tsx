@@ -151,9 +151,11 @@ export function GuidesPage({ initialQuery = '' }: GuidesPageProps) {
                 <div className="guide-card-header">
                   <div className="guide-card-summary">
                     <div className="guide-badges">
-                      <span className="u-inset-sm guide-error-code font-mono ltr-val">
-                        {entry.code}
-                      </span>
+                      {entry.code.trim() && (
+                        <span className="u-inset-sm guide-error-code font-mono ltr-val">
+                          {entry.code}
+                        </span>
+                      )}
                       <span className="u-inset-sm guide-dept-badge">
                         {entry.deptLabel}
                       </span>

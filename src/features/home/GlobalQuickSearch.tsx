@@ -98,12 +98,13 @@ export function GlobalQuickSearch({
     for (const guide of GUIDES) {
       const haystack = `${guide.code} ${guide.title} ${guide.deptLabel} ${guide.meta}`.toLowerCase();
       if (haystack.includes(normalized)) {
+        const code = guide.code.trim();
         guideMatches.push({
           id: `guide-${guide.id}`,
           category: 'guide',
-          title: `${guide.code} — ${guide.title}`,
+          title: code ? `${code} — ${guide.title}` : guide.title,
           subtitle: guide.deptLabel,
-          onSelect: () => onNavigate('guides', guide.code),
+          onSelect: () => onNavigate('guides', code || guide.title),
         });
       }
       if (guideMatches.length >= MAX_QUICK_SEARCH_RESULTS) break;

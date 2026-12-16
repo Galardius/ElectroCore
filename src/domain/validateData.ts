@@ -86,8 +86,8 @@ export function validateTroubleshooting(data: TroubleshootingEntry[]): Validatio
   const errors = assertUniqueIds(data, 'troubleshooting.json');
 
   for (const entry of data) {
-    if (!entry.code?.trim()) {
-      errors.push(`[troubleshooting.json] "${entry.id}" is missing "code".`);
+    if (typeof entry.code !== 'string') {
+      errors.push(`[troubleshooting.json] "${entry.id}" has invalid "code".`);
     }
     if (!entry.title?.trim()) {
       errors.push(`[troubleshooting.json] "${entry.id}" is missing "title".`);
