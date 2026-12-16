@@ -64,8 +64,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  padding: var(--space-xs);
-  border-radius: 12px;
+  padding: 4px;
+  border-radius: 10px;
 }
 
 .nav-link {
@@ -81,16 +81,12 @@
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  transition: color var(--ease-surface), background var(--ease-surface), box-shadow var(--ease-surface), border-color var(--ease-surface);
+  transition: var(--transition-tactile);
   white-space: nowrap;
 }
 
-.nav-link:hover,
-.nav-link.active {
+.nav-link:hover {
   color: var(--text-primary);
-  background: var(--bg-surface);
-  border-color: var(--border-hairline);
-  box-shadow: var(--neu-raised-sm);
 }
 
 .nav-link.active {

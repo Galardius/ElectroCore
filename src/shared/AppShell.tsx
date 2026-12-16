@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import uiText from '../content/ui.he.json';
 import type { DockAction, NavItem, RouteId, ThemeMode } from '../domain/types';
 import { MobileBottomNav } from './MobileBottomNav';
+import { useSlidingPill } from './useSlidingPill';
 
 const THEME_STORAGE_KEY = 'ec-theme';
 
@@ -29,6 +30,8 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const navRef = useRef<HTMLElement | null>(null);
+  const navPillStyle = useSlidingPill(navRef, activeRoute);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -63,14 +66,20 @@ export function AppShell({
           </button>
 
           {navItems.length > 0 && (
-            <nav className="top-nav u-inset-sm" aria-label={uiText.nav.ariaLabel}>
+            <nav
+              ref={navRef}
+              className="top-nav seg-control u-inset-sm"
+              aria-label={uiText.nav.ariaLabel}
+            >
+              <span className="seg-pill" aria-hidden="true" style={navPillStyle} />
               {navItems.map((item) => {
                 const isActive = activeRoute === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    className={`nav-link ${isActive ? 'active' : ''}`}
+                    data-seg-active={isActive ? 'true' : undefined}
+                    className={`nav-link seg-tab ${isActive ? 'active' : ''}`}
                     aria-current={isActive ? 'page' : undefined}
                     onClick={() => onNavigate?.(item.id)}
                   >

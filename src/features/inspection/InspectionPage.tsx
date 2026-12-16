@@ -4,6 +4,7 @@ import checklistsData from '../../data/checklists.json';
 import type { ChecklistTemplate } from '../../domain/types';
 import { SignaturePad } from '../../shared/SignaturePad';
 import { Toast } from '../../shared/Toast';
+import { useSlidingPill } from '../../shared/useSlidingPill';
 import './InspectionPage.css';
 
 type CheckStatus = 'pass' | 'fail';
@@ -60,9 +61,13 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
 
   const formSectionRef = useRef<HTMLDivElement | null>(null);
   const previewSectionRef = useRef<HTMLDivElement | null>(null);
+  const equipSegRef = useRef<HTMLDivElement | null>(null);
 
   const activeTemplate =
     TEMPLATES.find((tpl) => tpl.id === selectedTemplateId) ?? TEMPLATES[0];
+
+  const equipPillStyle = useSlidingPill(equipSegRef, activeTemplate?.id ?? '');
+  const shortLabels = uiText.inspection.equipmentShortLabels as Record<string, string>;
 
   const currentStatuses = activeTemplate
     ? (statusesByTemplate[activeTemplate.id] ?? {})
@@ -128,42 +133,52 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
           >
             {uiText.inspection.previewJump}
           </button>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={handlePrint}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="6 9 6 2 18 2 18 9" />
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-              <rect x="6" y="14" width="12" height="8" />
-            </svg>
-            <span>{uiText.inspection.printButton}</span>
-          </button>
         </div>
       </div>
 
       <div className="inspection-workspace">
         {/* Right Column (in RTL): Form & Signature */}
         <div ref={formSectionRef} className="u-card inspection-form-card no-print">
+          <div className="form-card-header">
+            <div className="form-card-heading">
+              <div className="form-eyebrow">
+                <span className="font-mono ltr-val">{uiText.inspection.formEyebrowNum}</span>
+                <span>{uiText.inspection.formEyebrowText}</span>
+              </div>
+              <h2 className="form-card-title">{uiText.inspection.formHeading}</h2>
+            </div>
+            <button
+              type="button"
+              className="btn-neu btn-neu-sm"
+              onClick={handleResetForm}
+            >
+              {uiText.inspection.resetButton}
+            </button>
+          </div>
+
           <div className="equip-tabs-group">
             <span className="f-label">{uiText.inspection.equipmentSelectorLabel}</span>
-            <div className="equip-tabs" role="tablist">
+            <div
+              ref={equipSegRef}
+              className="equip-seg seg-control u-inset-sm"
+              role="tablist"
+              aria-label={uiText.inspection.equipmentSelectorLabel}
+            >
+              <span className="seg-pill" aria-hidden="true" style={equipPillStyle} />
               {TEMPLATES.map((tpl) => {
                 const isSelected = tpl.id === activeTemplate.id;
+                const displayLabel = shortLabels[tpl.id] ?? tpl.title;
                 return (
                   <button
                     key={tpl.id}
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
-                    className={`equip-tab ${isSelected ? 'active' : ''}`}
+                    data-seg-active={isSelected ? 'true' : undefined}
+                    className={`equip-seg-tab seg-tab ${isSelected ? 'active' : ''}`}
                     onClick={() => setSelectedTemplateId(tpl.id)}
                   >
-                    <span className="equip-tab-code font-mono ltr-val">
-                      {tpl.formCode}
-                    </span>
-                    <span className="equip-tab-title">{tpl.title}</span>
+                    {displayLabel}
                   </button>
                 );
               })}
@@ -215,17 +230,17 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
                       <span>{itemText}</span>
                     </div>
 
-                    <div className="status-toggle-group">
+                    <div className="state-toggle u-inset">
                       <button
                         type="button"
-                        className={`status-btn pass ${status === 'pass' ? 'active' : ''}`}
+                        className={`state-btn ${status === 'pass' ? 'active-pass' : ''}`}
                         onClick={() => handleStatusChange(idx, 'pass')}
                       >
                         {uiText.inspection.statusPass}
                       </button>
                       <button
                         type="button"
-                        className={`status-btn fail ${status === 'fail' ? 'active' : ''}`}
+                        className={`state-btn ${status === 'fail' ? 'active-fail' : ''}`}
                         onClick={() => handleStatusChange(idx, 'fail')}
                       >
                         {uiText.inspection.statusFail}
@@ -257,28 +272,17 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
           />
 
           <div className="inspection-form-footer">
-            <div style={{ display: 'flex', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className="btn-neu"
-                onClick={handleResetForm}
-              >
-                {uiText.inspection.resetButton}
-              </button>
-              <button
-                type="button"
-                className="btn-neu mobile-preview-btn"
-                onClick={scrollToPreview}
-              >
-                {uiText.inspection.previewJump}
-              </button>
-            </div>
             <button
               type="button"
-              className="btn-primary"
+              className="btn-primary w-full"
               onClick={handlePrint}
             >
-              {uiText.inspection.printButton}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="6 9 6 2 18 2 18 9" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect x="6" y="14" width="12" height="8" />
+              </svg>
+              <span>{uiText.inspection.printButton}</span>
             </button>
           </div>
         </div>
@@ -295,7 +299,18 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
             </button>
           </div>
 
-          <article id="a4-sheet">
+          <div className="a4-wrapper u-inset">
+            <div className="a4-preview-meta no-print">
+              <span className="a4-preview-spec font-mono ltr-val">
+                {uiText.inspection.previewMetaLabel}
+              </span>
+              <span className="a4-live-sync">
+                <span className="dot-mint" />
+                <span>{uiText.inspection.liveSyncLabel}</span>
+              </span>
+            </div>
+
+            <article id="a4-sheet">
             <header className="a4-header">
               <div>
                 <div className="a4-org">{uiText.inspection.sheet.orgHeader}</div>
@@ -419,6 +434,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
               </div>
             </footer>
           </article>
+          </div>
         </div>
       </div>
 

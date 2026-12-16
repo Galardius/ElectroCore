@@ -42,6 +42,12 @@
     margin: 0 !important;
   }
 
+  .a4-wrapper {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
   /* Expand printable A4 sheet cleanly */
   #a4-sheet {
     width: 100% !important;
