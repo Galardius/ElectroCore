@@ -6,7 +6,16 @@
     "footer": "ElectroCore // יחידת אלקטרו-מכניקה • מרכז רפואי ברזילי"
   },
   "theme": {
-    "toggleLabel": "החלף מצב תאורה"
+    "toggleLabel": "החלף מצב תאורה",
+    "accentPickerLabel": "בחר גוון הדגשה",
+    "accents": {
+      "orange": "כתום סיגנל",
+      "cyan": "תכלת טכני",
+      "emerald": "ירוק מנטה",
+      "cobalt": "כחול קובלט",
+      "amber": "ענבר זהוב",
+      "crimson": "אדום תעשייתי"
+    }
   },
   "nav": {
     "ariaLabel": "ניווט ראשי",

@@ -185,23 +185,29 @@
 }
 
 .hud-week-arrow {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  background: transparent;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  box-shadow: var(--neu-raised-sm);
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: color var(--ease-surface), background var(--ease-surface), border-color var(--ease-surface);
+  transition: var(--transition-tactile);
 }
 
 .hud-week-arrow:hover {
-  color: var(--text-primary);
-  background: var(--bg-surface-flat);
-  border-color: var(--border-hairline);
+  color: var(--accent-orange);
+  border-color: var(--accent-border-tint);
+}
+
+.hud-week-arrow:active {
+  background: var(--bg-inset);
+  box-shadow: var(--neu-inset-sm);
+  transform: scale(0.95);
 }
 
 .hud-week-indicator {
@@ -323,11 +329,12 @@
 
 .hud-modules-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--space-md);
 }
 
 .hud-module-card {
+  grid-column: span 2;
   padding: var(--space-lg);
   display: flex;
   flex-direction: column;
@@ -335,9 +342,35 @@
   gap: var(--space-md);
 }
 
+.hud-module-card:nth-child(4),
+.hud-module-card:nth-child(5) {
+  grid-column: span 3;
+}
+
+.hud-module-card:hover {
+  transform: translateY(-2px);
+}
+
 .hud-module-body {
   display: grid;
-  gap: 6px;
+  gap: 8px;
+}
+
+.hud-module-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-module-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-orange);
+  flex-shrink: 0;
 }
 
 .hud-module-title {
@@ -480,12 +513,13 @@
 }
 
 .ref-gauge {
-  padding: 11px 13px;
+  padding: 12px 14px;
   border-radius: var(--radius-md);
-  background: var(--bg-telemetry-tint);
+  background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
+  box-shadow: var(--neu-raised-sm);
   display: grid;
-  gap: 4px;
+  gap: 5px;
 }
 
 .ref-gauge-label {
@@ -496,6 +530,7 @@
 .ref-gauge-reading {
   display: flex;
   align-items: baseline;
+  justify-content: flex-end;
   gap: 6px;
   font-size: clamp(22px, 1.7vw, 26px);
   font-weight: 700;
@@ -547,6 +582,16 @@
   .hud-primary-col,
   .hud-secondary-col {
     gap: var(--space-lg);
+  }
+
+  .hud-modules-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hud-module-card,
+  .hud-module-card:nth-child(4),
+  .hud-module-card:nth-child(5) {
+    grid-column: span 1;
   }
 
   .hud-search-item {

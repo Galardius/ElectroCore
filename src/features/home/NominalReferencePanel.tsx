@@ -100,9 +100,9 @@ export function NominalReferencePanel({
             <span className="ref-gauge-label">
               {activeSystem.primaryLabel}
             </span>
-            <div className="ref-gauge-reading font-mono tabular">
-              <span className="ltr-val">{activeSystem.primaryVal}</span>
-              <span className="ref-gauge-unit ltr-val">
+            <div className="ref-gauge-reading font-mono tabular" dir="ltr">
+              <span>{activeSystem.primaryVal}</span>
+              <span className="ref-gauge-unit">
                 {activeSystem.primaryUnit}
               </span>
             </div>
@@ -112,9 +112,9 @@ export function NominalReferencePanel({
             <span className="ref-gauge-label">
               {activeSystem.secondaryLabel}
             </span>
-            <div className="ref-gauge-reading font-mono tabular">
-              <span className="ltr-val">{activeSystem.secondaryVal}</span>
-              <span className="ref-gauge-unit ltr-val">
+            <div className="ref-gauge-reading font-mono tabular" dir="ltr">
+              <span>{activeSystem.secondaryVal}</span>
+              <span className="ref-gauge-unit">
                 {activeSystem.secondaryUnit}
               </span>
             </div>

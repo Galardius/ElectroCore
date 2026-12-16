@@ -1,5 +1,13 @@
 export type ThemeMode = 'dark' | 'light';
 
+export type AccentPreset =
+  | 'orange'
+  | 'cyan'
+  | 'emerald'
+  | 'cobalt'
+  | 'amber'
+  | 'crimson';
+
 export type RouteId =
   | 'home'
   | 'maintenance'

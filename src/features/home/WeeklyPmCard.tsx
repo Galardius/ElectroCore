@@ -65,11 +65,16 @@ export function WeeklyPmCard({ onNavigate, onOpenInspection }: WeeklyPmCardProps
         continue;
       }
 
+      const kindLabel = uiText.home.weeklyPm.types[kind];
+      const cleanedTask = cell
+        .replace(new RegExp(`\\s*\\|\\s*${kindLabel}$`), '')
+        .trim();
+
       items.push({
         group: row.group,
-        taskText: cell,
+        taskText: cleanedTask === kindLabel ? '' : cleanedTask,
         kind,
-        kindLabel: uiText.home.weeklyPm.types[kind],
+        kindLabel,
         templateId: GROUP_TO_TEMPLATE_ID[row.group],
       });
     }
@@ -154,9 +159,11 @@ export function WeeklyPmCard({ onNavigate, onOpenInspection }: WeeklyPmCardProps
                   <span className={`pm-badge pm-badge--${item.kind}`}>
                     {item.kindLabel}
                   </span>
-                  <span className="hud-weekly-task">
-                    {renderBidiText(item.taskText)}
-                  </span>
+                  {item.taskText && (
+                    <span className="hud-weekly-task">
+                      {renderBidiText(item.taskText)}
+                    </span>
+                  )}
                 </div>
               </div>
 

@@ -2,7 +2,8 @@
    ElectroCore — Two-Tier Semantic Design Tokens
    Tier 1: Primitive Palette & Scale
    Tier 2: Semantic Theme Tokens (Dark default, Light architectural stone)
-   Self-Hosted / Zero-CDN: place local .woff2 files in /public/fonts/.
+   Tier 3: Accent Hue Presets ([data-accent="orange|cyan|emerald|cobalt|amber|crimson"])
+   Self-Hosted / Zero-CDN: local .woff2 files in /public/fonts/.
    ========================================================================== */
 
 :root {
@@ -49,10 +50,10 @@
   --space-2xl: 32px;
 
   /* --- Radii & Layout Geometry --- */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 16px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-pill: 9999px;
 
   --header-height: 68px;
@@ -77,42 +78,44 @@
 }
 
 /* --------------------------------------------------------------------------
-   Tier 2: Semantic Dark Mode (Default — Quiet Machined Graphite)
+   Tier 2: Semantic Dark Mode (Default — Sculpted Machined Graphite)
    -------------------------------------------------------------------------- */
 :root,
 [data-theme="dark"] {
-  --bg-base: #171A1F;
-  --bg-surface: linear-gradient(145deg, #1E2229, #171A1F);
-  --bg-surface-flat: #191D24;
-  --bg-telemetry-tint: rgba(255, 255, 255, 0.025);
-  --bg-inset: #111318;
-  --bg-frosted: rgba(23, 26, 31, 0.88);
+  --bg-base: #181B21;
+  --bg-surface: linear-gradient(145deg, #20242D, #16191F);
+  --bg-surface-flat: #1B1F27;
+  --bg-telemetry-tint: linear-gradient(145deg, #1E222A, #15181E);
+  --bg-inset: #12151A;
+  --bg-frosted: rgba(24, 27, 33, 0.92);
+  --bg-frosted-nav: rgba(24, 27, 33, 0.96);
 
+  /* Sculpted Dual-Source Neumorphic Shadows */
   --neu-raised:
-    8px 8px 18px rgba(7, 8, 11, 0.72),
-    -6px -6px 14px rgba(42, 48, 58, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    10px 10px 22px rgba(6, 7, 10, 0.82),
+    -8px -8px 18px rgba(48, 55, 68, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
   --neu-raised-sm:
-    4px 4px 10px rgba(7, 8, 11, 0.68),
-    -3px -3px 8px rgba(42, 48, 58, 0.3),
+    5px 5px 12px rgba(6, 7, 10, 0.78),
+    -4px -4px 10px rgba(48, 55, 68, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --neu-inset:
-    inset 4px 4px 9px rgba(7, 8, 11, 0.78),
-    inset -3px -3px 7px rgba(42, 48, 58, 0.25);
+    inset 5px 5px 11px rgba(5, 6, 9, 0.86),
+    inset -4px -4px 9px rgba(46, 53, 66, 0.28);
   --neu-inset-sm:
-    inset 2px 2px 5px rgba(7, 8, 11, 0.75),
-    inset -2px -2px 4px rgba(42, 48, 58, 0.22);
+    inset 3px 3px 6px rgba(5, 6, 9, 0.82),
+    inset -2px -2px 5px rgba(46, 53, 66, 0.26);
 
-  --border-hairline: rgba(255, 255, 255, 0.055);
-  --border-strong: rgba(255, 255, 255, 0.12);
+  --border-hairline: rgba(255, 255, 255, 0.045);
+  --border-strong: rgba(255, 255, 255, 0.11);
   --tick-color: rgba(255, 255, 255, 0.14);
-  --dot-grid: rgba(255, 255, 255, 0.018);
+  --dot-grid: rgba(255, 255, 255, 0.016);
 
   --text-primary: var(--raw-ink-light);
   --text-secondary: #A3B1C6;
   --text-muted: #8493A8;
 
-  /* Luminous Signal Accents */
+  /* Default Signal Accent: Orange */
   --accent-orange: var(--raw-orange-500);
   --accent-orange-hi: var(--raw-orange-400);
   --accent-orange-ink: var(--raw-graphite-950);
@@ -125,13 +128,16 @@
     0 10px 26px -3px rgba(255, 94, 26, 0.62),
     0 0 16px rgba(255, 130, 58, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  --accent-glow-active: 0 3px 10px -2px rgba(255, 94, 26, 0.42);
+  --accent-border-tint: rgba(255, 94, 26, 0.38);
+  --accent-focus-ring: rgba(255, 94, 26, 0.2);
 
   --accent-cyan: var(--raw-cyan-400);
   --accent-cyan-soft: rgba(0, 229, 255, 0.14);
   --accent-mint: #00E5A3;
   --accent-mint-glow: 0 0 10px rgba(0, 229, 163, 0.52);
   --accent-red: #FF5C5C;
-  --nav-active-accent: var(--raw-orange-600);
+  --nav-active-accent: var(--accent-orange);
   --nav-active-surface: rgba(255, 85, 0, 0.12);
 
   --sig-stroke-ui: var(--raw-cyan-400);
@@ -155,39 +161,41 @@
 }
 
 /* --------------------------------------------------------------------------
-   Tier 2: Semantic Light Mode (Architectural Stone)
+   Tier 2: Semantic Light Mode (Sculpted Architectural Stone)
    -------------------------------------------------------------------------- */
 [data-theme="light"] {
-  --bg-base: #E6EBF2;
-  --bg-surface: linear-gradient(145deg, #EEF2F8, #E2E7EF);
-  --bg-surface-flat: #EAEFF6;
-  --bg-telemetry-tint: rgba(255, 255, 255, 0.44);
-  --bg-inset: #DCE2EC;
-  --bg-frosted: rgba(230, 235, 242, 0.9);
+  --bg-base: #E4EAF2;
+  --bg-surface: linear-gradient(145deg, #EEF3FA, #DCE3EE);
+  --bg-surface-flat: #E6ECF4;
+  --bg-telemetry-tint: linear-gradient(145deg, #ECF1F8, #DEE5F0);
+  --bg-inset: #D8E0EC;
+  --bg-frosted: rgba(228, 234, 242, 0.92);
+  --bg-frosted-nav: rgba(228, 234, 242, 0.97);
 
+  /* Sculpted Dual-Source Neumorphic Shadows */
   --neu-raised:
-    8px 8px 18px rgba(163, 174, 192, 0.56),
-    -8px -8px 18px rgba(255, 255, 255, 0.92),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    10px 10px 22px rgba(154, 167, 188, 0.68),
+    -10px -10px 22px rgba(255, 255, 255, 0.96),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --neu-raised-sm:
-    4px 4px 10px rgba(163, 174, 192, 0.5),
-    -4px -4px 10px rgba(255, 255, 255, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    5px 5px 12px rgba(154, 167, 188, 0.62),
+    -5px -5px 12px rgba(255, 255, 255, 0.94),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
   --neu-inset:
-    inset 4px 4px 9px rgba(163, 174, 192, 0.55),
-    inset -4px -4px 9px rgba(255, 255, 255, 0.86);
+    inset 5px 5px 11px rgba(154, 167, 188, 0.68),
+    inset -5px -5px 11px rgba(255, 255, 255, 0.92);
   --neu-inset-sm:
-    inset 2px 2px 5px rgba(163, 174, 192, 0.5),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+    inset 3px 3px 6px rgba(154, 167, 188, 0.62),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.9);
 
-  --border-hairline: rgba(15, 23, 42, 0.13);
-  --border-strong: rgba(15, 23, 42, 0.22);
+  --border-hairline: rgba(15, 23, 42, 0.065);
+  --border-strong: rgba(15, 23, 42, 0.16);
   --tick-color: rgba(15, 23, 42, 0.16);
-  --dot-grid: rgba(15, 23, 42, 0.032);
+  --dot-grid: rgba(15, 23, 42, 0.025);
 
   --text-primary: var(--raw-ink-dark);
   --text-secondary: #1E293B;
-  --text-muted: #334155;
+  --text-muted: #475569;
 
   --accent-orange: var(--raw-orange-600);
   --accent-orange-hi: #FF7326;
@@ -201,13 +209,16 @@
     0 10px 24px -3px rgba(255, 85, 0, 0.52),
     0 0 14px rgba(255, 85, 0, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.44);
+  --accent-glow-active: 0 3px 10px -2px rgba(255, 85, 0, 0.38);
+  --accent-border-tint: rgba(255, 85, 0, 0.36);
+  --accent-focus-ring: rgba(255, 85, 0, 0.18);
 
   --accent-cyan: var(--raw-cyan-600);
   --accent-cyan-soft: rgba(2, 132, 199, 0.12);
   --accent-mint: #047C57;
   --accent-mint-glow: 0 0 8px rgba(4, 124, 87, 0.35);
   --accent-red: #DC2626;
-  --nav-active-accent: var(--raw-orange-600);
+  --nav-active-accent: var(--accent-orange);
   --nav-active-surface: rgba(255, 85, 0, 0.1);
 
   --sig-stroke-ui: #0F172A;
@@ -228,4 +239,112 @@
   --pm-external-fg: #7E22CE;
   --pm-external-bg: rgba(126, 34, 206, 0.1);
   --pm-external-border: rgba(126, 34, 206, 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   Tier 3: Accent Hue Presets (Adaptive for Dark & Light Themes)
+   -------------------------------------------------------------------------- */
+[data-accent="cyan"] {
+  --accent-orange: #06B6D4;
+  --accent-orange-hi: #22D3EE;
+  --accent-orange-ink: #08131A;
+  --accent-orange-grad: linear-gradient(135deg, #22D3EE 0%, #0891B2 100%);
+  --accent-orange-glow: 0 8px 22px -4px rgba(6, 182, 212, 0.48), 0 0 12px rgba(6, 182, 212, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --accent-orange-glow-hover: 0 10px 26px -3px rgba(6, 182, 212, 0.58), 0 0 16px rgba(34, 211, 238, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  --accent-glow-active: 0 3px 10px -2px rgba(6, 182, 212, 0.4);
+  --accent-border-tint: rgba(6, 182, 212, 0.42);
+  --accent-focus-ring: rgba(6, 182, 212, 0.2);
+  --nav-active-accent: var(--accent-orange);
+  --nav-active-surface: rgba(6, 182, 212, 0.12);
+}
+
+[data-theme="light"][data-accent="cyan"] {
+  --accent-orange: #0284C7;
+  --accent-orange-hi: #0EA5E9;
+  --accent-orange-ink: #FFFFFF;
+  --accent-orange-grad: linear-gradient(135deg, #0EA5E9 0%, #0369A1 100%);
+}
+
+[data-accent="emerald"] {
+  --accent-orange: #10B981;
+  --accent-orange-hi: #34D399;
+  --accent-orange-ink: #071912;
+  --accent-orange-grad: linear-gradient(135deg, #34D399 0%, #059669 100%);
+  --accent-orange-glow: 0 8px 22px -4px rgba(16, 185, 129, 0.48), 0 0 12px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --accent-orange-glow-hover: 0 10px 26px -3px rgba(16, 185, 129, 0.58), 0 0 16px rgba(52, 211, 153, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  --accent-glow-active: 0 3px 10px -2px rgba(16, 185, 129, 0.4);
+  --accent-border-tint: rgba(16, 185, 129, 0.42);
+  --accent-focus-ring: rgba(16, 185, 129, 0.2);
+  --nav-active-accent: var(--accent-orange);
+  --nav-active-surface: rgba(16, 185, 129, 0.12);
+}
+
+[data-theme="light"][data-accent="emerald"] {
+  --accent-orange: #047857;
+  --accent-orange-hi: #059669;
+  --accent-orange-ink: #FFFFFF;
+  --accent-orange-grad: linear-gradient(135deg, #10B981 0%, #047857 100%);
+}
+
+[data-accent="cobalt"] {
+  --accent-orange: #3B82F6;
+  --accent-orange-hi: #60A5FA;
+  --accent-orange-ink: #FFFFFF;
+  --accent-orange-grad: linear-gradient(135deg, #60A5FA 0%, #2563EB 100%);
+  --accent-orange-glow: 0 8px 22px -4px rgba(59, 130, 246, 0.48), 0 0 12px rgba(59, 130, 246, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --accent-orange-glow-hover: 0 10px 26px -3px rgba(59, 130, 246, 0.58), 0 0 16px rgba(96, 165, 250, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  --accent-glow-active: 0 3px 10px -2px rgba(59, 130, 246, 0.4);
+  --accent-border-tint: rgba(59, 130, 246, 0.42);
+  --accent-focus-ring: rgba(59, 130, 246, 0.2);
+  --nav-active-accent: var(--accent-orange);
+  --nav-active-surface: rgba(59, 130, 246, 0.12);
+}
+
+[data-theme="light"][data-accent="cobalt"] {
+  --accent-orange: #2563EB;
+  --accent-orange-hi: #3B82F6;
+  --accent-orange-ink: #FFFFFF;
+  --accent-orange-grad: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+}
+
+[data-accent="amber"] {
+  --accent-orange: #F59E0B;
+  --accent-orange-hi: #FBBF24;
+  --accent-orange-ink: #1A1205;
+  --accent-orange-grad: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
+  --accent-orange-glow: 0 8px 22px -4px rgba(245, 158, 11, 0.48), 0 0 12px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  --accent-orange-glow-hover: 0 10px 26px -3px rgba(245, 158, 11, 0.58), 0 0 16px rgba(251, 191, 36, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  --accent-glow-active: 0 3px 10px -2px rgba(245, 158, 11, 0.4);
+  --accent-border-tint: rgba(245, 158, 11, 0.42);
+  --accent-focus-ring: rgba(245, 158, 11, 0.2);
+  --nav-active-accent: var(--accent-orange);
+  --nav-active-surface: rgba(245, 158, 11, 0.12);
+}
+
+[data-theme="light"][data-accent="amber"] {
+  --accent-orange: #B45309;
+  --accent-orange-hi: #D97706;
+  --accent-orange-ink: #FFFFFF;
+  --accent-orange-grad: linear-gradient(135deg, #F59E0B 0%, #B45309 100%);
+}
+
+[data-accent="crimson"] {
+  --accent-orange: #F43F5E;
+  --accent-orange-hi: #FB7185;
+  --accent-orange-ink: #FFFFFF;
+  --accent-orange-grad: linear-gradient(135deg, #FB7185 0%, #E11D48 100%);
+  --accent-orange-glow: 0 8px 22px -4px rgba(244, 63, 94, 0.48), 0 0 12px rgba(244, 63, 94, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --accent-orange-glow-hover: 0 10px 26px -3px rgba(244, 63, 94, 0.58), 0 0 16px rgba(251, 113, 133, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  --accent-glow-active: 0 3px 10px -2px rgba(244, 63, 94, 0.4);
+  --accent-border-tint: rgba(244, 63, 94, 0.42);
+  --accent-focus-ring: rgba(244, 63, 94, 0.2);
+  --nav-active-accent: var(--accent-orange);
+  --nav-active-surface: rgba(244, 63, 94, 0.12);
+}
+
+[data-theme="light"][data-accent="crimson"] {
+  --accent-orange: #BE123C;
+  --accent-orange-hi: #E11D48;
+  --accent-orange-ink: #FFFFFF;
+  --accent-orange-grad: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%);
 }

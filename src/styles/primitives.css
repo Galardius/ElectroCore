@@ -101,7 +101,7 @@ body {
 .btn-primary:active {
   transform: scale(0.985);
   filter: brightness(0.96);
-  box-shadow: 0 3px 10px -2px rgba(255, 94, 26, 0.42);
+  box-shadow: var(--accent-glow-active);
 }
 
 .w-full {
@@ -133,7 +133,7 @@ body {
 .btn-neu:hover {
   transform: translateY(-1px);
   color: var(--accent-orange);
-  border-color: rgba(255, 94, 26, 0.35);
+  border-color: var(--accent-border-tint);
 }
 
 .btn-neu:active {
@@ -209,8 +209,8 @@ body {
 }
 
 .f-input:focus {
-  border-color: rgba(255, 94, 26, 0.65);
-  box-shadow: var(--neu-inset), 0 0 0 2px rgba(255, 94, 26, 0.16);
+  border-color: var(--accent-border-tint);
+  box-shadow: var(--neu-inset), 0 0 0 2px var(--accent-focus-ring);
 }
 
 /* Subtle Dividers & Status LEDs */

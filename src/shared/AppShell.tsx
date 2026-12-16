@@ -1,15 +1,38 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import uiText from '../content/ui.he.json';
-import type { NavItem, RouteId, ThemeMode } from '../domain/types';
+import type {
+  AccentPreset,
+  NavItem,
+  RouteId,
+  ThemeMode,
+} from '../domain/types';
 import { MobileBottomNav } from './MobileBottomNav';
 import { useSlidingPill } from './useSlidingPill';
 
 const THEME_STORAGE_KEY = 'ec-theme';
+const ACCENT_STORAGE_KEY = 'ec-accent';
+
+const ACCENT_OPTIONS: Array<{ id: AccentPreset; color: string }> = [
+  { id: 'orange', color: '#FF6B24' },
+  { id: 'cyan', color: '#06B6D4' },
+  { id: 'emerald', color: '#10B981' },
+  { id: 'cobalt', color: '#3B82F6' },
+  { id: 'amber', color: '#F59E0B' },
+  { id: 'crimson', color: '#F43F5E' },
+];
+
+const VALID_ACCENTS = new Set<AccentPreset>(ACCENT_OPTIONS.map((a) => a.id));
 
 function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'dark';
   const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
   return saved === 'light' ? 'light' : 'dark';
+}
+
+function getInitialAccent(): AccentPreset {
+  if (typeof window === 'undefined') return 'orange';
+  const saved = window.localStorage.getItem(ACCENT_STORAGE_KEY) as AccentPreset | null;
+  return saved && VALID_ACCENTS.has(saved) ? saved : 'orange';
 }
 
 export interface AppShellProps {
@@ -28,13 +51,49 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [accent, setAccent] = useState<AccentPreset>(getInitialAccent);
+  const [accentOpen, setAccentOpen] = useState(false);
+
   const navRef = useRef<HTMLElement | null>(null);
+  const pickerRef = useRef<HTMLDivElement | null>(null);
   const navPillStyle = useSlidingPill(navRef, activeRoute);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
+
+  useEffect(() => {
+    if (accent === 'orange') {
+      document.documentElement.removeAttribute('data-accent');
+    } else {
+      document.documentElement.setAttribute('data-accent', accent);
+    }
+    window.localStorage.setItem(ACCENT_STORAGE_KEY, accent);
+  }, [accent]);
+
+  useEffect(() => {
+    if (!accentOpen) return undefined;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setAccentOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAccentOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [accentOpen]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -93,6 +152,54 @@ export function AppShell({
               <span className="dot-mint" />
               <span>{statusLabel}</span>
             </div>
+
+            <div ref={pickerRef} className="accent-picker-wrap">
+              <button
+                type="button"
+                className={`btn-neu icon-toggle accent-toggle ${accentOpen ? 'active' : ''}`}
+                onClick={() => setAccentOpen((prev) => !prev)}
+                aria-label={uiText.theme.accentPickerLabel}
+                aria-expanded={accentOpen}
+                aria-haspopup="true"
+                title={uiText.theme.accentPickerLabel}
+              >
+                <span className="accent-swatch-dot" aria-hidden="true" />
+              </button>
+
+              {accentOpen && (
+                <div
+                  className="u-card accent-popover"
+                  role="group"
+                  aria-label={uiText.theme.accentPickerLabel}
+                >
+                  {ACCENT_OPTIONS.map((opt) => {
+                    const isSelected = opt.id === accent;
+                    const label = uiText.theme.accents[opt.id];
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        className={`accent-swatch-btn ${isSelected ? 'active' : ''}`}
+                        onClick={() => {
+                          setAccent(opt.id);
+                          setAccentOpen(false);
+                        }}
+                        aria-label={label}
+                        aria-pressed={isSelected}
+                        title={label}
+                      >
+                        <span
+                          className="accent-swatch-circle"
+                          style={{ background: opt.color }}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               className="btn-neu icon-toggle"

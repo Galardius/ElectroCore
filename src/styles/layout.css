@@ -105,6 +105,69 @@
   gap: var(--space-sm);
 }
 
+.accent-picker-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.accent-toggle.active {
+  box-shadow: var(--neu-inset-sm);
+  background: var(--bg-inset);
+}
+
+.accent-swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-orange-grad);
+  box-shadow: 0 0 8px var(--accent-border-tint), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  display: inline-block;
+}
+
+.accent-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  z-index: 80;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.accent-swatch-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  box-shadow: var(--neu-raised-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-tactile);
+}
+
+.accent-swatch-btn:hover {
+  transform: translateY(-1px) scale(1.06);
+}
+
+.accent-swatch-btn.active {
+  background: var(--bg-inset);
+  box-shadow: var(--neu-inset-sm);
+  border-color: var(--accent-orange);
+}
+
+.accent-swatch-circle {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.25);
+  display: inline-block;
+}
+
 .status-pill {
   height: 38px;
   padding: 0 14px;
@@ -215,10 +278,11 @@
     inset-inline: 0;
     z-index: 50;
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--bg-frosted);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--bg-frosted-nav);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid var(--border-hairline);
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.08);
   }
 
   .mobile-bottom-nav__list {
