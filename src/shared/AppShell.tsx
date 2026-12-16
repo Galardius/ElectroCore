@@ -40,7 +40,6 @@ export interface AppShellProps {
   onNavigate?: (route: RouteId) => void;
   onPrefetchRoute?: (route: RouteId) => void;
   navItems?: NavItem[];
-  statusLabel?: string;
   children: ReactNode;
 }
 
@@ -49,7 +48,6 @@ export function AppShell({
   onNavigate,
   onPrefetchRoute,
   navItems = [],
-  statusLabel = uiText.brand.statusActive,
   children,
 }: AppShellProps) {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
@@ -110,15 +108,29 @@ export function AppShell({
             className="brand-lockup"
             onClick={() => onNavigate?.('home')}
           >
-            <div className="brand-emblem u-inset-sm" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            <div className="brand-emblem" aria-hidden="true">
+              <svg className="brand-mark" width="26" height="26" viewBox="0 0 32 32" fill="none">
+                <path
+                  d="M25.5 10.5L16 5L6.5 10.5V21.5L16 27L25.5 21.5"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M10.5 16H13.4L15.4 11.2L17.6 20.8L19.6 16H22.2"
+                  stroke="var(--accent-orange)"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="25.5" cy="16" r="2" fill="var(--accent-orange)" />
               </svg>
             </div>
-            <div>
-              <div className="brand-title font-tech">
-                <span className="ltr-val">{uiText.brand.name}</span>
-                <span className="dot-orange" />
+            <div className="brand-copy">
+              <div className="brand-title font-tech ltr-val">
+                <span className="brand-word-primary">Electro</span>
+                <span className="brand-word-accent">Core</span>
               </div>
               <div className="brand-sub">{uiText.brand.subtitle}</div>
             </div>
@@ -127,7 +139,7 @@ export function AppShell({
           {navItems.length > 0 && (
             <nav
               ref={navRef}
-              className="top-nav seg-control u-inset-sm"
+              className="top-nav seg-control"
               aria-label={uiText.nav.ariaLabel}
             >
               <span className="seg-pill" aria-hidden="true" style={navPillStyle} />
@@ -152,10 +164,6 @@ export function AppShell({
           )}
 
           <div className="header-actions">
-            <div className="status-pill u-inset-sm font-mono">
-              <span className="dot-mint" />
-              <span>{statusLabel}</span>
-            </div>
 
             <div ref={pickerRef} className="accent-picker-wrap">
               <button

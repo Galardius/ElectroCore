@@ -1,9 +1,8 @@
 {
   "brand": {
     "name": "ElectroCore",
-    "subtitle": "אלקטרו-מכניקה // מרכז רפואי ברזילי",
-    "statusActive": "מערכת פעילה",
-    "footer": "ElectroCore // יחידת אלקטרו-מכניקה • מרכז רפואי ברזילי"
+    "subtitle": "אלקטרו-מכניקה · מרכז רפואי ברזילי",
+    "footer": "ElectroCore · יחידת אלקטרו-מכניקה · מרכז רפואי ברזילי"
   },
   "theme": {
     "toggleLabel": "החלף מצב תאורה",

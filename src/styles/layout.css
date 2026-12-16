@@ -6,27 +6,33 @@
   position: sticky;
   top: 0;
   z-index: 60;
-  background: var(--bg-frosted);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-hairline);
+  padding: 14px 0 4px;
+  pointer-events: none;
 }
 
 .app-header {
   width: var(--container-max);
   max-width: 1480px;
   margin: 0 auto;
-  padding: 14px var(--space-lg);
+  padding: 10px 18px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-frosted);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--neu-raised);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-lg);
+  pointer-events: auto;
 }
 
 .brand-lockup {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
+  padding: 2px 0;
   background: none;
   border: none;
   color: inherit;
@@ -36,50 +42,82 @@
 }
 
 .brand-emblem {
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius-md);
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--neu-inset-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent-orange);
+  color: var(--text-primary);
   flex-shrink: 0;
+  transition: var(--transition-tactile);
+}
+
+.brand-mark {
+  display: block;
+  filter: drop-shadow(0 0 6px var(--accent-border-tint));
+}
+
+.brand-lockup:hover .brand-emblem {
+  border-color: var(--accent-border-tint);
+  transform: translateY(-1px);
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .brand-title {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
+  letter-spacing: 0.015em;
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1.05;
+}
+
+.brand-word-primary {
   color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  line-height: 1.1;
+}
+
+.brand-word-accent {
+  color: var(--accent-orange);
 }
 
 .brand-sub {
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 500;
-  color: var(--text-secondary);
-  margin-top: 3px;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
 }
 
 .top-nav {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
-  padding: 5px;
-  border-radius: 12px;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: transparent;
+}
+
+.top-nav .seg-pill {
+  border-radius: 10px;
 }
 
 .nav-link {
-  height: 38px;
-  padding: 0 18px;
-  border-radius: 8px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
@@ -103,6 +141,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
+  flex-shrink: 0;
 }
 
 .accent-picker-wrap {
@@ -170,25 +209,11 @@
   display: inline-block;
 }
 
-.status-pill {
-  height: 38px;
-  padding: 0 14px;
-  border-radius: var(--radius-md);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--text-secondary);
-}
-
 .app-main {
   width: var(--container-max);
   max-width: 1480px;
   margin: 0 auto;
-  padding: 28px var(--space-lg) 44px;
+  padding: 20px 0 44px;
 }
 
 .app-footer {
@@ -228,14 +253,25 @@
     background-size: 18px 18px;
   }
 
+  .app-header-bar {
+    padding: 10px 12px 4px;
+  }
+
   .app-header {
     width: 100%;
-    padding: 10px 14px;
+    padding: 8px 12px;
+    border-radius: var(--radius-lg);
   }
 
   .brand-emblem {
     width: 36px;
     height: 36px;
+    border-radius: 11px;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
   }
 
   .brand-title {
@@ -243,14 +279,7 @@
   }
 
   .brand-sub {
-    font-size: 11px;
-  }
-
-  .status-pill {
-    height: 34px;
-    padding: 0 10px;
-    font-size: 11px;
-    white-space: nowrap;
+    font-size: 10.5px;
   }
 
   .icon-toggle {
@@ -260,7 +289,7 @@
 
   .app-main {
     width: 100%;
-    padding: var(--space-lg) 14px calc(5rem + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-md) 12px calc(5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .app-footer {
