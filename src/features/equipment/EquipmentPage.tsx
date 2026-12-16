@@ -1,11 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import equipmentData from '../../data/equipment.json';
-import type { EquipmentItem } from '../../domain/types';
+import {
+  DOMAIN_FILTER_OPTIONS,
+  getEquipmentDomainFilter,
+} from '../../domain/domains';
+import type { DomainFilterId, EquipmentItem } from '../../domain/types';
 import './EquipmentPage.css';
 
 const ITEMS = equipmentData as EquipmentItem[];
-const ALL_DOMAIN = '__all__';
 
 type CatalogViewMode = 'byType' | 'byDept' | 'all';
 
@@ -15,29 +18,43 @@ interface EquipmentGroupSummary {
   totalQty: number;
 }
 
-export function EquipmentPage() {
-  const [query, setQuery] = useState('');
-  const [viewMode, setViewMode] = useState<CatalogViewMode>('byType');
-  const [drillValue, setDrillValue] = useState<string | null>(null);
-  const [selectedDomain, setSelectedDomain] = useState<string>(ALL_DOMAIN);
+export interface EquipmentPageProps {
+  initialQuery?: string;
+}
 
-  const domains = useMemo(() => {
-    const unique = new Set<string>();
-    for (const item of ITEMS) {
-      if (item.domain.trim()) {
-        unique.add(item.domain);
-      }
+export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
+  const [query, setQuery] = useState(initialQuery);
+  const [viewMode, setViewMode] = useState<CatalogViewMode>(
+    initialQuery.trim() ? 'all' : 'byType',
+  );
+  const [drillValue, setDrillValue] = useState<string | null>(null);
+  const [selectedDomainFilter, setSelectedDomainFilter] =
+    useState<DomainFilterId>('all');
+
+  useEffect(() => {
+    setQuery(initialQuery);
+    if (initialQuery.trim()) {
+      setViewMode('all');
+      setDrillValue(null);
+      setSelectedDomainFilter('all');
     }
-    return Array.from(unique);
-  }, []);
+  }, [initialQuery]);
 
   const searchFilteredItems = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    if (!normalized) {
-      return ITEMS;
-    }
 
     return ITEMS.filter((item) => {
+      if (
+        selectedDomainFilter !== 'all' &&
+        getEquipmentDomainFilter(item) !== selectedDomainFilter
+      ) {
+        return false;
+      }
+
+      if (!normalized) {
+        return true;
+      }
+
       const haystack = [
         item.name,
         item.notes,
@@ -51,7 +68,7 @@ export function EquipmentPage() {
 
       return haystack.includes(normalized);
     });
-  }, [query]);
+  }, [query, selectedDomainFilter]);
 
   const groupedSummaries = useMemo<EquipmentGroupSummary[]>(() => {
     if (viewMode === 'all') return [];
@@ -79,11 +96,8 @@ export function EquipmentPage() {
     if (viewMode === 'byDept' && drillValue) {
       return searchFilteredItems.filter((item) => item.dept === drillValue);
     }
-    if (viewMode === 'all' && selectedDomain !== ALL_DOMAIN) {
-      return searchFilteredItems.filter((item) => item.domain === selectedDomain);
-    }
     return searchFilteredItems;
-  }, [searchFilteredItems, viewMode, drillValue, selectedDomain]);
+  }, [searchFilteredItems, viewMode, drillValue]);
 
   const handleViewChange = (nextView: CatalogViewMode) => {
     setViewMode(nextView);
@@ -143,32 +157,30 @@ export function EquipmentPage() {
           />
         </div>
 
-        {viewMode === 'all' && (
-          <div className="u-inset-sm category-pills" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedDomain === ALL_DOMAIN}
-              className={`category-pill ${selectedDomain === ALL_DOMAIN ? 'active' : ''}`}
-              onClick={() => setSelectedDomain(ALL_DOMAIN)}
-            >
-              {uiText.equipment.allCategories}
-            </button>
-
-            {domains.map((domain) => (
+        <div
+          className="u-inset-sm category-pills"
+          role="tablist"
+          aria-label={uiText.domains.filterLabel}
+        >
+          {DOMAIN_FILTER_OPTIONS.map((option) => {
+            const isSelected = selectedDomainFilter === option.id;
+            return (
               <button
-                key={domain}
+                key={option.id}
                 type="button"
                 role="tab"
-                aria-selected={selectedDomain === domain}
-                className={`category-pill ${selectedDomain === domain ? 'active' : ''}`}
-                onClick={() => setSelectedDomain(domain)}
+                aria-selected={isSelected}
+                className={`category-pill ${isSelected ? 'active' : ''}`}
+                onClick={() => {
+                  setSelectedDomainFilter(option.id);
+                  setDrillValue(null);
+                }}
               >
-                {domain}
+                {option.label}
               </button>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </section>
 
       {viewMode !== 'all' && drillValue !== null && (

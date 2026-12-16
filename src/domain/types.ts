@@ -4,12 +4,19 @@ export type ThemeMode = 'dark' | 'light';
 
 export type RouteId =
   | 'home'
+  | 'maintenance'
   | 'inspection'
   | 'equipment'
   | 'guides'
-  | 'maintenance'
   | 'contacts'
   | 'simulators';
+
+export type DomainFilterId =
+  | 'all'
+  | 'sterilization'
+  | 'kitchen'
+  | 'infrastructure'
+  | 'departments';
 
 export interface NavItem {
   id: RouteId;

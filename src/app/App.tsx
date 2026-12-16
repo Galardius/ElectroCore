@@ -15,6 +15,20 @@ export function App() {
   const [inspectionTemplateId, setInspectionTemplateId] = useState<string | undefined>(
     undefined,
   );
+  const [equipmentQuery, setEquipmentQuery] = useState('');
+  const [guidesQuery, setGuidesQuery] = useState('');
+  const [contactsQuery, setContactsQuery] = useState('');
+
+  const handleNavigate = (route: RouteId, query?: string) => {
+    if (route === 'equipment') {
+      setEquipmentQuery(query ?? '');
+    } else if (route === 'guides') {
+      setGuidesQuery(query ?? '');
+    } else if (route === 'contacts') {
+      setContactsQuery(query ?? '');
+    }
+    setActiveRoute(route);
+  };
 
   const handleOpenInspection = (templateId: string) => {
     setInspectionTemplateId(templateId);
@@ -24,28 +38,38 @@ export function App() {
   const renderContent = () => {
     switch (activeRoute) {
       case 'home':
-        return <HomePage onNavigate={setActiveRoute} />;
+        return (
+          <HomePage
+            onNavigate={handleNavigate}
+            onOpenInspection={handleOpenInspection}
+          />
+        );
       case 'inspection':
         return <InspectionPage initialTemplateId={inspectionTemplateId} />;
       case 'maintenance':
         return <MaintenancePage onOpenInspection={handleOpenInspection} />;
       case 'equipment':
-        return <EquipmentPage />;
+        return <EquipmentPage initialQuery={equipmentQuery} />;
       case 'guides':
-        return <GuidesPage />;
+        return <GuidesPage initialQuery={guidesQuery} />;
       case 'contacts':
-        return <ContactsPage />;
+        return <ContactsPage initialQuery={contactsQuery} />;
       case 'simulators':
         return <SimulatorsPage />;
       default:
-        return <HomePage onNavigate={setActiveRoute} />;
+        return (
+          <HomePage
+            onNavigate={handleNavigate}
+            onOpenInspection={handleOpenInspection}
+          />
+        );
     }
   };
 
   return (
     <AppShell
       activeRoute={activeRoute}
-      onNavigate={setActiveRoute}
+      onNavigate={(route) => handleNavigate(route)}
       navItems={PRIMARY_NAV_ITEMS}
     >
       {renderContent()}

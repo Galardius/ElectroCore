@@ -135,6 +135,23 @@
   --nav-active-surface: rgba(255, 85, 0, 0.12);
 
   --sig-stroke-ui: var(--raw-cyan-400);
+
+  /* Treatment Type Signal Tokens */
+  --pm-monthly-fg: #34D399;
+  --pm-monthly-bg: rgba(16, 185, 129, 0.14);
+  --pm-monthly-border: rgba(52, 211, 153, 0.34);
+
+  --pm-quarterly-fg: #FB923C;
+  --pm-quarterly-bg: rgba(251, 146, 60, 0.14);
+  --pm-quarterly-border: rgba(251, 146, 60, 0.36);
+
+  --pm-annual-fg: #60A5FA;
+  --pm-annual-bg: rgba(59, 130, 246, 0.15);
+  --pm-annual-border: rgba(96, 165, 250, 0.36);
+
+  --pm-external-fg: #C084FC;
+  --pm-external-bg: rgba(168, 85, 247, 0.15);
+  --pm-external-border: rgba(192, 132, 252, 0.36);
 }
 
 /* --------------------------------------------------------------------------
@@ -194,4 +211,21 @@
   --nav-active-surface: rgba(255, 85, 0, 0.1);
 
   --sig-stroke-ui: #0F172A;
+
+  /* Treatment Type Signal Tokens */
+  --pm-monthly-fg: #047857;
+  --pm-monthly-bg: rgba(4, 120, 87, 0.1);
+  --pm-monthly-border: rgba(4, 120, 87, 0.28);
+
+  --pm-quarterly-fg: #C2410C;
+  --pm-quarterly-bg: rgba(194, 65, 12, 0.1);
+  --pm-quarterly-border: rgba(194, 65, 12, 0.28);
+
+  --pm-annual-fg: #1D4ED8;
+  --pm-annual-bg: rgba(29, 78, 216, 0.1);
+  --pm-annual-border: rgba(29, 78, 216, 0.28);
+
+  --pm-external-fg: #7E22CE;
+  --pm-external-bg: rgba(126, 34, 206, 0.1);
+  --pm-external-border: rgba(126, 34, 206, 0.28);
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import troubleshootingData from '../../data/troubleshooting.json';
 import type { TroubleshootingEntry } from '../../domain/types';
@@ -31,10 +31,21 @@ function parseFixSteps(rawFix: string): ParsedFix {
   return { intro, steps };
 }
 
-export function GuidesPage() {
-  const [query, setQuery] = useState('');
+export interface GuidesPageProps {
+  initialQuery?: string;
+}
+
+export function GuidesPage({ initialQuery = '' }: GuidesPageProps) {
+  const [query, setQuery] = useState(initialQuery);
   const [selectedDept, setSelectedDept] = useState<string>(ALL_DEPT);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setQuery(initialQuery);
+    if (initialQuery.trim()) {
+      setSelectedDept(ALL_DEPT);
+    }
+  }, [initialQuery]);
 
   const departments = useMemo(() => {
     const map = new Map<string, string>();

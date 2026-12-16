@@ -186,6 +186,7 @@
     height: 34px;
     padding: 0 10px;
     font-size: 11px;
+    white-space: nowrap;
   }
 
   .icon-toggle {
@@ -222,32 +223,24 @@
   }
 
   .mobile-bottom-nav__list {
-    display: flex;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     list-style: none;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 4px var(--space-xs);
+    padding: 4px;
     gap: 2px;
-    scroll-snap-type: x proximity;
-  }
-
-  .mobile-bottom-nav__list::-webkit-scrollbar {
-    display: none;
   }
 
   .mobile-bottom-nav__item {
-    flex: 1 0 auto;
     display: flex;
-    scroll-snap-align: center;
+    min-width: 0;
   }
 
   .mobile-bottom-nav__btn {
     position: relative;
     width: 100%;
-    min-inline-size: 56px;
+    min-inline-size: 0;
     min-block-size: 52px;
-    padding: 6px 8px 5px;
+    padding: 5px 2px 4px;
     border-radius: var(--radius-md);
     border: 1px solid transparent;
     background: transparent;
@@ -296,10 +289,11 @@
   }
 
   .mobile-bottom-nav__label {
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 500;
     line-height: 1.15;
-    white-space: nowrap;
+    text-align: center;
+    white-space: normal;
   }
 
   .mobile-bottom-nav__btn.active .mobile-bottom-nav__label,

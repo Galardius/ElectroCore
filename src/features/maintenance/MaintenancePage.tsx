@@ -1,16 +1,16 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import schedulesData from '../../data/schedules.json';
-import type { ScheduleQuarter } from '../../domain/types';
+import {
+  DOMAIN_FILTER_OPTIONS,
+  GROUP_TO_TEMPLATE_ID,
+  getScheduleGroupDomain,
+  getTreatmentKind,
+} from '../../domain/domains';
+import type { DomainFilterId, ScheduleQuarter } from '../../domain/types';
 import './MaintenancePage.css';
 
 const QUARTERS = schedulesData as ScheduleQuarter[];
-
-const GROUP_TO_TEMPLATE_ID: Record<string, string> = {
-  'אוטוקלבים': 'autoclave-11',
-  'משאבות מים': 'hotwater-p1-p2',
-  MIELE: 'washer-pg85',
-};
 
 export interface MaintenancePageProps {
   onOpenInspection: (templateId: string) => void;
@@ -18,9 +18,18 @@ export interface MaintenancePageProps {
 
 export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
   const [selectedQuarterId, setSelectedQuarterId] = useState<ScheduleQuarter['id']>('Q1');
+  const [selectedDomain, setSelectedDomain] = useState<DomainFilterId>('all');
 
   const activeQuarter =
     QUARTERS.find((q) => q.id === selectedQuarterId) ?? QUARTERS[0];
+
+  const visibleRows = useMemo(() => {
+    if (!activeQuarter) return [];
+    if (selectedDomain === 'all') return activeQuarter.rows;
+    return activeQuarter.rows.filter(
+      (row) => getScheduleGroupDomain(row.group) === selectedDomain,
+    );
+  }, [activeQuarter, selectedDomain]);
 
   if (!activeQuarter) {
     return null;
@@ -36,37 +45,61 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
 
         <div className="u-inset-sm maintenance-count-pill">
           <span className="font-mono tabular ltr-val">
-            {activeQuarter.rows.length}
+            {visibleRows.length}
           </span>
           <span>{uiText.maintenance.rowsCountLabel}</span>
         </div>
       </div>
 
       <section className="u-card quarter-bar-card">
+        <div className="quarter-bar-row">
+          <div
+            className="u-inset-sm quarter-pills"
+            role="tablist"
+            aria-label={uiText.maintenance.quarterLabel}
+          >
+            {QUARTERS.map((q) => {
+              const isSelected = q.id === activeQuarter.id;
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`quarter-pill ${isSelected ? 'active' : ''}`}
+                  onClick={() => setSelectedQuarterId(q.id)}
+                >
+                  <span className="font-mono ltr-val">{q.id}</span>
+                  <span>{q.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="quarter-range-label">{activeQuarter.label}</span>
+        </div>
+
         <div
-          className="u-inset-sm quarter-pills"
+          className="u-inset-sm domain-filter-pills"
           role="tablist"
-          aria-label={uiText.maintenance.quarterLabel}
+          aria-label={uiText.domains.filterLabel}
         >
-          {QUARTERS.map((q) => {
-            const isSelected = q.id === activeQuarter.id;
+          {DOMAIN_FILTER_OPTIONS.map((option) => {
+            const isSelected = selectedDomain === option.id;
             return (
               <button
-                key={q.id}
+                key={option.id}
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                className={`quarter-pill ${isSelected ? 'active' : ''}`}
-                onClick={() => setSelectedQuarterId(q.id)}
+                className={`domain-filter-pill ${isSelected ? 'active' : ''}`}
+                onClick={() => setSelectedDomain(option.id)}
               >
-                <span className="font-mono ltr-val">{q.id}</span>
-                <span>{q.label}</span>
+                {option.label}
               </button>
             );
           })}
         </div>
-
-        <span className="quarter-range-label">{activeQuarter.label}</span>
       </section>
 
       {/* Desktop Table */}
@@ -82,21 +115,29 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
             </tr>
           </thead>
           <tbody>
-            {activeQuarter.rows.map((row) => {
+            {visibleRows.map((row) => {
               const templateId = GROUP_TO_TEMPLATE_ID[row.group];
               return (
                 <tr key={`${activeQuarter.id}-${row.group}`}>
                   <td className="maintenance-group-cell">{row.group}</td>
                   {row.months.map((cell, idx) => {
-                    const isEmpty = cell === '—';
+                    const kind = getTreatmentKind(cell);
                     return (
                       <td
                         key={`${row.group}-m-${idx}`}
                         className={
-                          isEmpty ? 'maintenance-cell-muted' : 'maintenance-cell-active'
+                          kind === 'none'
+                            ? 'maintenance-cell-muted'
+                            : 'maintenance-cell-active'
                         }
                       >
-                        {cell}
+                        {kind === 'none' ? (
+                          cell
+                        ) : (
+                          <span className={`pm-badge pm-badge--${kind}`}>
+                            {cell}
+                          </span>
+                        )}
                       </td>
                     );
                   })}
@@ -124,7 +165,7 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
 
       {/* Mobile Cards */}
       <section className="maintenance-cards">
-        {activeQuarter.rows.map((row) => {
+        {visibleRows.map((row) => {
           const templateId = GROUP_TO_TEMPLATE_ID[row.group];
           return (
             <article

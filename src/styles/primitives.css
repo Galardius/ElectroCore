@@ -240,6 +240,42 @@ body {
   flex-shrink: 0;
 }
 
+/* Preventive Maintenance Treatment Type Badges */
+.pm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  line-height: 1.35;
+}
+
+.pm-badge--monthly {
+  color: var(--pm-monthly-fg);
+  background: var(--pm-monthly-bg);
+  border-color: var(--pm-monthly-border);
+}
+
+.pm-badge--quarterly {
+  color: var(--pm-quarterly-fg);
+  background: var(--pm-quarterly-bg);
+  border-color: var(--pm-quarterly-border);
+}
+
+.pm-badge--annual {
+  color: var(--pm-annual-fg);
+  background: var(--pm-annual-bg);
+  border-color: var(--pm-annual-border);
+}
+
+.pm-badge--external {
+  color: var(--pm-external-fg);
+  background: var(--pm-external-bg);
+  border-color: var(--pm-external-border);
+}
+
 /* Signature Pad Well */
 .sig-header {
   display: flex;
