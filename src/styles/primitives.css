@@ -15,8 +15,12 @@ html {
 body {
   font-family: var(--font-sans);
   background-color: var(--bg-base);
-  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image:
+    radial-gradient(ellipse 80% 48% at 50% 0%, var(--bg-ambient-glow), transparent 72%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  background-position: top center, center top, center top;
   color: var(--text-primary);
   font-size: 14px;
   line-height: 1.55;
@@ -76,7 +80,7 @@ body {
   height: 42px;
   padding: 0 20px;
   border-radius: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.26);
+  border: 1px solid rgba(232, 237, 243, 0.2);
   background: var(--accent-orange-grad);
   color: var(--accent-orange-ink);
   font-family: var(--font-sans);

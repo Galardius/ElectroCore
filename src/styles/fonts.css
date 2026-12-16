@@ -1,7 +1,19 @@
 /* ==========================================================================
    ElectroCore — Self-Hosted Local Font Faces (Zero-CDN)
-   Files served from /public/fonts/*.woff2
+   Files served from /public/fonts/
    ========================================================================== */
+
+/* GC Bager — Brand Display Wordmark (Drop gc-bager-bold.woff2 or .ttf in /public/fonts/) */
+@font-face {
+  font-family: 'GC Bager';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src:
+    url('/fonts/gc-bager-bold.woff2') format('woff2'),
+    url('/fonts/gc-bager-bold.ttf') format('truetype');
+  unicode-range: U+0000-00FF;
+}
 
 /* Rubik — Hebrew (Variable 400–700) */
 @font-face {
@@ -33,7 +45,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Chakra Petch — Brand Lockup (700 Latin) */
+/* Chakra Petch — Fallback Brand Display (700 Latin) */
 @font-face {
   font-family: 'Chakra Petch';
   font-style: normal;
