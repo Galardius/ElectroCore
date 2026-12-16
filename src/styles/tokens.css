@@ -57,7 +57,7 @@
 
   --header-height: 64px;
   --dock-height: 54px;
-  --container-max: 1180px;
+  --container-max: min(1480px, 92vw);
 
   /* --- Motion --- */
   --duration-press: 100ms;
@@ -161,14 +161,14 @@
     inset 2px 2px 5px rgba(163, 174, 192, 0.5),
     inset -2px -2px 5px rgba(255, 255, 255, 0.85);
 
-  --border-hairline: rgba(15, 23, 42, 0.06);
-  --border-strong: rgba(15, 23, 42, 0.14);
+  --border-hairline: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.18);
   --tick-color: rgba(15, 23, 42, 0.15);
   --dot-grid: rgba(15, 23, 42, 0.032);
 
   --text-primary: var(--raw-ink-dark);
-  --text-secondary: #475569;
-  --text-muted: #5C6B7F;
+  --text-secondary: #334155;
+  --text-muted: #475569;
 
   --accent-orange: var(--raw-orange-600);
   --accent-orange-hi: #FF7326;

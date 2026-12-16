@@ -165,13 +165,12 @@ export function SignaturePad({
   return (
     <div>
       <div className="sig-header">
-        <span className="f-label" style={{ marginBottom: 0 }}>
+        <span className="f-label" style={{ marginBottom: 0, lineHeight: 1 }}>
           {label}
         </span>
         <button
           type="button"
-          className="btn-neu"
-          style={{ height: '28px', padding: '0 10px', fontSize: '11px' }}
+          className="btn-neu btn-neu-sm"
           onClick={handleClear}
         >
           {clearLabel}

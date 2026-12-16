@@ -116,8 +116,9 @@ body {
   background: var(--bg-surface);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 500;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -151,8 +152,7 @@ body {
 
 .seg-pill {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
+  top: 0;
   left: 0;
   z-index: 0;
   border-radius: 8px;
@@ -186,19 +186,19 @@ body {
 /* Recessed Form Inputs */
 .f-label {
   display: block;
-  font-size: 11.5px;
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--text-secondary);
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .f-input {
   width: 100%;
-  height: 40px;
+  height: 44px;
   padding: 0 var(--space-md);
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--text-primary);
   outline: none;
 }

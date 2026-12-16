@@ -21,13 +21,13 @@
 }
 
 .inspection-title {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--text-primary);
 }
 
 .inspection-subtitle {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--text-secondary);
 }
 
@@ -44,51 +44,56 @@
 /* Desktop 2-column workspace: Form on Right (1st in RTL), A4 Sheet on Left (2nd in RTL) */
 .inspection-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 28px;
   align-items: start;
 }
 
 /* Form Panel */
 .inspection-form-card {
-  padding: 22px;
+  padding: 24px 24px 28px;
   display: grid;
   gap: var(--space-lg);
+  overflow: visible;
 }
 
 .form-card-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
 }
 
 .form-card-heading {
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .form-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--accent-orange);
   letter-spacing: 0.04em;
 }
 
 .form-card-title {
-  font-size: 16.5px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.3;
 }
 
 .btn-neu-sm {
-  height: 30px;
-  padding: 0 11px;
-  font-size: 11.5px;
+  height: 34px;
+  padding: 0 13px;
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .equip-tabs-group {
@@ -106,15 +111,16 @@
 }
 
 .equip-seg-tab {
-  height: 34px;
-  padding: 0 10px;
+  height: 38px;
+  padding: 0 12px;
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
+  line-height: 1;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -149,7 +155,7 @@
 }
 
 .checklist-row {
-  padding: 9px 12px;
+  padding: 11px 14px;
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -158,7 +164,7 @@
 }
 
 .checklist-item-text {
-  font-size: 13px;
+  font-size: 14.5px;
   color: var(--text-primary);
   line-height: 1.45;
   display: flex;
@@ -167,7 +173,7 @@
 }
 
 .checklist-item-idx {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-muted);
   flex-shrink: 0;
 }
@@ -182,15 +188,19 @@
 }
 
 .state-btn {
-  height: 28px;
-  padding: 0 11px;
+  height: 32px;
+  padding: 0 13px;
   border-radius: 6px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   transition: var(--transition-tactile);
 }
@@ -228,6 +238,7 @@
 .inspection-form-footer {
   display: flex;
   align-items: center;
+  padding-top: 4px;
 }
 
 /* Live A4 Sheet Preview */
@@ -252,7 +263,7 @@
 }
 
 .a4-preview-spec {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-muted);
   letter-spacing: 0.04em;
@@ -262,7 +273,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--accent-mint);
 }
@@ -274,10 +285,10 @@
   border-top: 4px solid var(--raw-orange-600);
   border-radius: var(--radius-md);
   box-shadow: var(--neu-raised);
-  padding: 24px 26px;
+  padding: 28px 30px;
   display: grid;
-  gap: 16px;
-  font-size: 12.5px;
+  gap: 18px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -291,14 +302,14 @@
 }
 
 .a4-org {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--raw-ink-dark);
-  opacity: 0.75;
+  opacity: 0.78;
 }
 
 .a4-doc-title {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--raw-ink-dark);
   margin-top: 2px;
@@ -311,33 +322,41 @@
 }
 
 .a4-meta-label {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
-  opacity: 0.68;
+  opacity: 0.75;
 }
 
 .a4-code-val {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--raw-ink-dark);
 }
 
 .a4-meta-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 16px;
-  padding: 10px 12px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px 16px;
+  padding: 12px 14px;
   background: var(--raw-stone-200);
   border-radius: var(--radius-sm);
 }
 
 .a4-meta-cell {
   display: grid;
-  gap: 1px;
+  gap: 2px;
+}
+
+.a4-meta-cell:nth-child(-n+2) {
+  grid-column: span 3;
+}
+
+.a4-meta-cell:nth-child(n+3) {
+  grid-column: span 2;
 }
 
 .a4-meta-val {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--raw-ink-dark);
 }
@@ -350,14 +369,14 @@
 .a4-table th,
 .a4-table td {
   border: 1px solid var(--raw-stone-300);
-  padding: 7px 9px;
+  padding: 8px 10px;
   text-align: right;
   vertical-align: middle;
 }
 
 .a4-table th {
   background: var(--raw-stone-200);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -389,25 +408,32 @@
 }
 
 .a4-notes-text {
-  font-size: 12px;
+  font-size: 13.5px;
   white-space: pre-wrap;
 }
 
 .a4-signature-box {
   border-top: 1px solid var(--raw-stone-300);
-  padding-top: 12px;
+  padding-top: 14px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-md);
 }
 
+.a4-signature-meta {
+  min-width: 190px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--raw-stone-300);
+}
+
 .a4-signature-frame {
-  width: 210px;
+  width: 220px;
   height: 70px;
+  padding-bottom: 8px;
   border-bottom: 1px dashed var(--raw-ink-dark);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
 }
 
@@ -418,8 +444,9 @@
 }
 
 .a4-unsigned {
-  font-size: 11px;
-  opacity: 0.5;
+  font-size: 12.5px;
+  line-height: 1.2;
+  opacity: 0.6;
 }
 
 /* Mobile <= 840px: Single-column vertical flow + preview toggle/scroll action */
@@ -461,5 +488,10 @@
 
   .a4-meta-grid {
     grid-template-columns: 1fr;
+  }
+
+  .a4-meta-cell:nth-child(-n+2),
+  .a4-meta-cell:nth-child(n+3) {
+    grid-column: 1 / -1;
   }
 }

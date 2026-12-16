@@ -10,6 +10,21 @@ import './InspectionPage.css';
 type CheckStatus = 'pass' | 'fail';
 
 const TEMPLATES = checklistsData as ChecklistTemplate[];
+const LTR_TOKEN_RE = /(\d+(?:\.\d+)?\s*(?:BAR|°C|MM)|P1\/P2|PG85|FORM-[A-Z0-9-]+|#\d+)/g;
+
+function renderWithLtrTokens(text: string) {
+  const parts = text.split(LTR_TOKEN_RE);
+  if (parts.length === 1) return text;
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="ltr-val tabular" dir="ltr">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
 
 function formatCurrentDateTime(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -178,7 +193,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
                     className={`equip-seg-tab seg-tab ${isSelected ? 'active' : ''}`}
                     onClick={() => setSelectedTemplateId(tpl.id)}
                   >
-                    {displayLabel}
+                    {renderWithLtrTokens(displayLabel)}
                   </button>
                 );
               })}
@@ -227,7 +242,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
                       <span className="checklist-item-idx font-mono ltr-val">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
-                      <span>{itemText}</span>
+                      <span>{renderWithLtrTokens(itemText)}</span>
                     </div>
 
                     <div className="state-toggle u-inset">
@@ -301,7 +316,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
 
           <div className="a4-wrapper u-inset">
             <div className="a4-preview-meta no-print">
-              <span className="a4-preview-spec font-mono ltr-val">
+              <span className="a4-preview-spec font-mono tabular ltr-val" dir="ltr">
                 {uiText.inspection.previewMetaLabel}
               </span>
               <span className="a4-live-sync">
@@ -320,7 +335,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
                 <span className="a4-meta-label">
                   {uiText.inspection.sheet.formCodeLabel}
                 </span>
-                <span className="a4-code-val font-mono ltr-val">
+                <span className="a4-code-val font-mono tabular ltr-val" dir="ltr">
                   {activeTemplate.formCode}
                 </span>
               </div>
@@ -331,7 +346,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
                 <span className="a4-meta-label">
                   {uiText.inspection.sheet.equipmentLabel}
                 </span>
-                <span className="a4-meta-val">{activeTemplate.title}</span>
+                <span className="a4-meta-val">{renderWithLtrTokens(activeTemplate.title)}</span>
               </div>
               <div className="a4-meta-cell">
                 <span className="a4-meta-label">
@@ -351,7 +366,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
                 <span className="a4-meta-label">
                   {uiText.inspection.sheet.techIdLabel}
                 </span>
-                <span className="a4-meta-val font-mono ltr-val">
+                <span className="a4-meta-val font-mono tabular ltr-val" dir="ltr">
                   {techId.trim() || uiText.inspection.sheet.missingValue}
                 </span>
               </div>
@@ -359,7 +374,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
                 <span className="a4-meta-label">
                   {uiText.inspection.sheet.dateTimeLabel}
                 </span>
-                <span className="a4-meta-val font-mono tabular ltr-val">
+                <span className="a4-meta-val font-mono tabular ltr-val" dir="ltr">
                   {inspectionTimestamp}
                 </span>
               </div>
@@ -391,8 +406,8 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
 
                   return (
                     <tr key={`sheet-${activeTemplate.id}-${idx}`}>
-                      <td className="a4-col-idx font-mono ltr-val">{idx + 1}</td>
-                      <td>{itemText}</td>
+                      <td className="a4-col-idx font-mono tabular ltr-val" dir="ltr">{idx + 1}</td>
+                      <td>{renderWithLtrTokens(itemText)}</td>
                       <td className={`a4-col-status ${statusClass}`}>{statusLabel}</td>
                     </tr>
                   );
@@ -410,7 +425,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
             </div>
 
             <footer className="a4-signature-box">
-              <div>
+              <div className="a4-signature-meta">
                 <div className="a4-meta-label">
                   {uiText.inspection.sheet.signatureHeading}
                 </div>
