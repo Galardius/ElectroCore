@@ -37,7 +37,7 @@
 
   /* --- Typography Stacks (Local-First) --- */
   --font-sans: 'Rubik', 'Heebo', 'Assistant', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-tech: 'Play', 'Chakra Petch', var(--font-sans);
+  --font-tech: 'Chakra Petch', 'Play', var(--font-sans);
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
   /* --- Spacing Scale --- */
