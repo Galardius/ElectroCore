@@ -52,13 +52,13 @@ export function AppShell({
             onClick={() => onNavigate?.('home')}
           >
             <div className="brand-emblem u-inset-sm" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
                 <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
               </svg>
             </div>
             <div>
               <div className="brand-title font-tech">
-                <span>{uiText.brand.name}</span>
+                <span className="ltr-val">{uiText.brand.name}</span>
                 <span className="dot-orange" />
               </div>
               <div className="brand-sub">{uiText.brand.subtitle}</div>
@@ -120,7 +120,14 @@ export function AppShell({
       <main className="app-main">{children}</main>
 
       <footer className="app-footer font-mono no-print">
-        {uiText.brand.footer}
+        {uiText.brand.footer.startsWith(uiText.brand.name) ? (
+          <>
+            <span className="ltr-val">{uiText.brand.name}</span>
+            {uiText.brand.footer.slice(uiText.brand.name.length)}
+          </>
+        ) : (
+          uiText.brand.footer
+        )}
       </footer>
 
       {navItems.length > 0 ? (

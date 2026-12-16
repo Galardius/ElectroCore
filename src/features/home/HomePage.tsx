@@ -32,6 +32,23 @@ const TELEMETRY_SYSTEMS: TelemetrySystem[] = [
   { id: 'washer', ...uiText.home.telemetry.systems.washer },
 ];
 
+const LTR_TOKEN_RE = /([A-Za-z0-9#][A-Za-z0-9#./:-]*|°C)/g;
+
+/** Wraps mixed LTR codes, units, and model numbers inside RTL copy with BiDi isolation. */
+function renderBidiText(text: string) {
+  const parts = text.split(LTR_TOKEN_RE);
+  if (parts.length === 1) return text;
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <span key={idx} className="ltr-val">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 export function HomePage({ onNavigate }: HomePageProps) {
   const [selectedSystemId, setSelectedSystemId] = useState<TelemetrySystemId>('autoclave');
 
@@ -55,8 +72,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
               className="btn-primary"
               onClick={() => onNavigate('inspection')}
             >
-              <span>{uiText.home.hero.primaryCta}</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <span>{renderBidiText(uiText.home.hero.primaryCta)}</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <path d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
             </button>
@@ -88,7 +105,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     <span className="telemetry-code font-mono ltr-val">{sys.code}</span>
                     <span className="dot-mint" />
                   </div>
-                  <span className="telemetry-tab-name">{sys.name}</span>
+                  <span className="telemetry-tab-name">{renderBidiText(sys.name)}</span>
                 </button>
               );
             })}
@@ -97,7 +114,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <div className="telemetry-readout" role="tabpanel">
             <div className="telemetry-readout-meta">
               <span className="telemetry-location">
-                {activeSystem.name} • {activeSystem.location}
+                {renderBidiText(activeSystem.name)} • {activeSystem.location}
               </span>
               <span className="telemetry-status">
                 <span className="dot-mint" />
@@ -106,7 +123,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
 
             <div className="telemetry-values">
-              <div className="u-inset-sm telemetry-gauge">
+              <div className="telemetry-gauge">
                 <span className="telemetry-gauge-label">{activeSystem.primaryLabel}</span>
                 <div className="telemetry-gauge-reading font-mono tabular">
                   <span className="ltr-val">{activeSystem.primaryVal}</span>
@@ -114,7 +131,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 </div>
               </div>
 
-              <div className="u-inset-sm telemetry-gauge">
+              <div className="telemetry-gauge">
                 <span className="telemetry-gauge-label">{activeSystem.secondaryLabel}</span>
                 <div className="telemetry-gauge-reading font-mono tabular">
                   <span className="ltr-val">{activeSystem.secondaryVal}</span>
@@ -148,10 +165,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
       <section className="home-metrics">
         {uiText.home.metrics.map((metric) => (
           <article key={metric.id} className="u-card metric-card">
-            <span className="metric-label">{metric.label}</span>
+            <div className="metric-card-top">
+              <span className="metric-label">{renderBidiText(metric.label)}</span>
+              <span className="metric-unit font-mono ltr-val">{metric.unit}</span>
+            </div>
             <div className="metric-value-row">
               <span className="metric-value font-tech tabular ltr-val">{metric.value}</span>
-              <span className="metric-unit font-mono ltr-val">{metric.unit}</span>
             </div>
             <span className="metric-note">{metric.note}</span>
           </article>
@@ -165,7 +184,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           {uiText.home.capabilities.map((cap) => (
             <article key={cap.id} className="u-card capability-card">
               <div className="capability-body">
-                <h3 className="capability-title">{cap.title}</h3>
+                <h3 className="capability-title">{renderBidiText(cap.title)}</h3>
                 <p className="capability-desc">{cap.description}</p>
               </div>
               <div className="capability-footer">

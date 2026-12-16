@@ -45,6 +45,7 @@ body {
   direction: ltr;
   unicode-bidi: isolate;
   display: inline-block;
+  vertical-align: baseline;
 }
 
 /* Sculpted Neumorphic Surfaces */
