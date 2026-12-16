@@ -136,9 +136,8 @@
   color: var(--text-muted);
 }
 
-/* Mobile-Only Bottom Navigation & Dock */
-.mobile-bottom-nav,
-.mobile-dock {
+/* Mobile-Only Bottom Navigation */
+.mobile-bottom-nav {
   display: none;
 }
 
@@ -299,51 +298,5 @@
   .mobile-bottom-nav__btn.active .mobile-bottom-nav__label,
   .mobile-bottom-nav__btn[aria-current="page"] .mobile-bottom-nav__label {
     font-weight: 700;
-  }
-
-  .mobile-dock {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: var(--dock-height);
-    padding: 0 var(--space-md);
-    z-index: 60;
-    background: var(--bg-frosted);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-top: 1px solid var(--border-hairline);
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .dock-btn {
-    height: 36px;
-    border-radius: 9px;
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    cursor: pointer;
-    font-family: var(--font-sans);
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    border: 1px solid var(--border-hairline);
-    box-shadow: var(--neu-raised-sm);
-    text-decoration: none;
-  }
-
-  .dock-btn:active {
-    box-shadow: var(--neu-inset-sm);
-  }
-
-  .dock-btn--accent {
-    border-color: rgba(255, 94, 26, 0.45);
-    color: var(--accent-orange);
   }
 }

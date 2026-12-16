@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import equipmentData from '../../data/equipment.json';
 import {
@@ -30,15 +30,6 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
   const [drillValue, setDrillValue] = useState<string | null>(null);
   const [selectedDomainFilter, setSelectedDomainFilter] =
     useState<DomainFilterId>('all');
-
-  useEffect(() => {
-    setQuery(initialQuery);
-    if (initialQuery.trim()) {
-      setViewMode('all');
-      setDrillValue(null);
-      setSelectedDomainFilter('all');
-    }
-  }, [initialQuery]);
 
   const searchFilteredItems = useMemo(() => {
     const normalized = query.trim().toLowerCase();

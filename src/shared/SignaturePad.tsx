@@ -44,12 +44,25 @@ export function SignaturePad({
     ) => {
       ctx.clearRect(0, 0, width, height);
       ctx.strokeStyle = strokeColor;
+      ctx.fillStyle = strokeColor;
       ctx.lineWidth = lineWidth;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
       for (const stroke of strokesRef.current) {
-        if (stroke.length < 2) continue;
+        if (stroke.length === 0) continue;
+        if (stroke.length === 1) {
+          ctx.beginPath();
+          ctx.arc(
+            stroke[0].x * width,
+            stroke[0].y * height,
+            lineWidth / 2,
+            0,
+            Math.PI * 2,
+          );
+          ctx.fill();
+          continue;
+        }
         ctx.beginPath();
         ctx.moveTo(stroke[0].x * width, stroke[0].y * height);
         for (let i = 1; i < stroke.length; i += 1) {
@@ -139,6 +152,7 @@ export function SignaturePad({
     strokesRef.current.push([pt]);
     setHasSignature(true);
     canvasRef.current.setPointerCapture(e.pointerId);
+    redrawScreen();
   };
 
   const handlePointerMove = (e: PointerEvent<HTMLCanvasElement>) => {

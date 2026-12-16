@@ -1,30 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import checklistsData from '../../data/checklists.json';
 import type { ChecklistTemplate } from '../../domain/types';
+import { renderBidiText } from '../../shared/renderBidiText';
 import { SignaturePad } from '../../shared/SignaturePad';
 import { Toast } from '../../shared/Toast';
 import { useSlidingPill } from '../../shared/useSlidingPill';
+import { A4SheetPreview, type CheckStatus } from './A4SheetPreview';
 import './InspectionPage.css';
 
-type CheckStatus = 'pass' | 'fail';
-
 const TEMPLATES = checklistsData as ChecklistTemplate[];
-const LTR_TOKEN_RE = /(\d+(?:\.\d+)?\s*(?:BAR|°C|MM)|P1\/P2|PG85|FORM-[A-Z0-9-]+|#\d+)/g;
-
-function renderWithLtrTokens(text: string) {
-  const parts = text.split(LTR_TOKEN_RE);
-  if (parts.length === 1) return text;
-  return parts.map((part, i) =>
-    i % 2 === 1 ? (
-      <span key={i} className="ltr-val tabular" dir="ltr">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  );
-}
 
 function formatCurrentDateTime(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -41,15 +26,12 @@ export interface InspectionPageProps {
 }
 
 export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
-    initialTemplateId || TEMPLATES[0]?.id || '',
-  );
-
-  useEffect(() => {
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(() => {
     if (initialTemplateId && TEMPLATES.some((tpl) => tpl.id === initialTemplateId)) {
-      setSelectedTemplateId(initialTemplateId);
+      return initialTemplateId;
     }
-  }, [initialTemplateId]);
+    return TEMPLATES[0]?.id || '';
+  });
   const [techName, setTechName] = useState('');
   const [techId, setTechId] = useState('');
   const [notes, setNotes] = useState('');
@@ -62,7 +44,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
   const [statusesByTemplate, setStatusesByTemplate] = useState<
     Record<string, Record<number, CheckStatus>>
   >({});
-  const [inspectionTimestamp] = useState<string>(() =>
+  const [inspectionTimestamp, setInspectionTimestamp] = useState<string>(() =>
     formatCurrentDateTime(new Date()),
   );
 
@@ -107,12 +89,18 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
     formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleSelectTemplate = (templateId: string) => {
+    setSelectedTemplateId(templateId);
+    setInspectionTimestamp(formatCurrentDateTime(new Date()));
+  };
+
   const handleResetForm = () => {
     setTechName('');
     setTechId('');
     setNotes('');
     setSignaturePng(null);
     setSigResetKey((prev) => prev + 1);
+    setInspectionTimestamp(formatCurrentDateTime(new Date()));
     if (activeTemplate) {
       setStatusesByTemplate((prev) => {
         const next = { ...prev };
@@ -191,9 +179,9 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
                     aria-selected={isSelected}
                     data-seg-active={isSelected ? 'true' : undefined}
                     className={`equip-seg-tab seg-tab ${isSelected ? 'active' : ''}`}
-                    onClick={() => setSelectedTemplateId(tpl.id)}
+                    onClick={() => handleSelectTemplate(tpl.id)}
                   >
-                    {renderWithLtrTokens(displayLabel)}
+                    {renderBidiText(displayLabel)}
                   </button>
                 );
               })}
@@ -242,7 +230,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
                       <span className="checklist-item-idx font-mono ltr-val">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
-                      <span>{renderWithLtrTokens(itemText)}</span>
+                      <span>{renderBidiText(itemText)}</span>
                     </div>
 
                     <div className="state-toggle u-inset">
@@ -314,142 +302,15 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
             </button>
           </div>
 
-          <div className="a4-wrapper u-inset">
-            <div className="a4-preview-meta no-print">
-              <span className="a4-preview-spec font-mono tabular ltr-val" dir="ltr">
-                {uiText.inspection.previewMetaLabel}
-              </span>
-              <span className="a4-live-sync">
-                <span className="dot-mint" />
-                <span>{uiText.inspection.liveSyncLabel}</span>
-              </span>
-            </div>
-
-            <article id="a4-sheet">
-            <header className="a4-header">
-              <div>
-                <div className="a4-org">{uiText.inspection.sheet.orgHeader}</div>
-                <h2 className="a4-doc-title">{uiText.inspection.sheet.docTitle}</h2>
-              </div>
-              <div className="a4-code-box">
-                <span className="a4-meta-label">
-                  {uiText.inspection.sheet.formCodeLabel}
-                </span>
-                <span className="a4-code-val font-mono tabular ltr-val" dir="ltr">
-                  {activeTemplate.formCode}
-                </span>
-              </div>
-            </header>
-
-            <div className="a4-meta-grid">
-              <div className="a4-meta-cell">
-                <span className="a4-meta-label">
-                  {uiText.inspection.sheet.equipmentLabel}
-                </span>
-                <span className="a4-meta-val">{renderWithLtrTokens(activeTemplate.title)}</span>
-              </div>
-              <div className="a4-meta-cell">
-                <span className="a4-meta-label">
-                  {uiText.inspection.sheet.locationLabel}
-                </span>
-                <span className="a4-meta-val">{activeTemplate.location}</span>
-              </div>
-              <div className="a4-meta-cell">
-                <span className="a4-meta-label">
-                  {uiText.inspection.sheet.techNameLabel}
-                </span>
-                <span className="a4-meta-val">
-                  {techName.trim() || uiText.inspection.sheet.missingValue}
-                </span>
-              </div>
-              <div className="a4-meta-cell">
-                <span className="a4-meta-label">
-                  {uiText.inspection.sheet.techIdLabel}
-                </span>
-                <span className="a4-meta-val font-mono tabular ltr-val" dir="ltr">
-                  {techId.trim() || uiText.inspection.sheet.missingValue}
-                </span>
-              </div>
-              <div className="a4-meta-cell">
-                <span className="a4-meta-label">
-                  {uiText.inspection.sheet.dateTimeLabel}
-                </span>
-                <span className="a4-meta-val font-mono tabular ltr-val" dir="ltr">
-                  {inspectionTimestamp}
-                </span>
-              </div>
-            </div>
-
-            <table className="a4-table">
-              <thead>
-                <tr>
-                  <th className="a4-col-idx">{uiText.inspection.sheet.tableIndex}</th>
-                  <th>{uiText.inspection.sheet.tableItem}</th>
-                  <th className="a4-col-status">{uiText.inspection.sheet.tableResult}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activeTemplate.items.map((itemText, idx) => {
-                  const status = currentStatuses[idx];
-                  const statusLabel =
-                    status === 'pass'
-                      ? uiText.inspection.statusPass
-                      : status === 'fail'
-                        ? uiText.inspection.statusFail
-                        : uiText.inspection.statusPending;
-                  const statusClass =
-                    status === 'pass'
-                      ? 'a4-status-pass'
-                      : status === 'fail'
-                        ? 'a4-status-fail'
-                        : '';
-
-                  return (
-                    <tr key={`sheet-${activeTemplate.id}-${idx}`}>
-                      <td className="a4-col-idx font-mono tabular ltr-val" dir="ltr">{idx + 1}</td>
-                      <td>{renderWithLtrTokens(itemText)}</td>
-                      <td className={`a4-col-status ${statusClass}`}>{statusLabel}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-
-            <div className="a4-notes-box">
-              <span className="a4-meta-label">
-                {uiText.inspection.sheet.notesHeading}
-              </span>
-              <p className="a4-notes-text">
-                {notes.trim() || uiText.inspection.sheet.noNotes}
-              </p>
-            </div>
-
-            <footer className="a4-signature-box">
-              <div className="a4-signature-meta">
-                <div className="a4-meta-label">
-                  {uiText.inspection.sheet.signatureHeading}
-                </div>
-                <div className="a4-meta-val" style={{ marginTop: '4px' }}>
-                  {techName.trim() || uiText.inspection.sheet.missingValue}
-                </div>
-              </div>
-
-              <div className="a4-signature-frame">
-                {signaturePng ? (
-                  <img
-                    src={signaturePng}
-                    alt={uiText.inspection.sheet.signatureHeading}
-                    className="a4-signature-img"
-                  />
-                ) : (
-                  <span className="a4-unsigned">
-                    {uiText.inspection.sheet.unsignedLabel}
-                  </span>
-                )}
-              </div>
-            </footer>
-          </article>
-          </div>
+          <A4SheetPreview
+            template={activeTemplate}
+            techName={techName}
+            techId={techId}
+            notes={notes}
+            inspectionTimestamp={inspectionTimestamp}
+            statuses={currentStatuses}
+            signaturePng={signaturePng}
+          />
         </div>
       </div>
 

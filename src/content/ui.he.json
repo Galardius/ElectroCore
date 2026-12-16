@@ -15,8 +15,7 @@
     "inspection": "ביקורות ותיעוד",
     "equipment": "ציוד ומערכות",
     "guides": "תקלות ופתרונות",
-    "contacts": "ספקים ואנשי קשר",
-    "simulators": "סימולטורים"
+    "contacts": "ספקים ואנשי קשר"
   },
   "domains": {
     "filterLabel": "סינון לפי תחום",
@@ -30,11 +29,6 @@
     "label": "חתימה דיגיטלית על המסך",
     "clear": "נקה חתימה",
     "placeholder": "חתום כאן באמצעות עכבר או אצבע"
-  },
-  "placeholders": {
-    "badge": "בפיתוח // שלב הבא",
-    "description": "מודול זה יושלם בשלבי הפיתוח הבאים וישתלב ישירות עם מעטפת ElectroCore.",
-    "backHome": "חזרה למסך הראשי"
   },
   "home": {
     "quickSearch": {
@@ -267,58 +261,6 @@
     "openInspection": "פתיחת טופס A4",
     "noTemplate": "—",
     "rowsCountLabel": "מערכות ברבעון"
-  },
-  "simulators": {
-    "pageTitle": "סימולטורים אינטראקטיביים לתהליכי ליבה",
-    "pageSubtitle": "הדמיית מחזורי עבודה, שינוי פרמטרים ובדיקת תגובת מערכת בזמן אמת",
-    "autoclave": {
-      "code": "AUT-11",
-      "title": "סימולטור אוטוקלאב קיטור #11",
-      "subtitle": "הדמיית שלבי עיקור, לחץ תא וטמפרטורה",
-      "stageLabel": "שלב מחזור",
-      "pressureLabel": "לחץ תא",
-      "tempLabel": "טמפ׳ עיקור",
-      "doorLabel": "נעילת דלת",
-      "doorLocked": "נעולה",
-      "doorOpen": "פתוחה",
-      "startBtn": "התחל מחזור",
-      "resetBtn": "איפוס למצב המתנה",
-      "stages": {
-        "idle": "המתנה",
-        "vacuum": "ואקום מקדים",
-        "sterilize": "עיקור",
-        "exhaust": "שחרור לחץ",
-        "complete": "הסתיים בהצלחה"
-      }
-    },
-    "hotWater": {
-      "code": "HW-P1/P2",
-      "title": "סימולטור מערכת מים חמים P1/P2",
-      "subtitle": "חילוף משאבות מובילה/גיבוי ובקרת טמפרטורת סחרור",
-      "leadPumpLabel": "משאבה מובילה",
-      "flowLabel": "ספיקת סחרור",
-      "supplyTempLabel": "טמפ׳ אספקה",
-      "linePressureLabel": "לחץ קו",
-      "toggleLeadBtn": "החלף משאבה מובילה",
-      "targetTempLabel": "נקודת יעד טמפרטורה"
-    },
-    "washer": {
-      "code": "PG85",
-      "title": "סימולטור מכונת שטיפה וחיטוי PG85",
-      "subtitle": "בקרת תוכנית שטיפה, טמפרטורת חיטוי ומינון כימיקלים",
-      "programLabel": "תוכנית פעילה",
-      "tempLabel": "טמפ׳ תא",
-      "pressureLabel": "לחץ התזה",
-      "detergentLabel": "מינון דטרגנט",
-      "runCycleBtn": "הפעל שלב הבא",
-      "resetBtn": "אפס תוכנית",
-      "programs": {
-        "prewash": "שטיפה מוקדמת",
-        "wash": "שטיפה ראשית",
-        "thermal": "חיטוי תרמי",
-        "dry": "ייבוש"
-      }
-    }
   },
   "contacts": {
     "pageTitle": "אנשי קשר וספקי שירות",

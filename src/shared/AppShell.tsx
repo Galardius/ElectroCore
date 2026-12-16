@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import uiText from '../content/ui.he.json';
-import type { DockAction, NavItem, RouteId, ThemeMode } from '../domain/types';
+import type { NavItem, RouteId, ThemeMode } from '../domain/types';
 import { MobileBottomNav } from './MobileBottomNav';
 import { useSlidingPill } from './useSlidingPill';
 
@@ -16,7 +16,6 @@ export interface AppShellProps {
   activeRoute?: RouteId;
   onNavigate?: (route: RouteId) => void;
   navItems?: NavItem[];
-  mobileDockActions?: DockAction[];
   statusLabel?: string;
   children: ReactNode;
 }
@@ -25,7 +24,6 @@ export function AppShell({
   activeRoute = 'home',
   onNavigate,
   navItems = [],
-  mobileDockActions = [],
   statusLabel = uiText.brand.statusActive,
   children,
 }: AppShellProps) {
@@ -130,28 +128,12 @@ export function AppShell({
         )}
       </footer>
 
-      {navItems.length > 0 ? (
+      {navItems.length > 0 && (
         <MobileBottomNav
           items={navItems}
           activeRoute={activeRoute}
           onNavigate={onNavigate}
         />
-      ) : (
-        mobileDockActions.length > 0 && (
-          <div className="mobile-dock no-print">
-            {mobileDockActions.map((action) => (
-              <button
-                key={action.id}
-                type="button"
-                className={`dock-btn ${action.accent ? 'dock-btn--accent' : ''}`}
-                onClick={action.onClick}
-              >
-                {action.icon}
-                <span>{action.label}</span>
-              </button>
-            ))}
-          </div>
-        )
       )}
     </>
   );

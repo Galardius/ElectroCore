@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 export type ThemeMode = 'dark' | 'light';
 
 export type RouteId =
@@ -8,8 +6,7 @@ export type RouteId =
   | 'inspection'
   | 'equipment'
   | 'guides'
-  | 'contacts'
-  | 'simulators';
+  | 'contacts';
 
 export type DomainFilterId =
   | 'all'
@@ -21,14 +18,6 @@ export type DomainFilterId =
 export interface NavItem {
   id: RouteId;
   label: string;
-}
-
-export interface DockAction {
-  id: string;
-  label: string;
-  accent?: boolean;
-  icon?: ReactNode;
-  onClick: () => void;
 }
 
 export interface ChecklistTemplate {

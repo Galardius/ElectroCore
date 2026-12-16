@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import contactsData from '../../data/contacts.json';
 import type { ContactEntry } from '../../domain/types';
@@ -22,13 +22,6 @@ export interface ContactsPageProps {
 export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
   const [query, setQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>(ALL_CATEGORY);
-
-  useEffect(() => {
-    setQuery(initialQuery);
-    if (initialQuery.trim()) {
-      setSelectedCategory(ALL_CATEGORY);
-    }
-  }, [initialQuery]);
 
   const categories = useMemo(() => {
     const unique = new Set<string>();

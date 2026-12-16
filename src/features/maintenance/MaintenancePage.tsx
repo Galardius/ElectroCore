@@ -8,16 +8,24 @@ import {
   getTreatmentKind,
 } from '../../domain/domains';
 import type { DomainFilterId, ScheduleQuarter } from '../../domain/types';
+import { renderBidiText } from '../../shared/renderBidiText';
 import './MaintenancePage.css';
 
 const QUARTERS = schedulesData as ScheduleQuarter[];
+const QUARTER_IDS: ScheduleQuarter['id'][] = ['Q1', 'Q2', 'Q3', 'Q4'];
+
+function getCurrentQuarterId(date: Date): ScheduleQuarter['id'] {
+  return QUARTER_IDS[Math.floor(date.getMonth() / 3)] ?? 'Q1';
+}
 
 export interface MaintenancePageProps {
   onOpenInspection: (templateId: string) => void;
 }
 
 export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
-  const [selectedQuarterId, setSelectedQuarterId] = useState<ScheduleQuarter['id']>('Q1');
+  const [selectedQuarterId, setSelectedQuarterId] = useState<ScheduleQuarter['id']>(() =>
+    getCurrentQuarterId(new Date()),
+  );
   const [selectedDomain, setSelectedDomain] = useState<DomainFilterId>('all');
 
   const activeQuarter =
@@ -119,7 +127,7 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
               const templateId = GROUP_TO_TEMPLATE_ID[row.group];
               return (
                 <tr key={`${activeQuarter.id}-${row.group}`}>
-                  <td className="maintenance-group-cell">{row.group}</td>
+                  <td className="maintenance-group-cell">{renderBidiText(row.group)}</td>
                   {row.months.map((cell, idx) => {
                     const kind = getTreatmentKind(cell);
                     return (
@@ -135,7 +143,7 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
                           cell
                         ) : (
                           <span className={`pm-badge pm-badge--${kind}`}>
-                            {cell}
+                            {renderBidiText(cell)}
                           </span>
                         )}
                       </td>
@@ -173,7 +181,7 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
               className="u-card maintenance-mobile-card"
             >
               <div className="maintenance-mobile-top">
-                <h2 className="maintenance-mobile-group">{row.group}</h2>
+                <h2 className="maintenance-mobile-group">{renderBidiText(row.group)}</h2>
                 {templateId && (
                   <button
                     type="button"
@@ -186,15 +194,27 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
               </div>
 
               <div className="maintenance-mobile-months">
-                {activeQuarter.months.map((month, idx) => (
-                  <div
-                    key={`mobile-${row.group}-${month}`}
-                    className="u-inset-sm maintenance-month-well"
-                  >
-                    <span className="maintenance-month-name">{month}</span>
-                    <span className="maintenance-month-val">{row.months[idx]}</span>
-                  </div>
-                ))}
+                {activeQuarter.months.map((month, idx) => {
+                  const cell = row.months[idx] ?? '—';
+                  const kind = getTreatmentKind(cell);
+                  return (
+                    <div
+                      key={`mobile-${row.group}-${month}`}
+                      className="u-inset-sm maintenance-month-well"
+                    >
+                      <span className="maintenance-month-name">{month}</span>
+                      {kind === 'none' ? (
+                        <span className="maintenance-month-val maintenance-cell-muted">
+                          {cell}
+                        </span>
+                      ) : (
+                        <span className={`pm-badge pm-badge--${kind}`}>
+                          {renderBidiText(cell)}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </article>
           );
