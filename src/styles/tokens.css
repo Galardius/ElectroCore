@@ -122,6 +122,8 @@
   --accent-mint: var(--raw-mint-400);
   --accent-mint-glow: 0 0 10px rgba(0, 229, 163, 0.52);
   --accent-red: var(--raw-red-400);
+  --nav-active-accent: var(--raw-orange-600);
+  --nav-active-surface: rgba(255, 85, 0, 0.12);
 
   --sig-stroke-ui: var(--raw-cyan-400);
 }
@@ -178,6 +180,8 @@
   --accent-mint: var(--raw-mint-700);
   --accent-mint-glow: 0 0 8px rgba(4, 124, 87, 0.35);
   --accent-red: var(--raw-red-600);
+  --nav-active-accent: var(--raw-orange-600);
+  --nav-active-surface: rgba(255, 85, 0, 0.1);
 
   --sig-stroke-ui: #0F172A;
 }

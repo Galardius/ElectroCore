@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import uiText from '../content/ui.he.json';
 import type { DockAction, NavItem, RouteId, ThemeMode } from '../domain/types';
+import { MobileBottomNav } from './MobileBottomNav';
 
 const THEME_STORAGE_KEY = 'ec-theme';
 
@@ -63,16 +64,20 @@ export function AppShell({
 
           {navItems.length > 0 && (
             <nav className="top-nav u-inset-sm" aria-label={uiText.nav.ariaLabel}>
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`nav-link ${activeRoute === item.id ? 'active' : ''}`}
-                  onClick={() => onNavigate?.(item.id)}
-                >
-                  {item.label}
-                </button>
-              ))}
+              {navItems.map((item) => {
+                const isActive = activeRoute === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`nav-link ${isActive ? 'active' : ''}`}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => onNavigate?.(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </nav>
           )}
 
@@ -109,20 +114,28 @@ export function AppShell({
         {uiText.brand.footer}
       </footer>
 
-      {mobileDockActions.length > 0 && (
-        <div className="mobile-dock no-print">
-          {mobileDockActions.map((action) => (
-            <button
-              key={action.id}
-              type="button"
-              className={`dock-btn ${action.accent ? 'dock-btn--accent' : ''}`}
-              onClick={action.onClick}
-            >
-              {action.icon}
-              <span>{action.label}</span>
-            </button>
-          ))}
-        </div>
+      {navItems.length > 0 ? (
+        <MobileBottomNav
+          items={navItems}
+          activeRoute={activeRoute}
+          onNavigate={onNavigate}
+        />
+      ) : (
+        mobileDockActions.length > 0 && (
+          <div className="mobile-dock no-print">
+            {mobileDockActions.map((action) => (
+              <button
+                key={action.id}
+                type="button"
+                className={`dock-btn ${action.accent ? 'dock-btn--accent' : ''}`}
+                onClick={action.onClick}
+              >
+                {action.icon}
+                <span>{action.label}</span>
+              </button>
+            ))}
+          </div>
+        )
       )}
     </>
   );

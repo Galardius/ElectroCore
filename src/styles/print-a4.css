@@ -30,6 +30,7 @@
   /* Hide application chrome and interactive controls */
   .app-header-bar,
   .app-footer,
+  .mobile-bottom-nav,
   .mobile-dock,
   .no-print {
     display: none !important;
