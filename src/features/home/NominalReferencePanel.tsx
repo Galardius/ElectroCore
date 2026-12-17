@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import type { RouteId } from '../../domain/types';
-import { HardwareEmblem, LedIndicator, type HardwareKind } from '../../shared/ElectroElements';
+import { HardwareEmblem, LedIndicator } from '../../shared/ElectroElements';
+import type { HardwareKind } from '../../shared/hardwareKind';
 import { renderBidiText } from '../../shared/renderBidiText';
 
 type ReferenceSystemId = 'autoclave' | 'hotWater' | 'washer';

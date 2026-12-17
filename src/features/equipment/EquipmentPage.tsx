@@ -6,7 +6,8 @@ import {
   getEquipmentDomainFilter,
 } from '../../domain/domains';
 import type { DomainFilterId, EquipmentItem } from '../../domain/types';
-import { HardwareEmblem, resolveHardwareKind } from '../../shared/ElectroElements';
+import { HardwareEmblem } from '../../shared/ElectroElements';
+import { resolveHardwareKind } from '../../shared/hardwareKind';
 import { renderBidiText } from '../../shared/renderBidiText';
 import { useSlidingPill } from '../../shared/useSlidingPill';
 import './EquipmentPage.css';
