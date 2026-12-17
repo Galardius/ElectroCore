@@ -6,6 +6,7 @@ import {
   getEquipmentDomainFilter,
 } from '../../domain/domains';
 import type { DomainFilterId, EquipmentItem } from '../../domain/types';
+import { HardwareEmblem, resolveHardwareKind } from '../../shared/ElectroElements';
 import { renderBidiText } from '../../shared/renderBidiText';
 import { useSlidingPill } from '../../shared/useSlidingPill';
 import './EquipmentPage.css';
@@ -224,7 +225,12 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
                 className="u-card equipment-group-card"
                 onClick={() => setDrillValue(group.name)}
               >
-                <span className="equipment-group-title">{renderBidiText(group.name)}</span>
+                <div className="equipment-group-head">
+                  <span className="u-inset-sm ec-emblem-well">
+                    <HardwareEmblem kind={resolveHardwareKind(group.name)} size={18} />
+                  </span>
+                  <span className="equipment-group-title">{renderBidiText(group.name)}</span>
+                </div>
                 <div className="equipment-group-stats">
                   <span className="u-inset-sm equipment-group-pill">
                     <span className="font-mono tabular ltr-val" dir="ltr">{group.count}</span>

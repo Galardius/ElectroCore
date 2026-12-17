@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import troubleshootingData from '../../data/troubleshooting.json';
 import type { TroubleshootingEntry } from '../../domain/types';
+import { LedIndicator } from '../../shared/ElectroElements';
 import { renderBidiText } from '../../shared/renderBidiText';
 import './GuidesPage.css';
 
@@ -156,6 +157,7 @@ export function GuidesPage({ initialQuery = '' }: GuidesPageProps) {
                 <div className="guide-card-header">
                   <div className="guide-card-summary">
                     <div className="guide-badges">
+                      <LedIndicator state={isExpanded ? 'mint' : 'orange'} />
                       {entry.code.trim() && (
                         <span className="u-inset-sm guide-error-code font-mono tabular ltr-val" dir="ltr">
                           {entry.code}

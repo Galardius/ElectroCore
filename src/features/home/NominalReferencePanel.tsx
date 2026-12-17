@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import type { RouteId } from '../../domain/types';
+import { HardwareEmblem, LedIndicator, type HardwareKind } from '../../shared/ElectroElements';
 import { renderBidiText } from '../../shared/renderBidiText';
 
 type ReferenceSystemId = 'autoclave' | 'hotWater' | 'washer';
@@ -31,6 +32,12 @@ const GAUGE_RATIOS: Record<ReferenceSystemId, { primary: number; secondary: numb
   autoclave: { primary: 0.78, secondary: 0.84 },
   hotWater: { primary: 0.62, secondary: 0.7 },
   washer: { primary: 0.82, secondary: 0.58 },
+};
+
+const SYSTEM_EMBLEMS: Record<ReferenceSystemId, HardwareKind> = {
+  autoclave: 'chamber',
+  hotWater: 'pump',
+  washer: 'motor',
 };
 
 const REFERENCE_SYSTEMS: ReferenceSystem[] = [
@@ -131,9 +138,16 @@ export function NominalReferencePanel({
               className={`ref-system-tab ${isSelected ? 'active' : ''}`}
               onClick={() => setSelectedSystemId(sys.id)}
             >
-              <span className="ref-system-code font-mono ltr-val" dir="ltr">
-                {sys.code}
-              </span>
+              <div className="ref-system-top">
+                <span className="ref-system-code font-mono ltr-val" dir="ltr">
+                  {sys.code}
+                </span>
+                <HardwareEmblem
+                  kind={SYSTEM_EMBLEMS[sys.id]}
+                  size={16}
+                  className="ref-system-emblem"
+                />
+              </div>
               <span className="ref-system-name">
                 {renderBidiText(sys.name)}
               </span>
@@ -149,9 +163,7 @@ export function NominalReferencePanel({
               {renderBidiText(activeSystem.name)} • {activeSystem.location}
             </span>
             <span className="ref-spec-wrap">
-              <span className="ec-led-bezel" aria-hidden="true">
-                <span className="ec-led-bulb ec-led-bulb--mint" />
-              </span>
+              <LedIndicator state="mint" />
               <span className="ref-spec-tag">{activeSystem.specTag}</span>
             </span>
           </div>

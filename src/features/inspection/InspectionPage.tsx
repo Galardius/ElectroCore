@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import checklistsData from '../../data/checklists.json';
 import type { ChecklistTemplate } from '../../domain/types';
+import { LedIndicator, TelemetryBar } from '../../shared/ElectroElements';
 import { renderBidiText } from '../../shared/renderBidiText';
 import { SignaturePad } from '../../shared/SignaturePad';
 import { Toast } from '../../shared/Toast';
@@ -69,6 +70,11 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
   const currentStatuses = activeTemplate
     ? (statusesByTemplate[activeTemplate.id] ?? {})
     : {};
+
+  const totalItems = activeTemplate?.items.length ?? 0;
+  const passCount = Object.values(currentStatuses).filter((s) => s === 'pass').length;
+  const failCount = Object.values(currentStatuses).filter((s) => s === 'fail').length;
+  const checkedCount = passCount + failCount;
 
   const handleStatusChange = (itemIndex: number, nextStatus: CheckStatus) => {
     if (!activeTemplate) return;
@@ -232,13 +238,31 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
           </div>
 
           <div className="checklist-section">
-            <span className="f-label">{uiText.inspection.checklistHeading}</span>
+            <div className="checklist-header-bar">
+              <span className="f-label">{uiText.inspection.checklistHeading}</span>
+              <div className="checklist-telemetry-meta">
+                <span className="checklist-led-stat font-mono tabular ltr-val">
+                  <LedIndicator state={passCount > 0 ? 'mint' : 'off'} />
+                  <span>{passCount}</span>
+                </span>
+                <span className="checklist-led-stat font-mono tabular ltr-val">
+                  <LedIndicator state={failCount > 0 ? 'red' : 'off'} />
+                  <span>{failCount}</span>
+                </span>
+                <span className="checklist-progress-count font-mono tabular ltr-val">
+                  {checkedCount}/{totalItems}
+                </span>
+              </div>
+            </div>
+            <TelemetryBar completed={checkedCount} total={totalItems} hasFail={failCount > 0} />
             <div className="checklist-items">
               {activeTemplate.items.map((itemText, idx) => {
                 const status = currentStatuses[idx];
+                const rowLedState = status === 'pass' ? 'mint' : status === 'fail' ? 'red' : 'off';
                 return (
                   <div key={`${activeTemplate.id}-${idx}`} className="u-inset-sm checklist-row">
                     <div className="checklist-item-text">
+                      <LedIndicator state={rowLedState} />
                       <span className="checklist-item-idx font-mono tabular ltr-val" dir="ltr">
                         {String(idx + 1).padStart(2, '0')}
                       </span>

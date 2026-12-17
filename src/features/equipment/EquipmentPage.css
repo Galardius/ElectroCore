@@ -150,6 +150,12 @@
   box-shadow: var(--neu-inset-sm);
 }
 
+.equipment-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .equipment-group-title {
   font-size: var(--text-body);
   font-weight: 700;
