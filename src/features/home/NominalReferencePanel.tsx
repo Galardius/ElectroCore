@@ -27,11 +27,66 @@ export interface NominalReferencePanelProps {
   onOpenInspection: (templateId: string) => void;
 }
 
+const GAUGE_RATIOS: Record<ReferenceSystemId, { primary: number; secondary: number }> = {
+  autoclave: { primary: 0.78, secondary: 0.84 },
+  hotWater: { primary: 0.62, secondary: 0.7 },
+  washer: { primary: 0.82, secondary: 0.58 },
+};
+
 const REFERENCE_SYSTEMS: ReferenceSystem[] = [
   { id: 'autoclave', ...uiText.home.referencePanel.systems.autoclave },
   { id: 'hotWater', ...uiText.home.referencePanel.systems.hotWater },
   { id: 'washer', ...uiText.home.referencePanel.systems.washer },
 ];
+
+function MiniDialGauge({ ratio }: { ratio: number }) {
+  const clamped = Math.max(0.08, Math.min(0.95, ratio));
+  const arcLength = 56.55;
+  const dashOffset = arcLength * (1 - clamped);
+  const angleDeg = -90 + clamped * 180;
+
+  return (
+    <svg
+      className="ref-mini-dial"
+      viewBox="0 0 48 28"
+      width="46"
+      height="27"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M 6 24 A 18 18 0 0 1 42 24"
+        stroke="var(--border-strong)"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 6 24 A 18 18 0 0 1 42 24"
+        stroke="var(--accent-orange)"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeDasharray={arcLength}
+        strokeDashoffset={dashOffset}
+        className="ref-mini-dial-arc"
+      />
+      <g
+        transform={`translate(24 24) rotate(${angleDeg})`}
+        className="ref-mini-dial-needle"
+      >
+        <line
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="-13"
+          stroke="var(--text-primary)"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      </g>
+      <circle cx="24" cy="24" r="2.6" fill="var(--accent-orange)" />
+    </svg>
+  );
+}
 
 export function NominalReferencePanel({
   onNavigate,
@@ -93,7 +148,12 @@ export function NominalReferencePanel({
             <span className="ref-location">
               {renderBidiText(activeSystem.name)} • {activeSystem.location}
             </span>
-            <span className="ref-spec-tag">{activeSystem.specTag}</span>
+            <span className="ref-spec-wrap">
+              <span className="ec-led-bezel" aria-hidden="true">
+                <span className="ec-led-bulb ec-led-bulb--mint" />
+              </span>
+              <span className="ref-spec-tag">{activeSystem.specTag}</span>
+            </span>
           </div>
 
           <div className="ref-values">
@@ -101,11 +161,14 @@ export function NominalReferencePanel({
               <span className="ref-gauge-label">
                 {activeSystem.primaryLabel}
               </span>
-              <div className="ref-gauge-reading font-mono tabular" dir="ltr">
-                <span>{activeSystem.primaryVal}</span>
-                <span className="ref-gauge-unit">
-                  {activeSystem.primaryUnit}
-                </span>
+              <div className="ref-gauge-body">
+                <MiniDialGauge ratio={GAUGE_RATIOS[activeSystem.id].primary} />
+                <div className="ref-gauge-reading font-mono tabular" dir="ltr">
+                  <span>{activeSystem.primaryVal}</span>
+                  <span className="ref-gauge-unit">
+                    {activeSystem.primaryUnit}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -113,11 +176,14 @@ export function NominalReferencePanel({
               <span className="ref-gauge-label">
                 {activeSystem.secondaryLabel}
               </span>
-              <div className="ref-gauge-reading font-mono tabular" dir="ltr">
-                <span>{activeSystem.secondaryVal}</span>
-                <span className="ref-gauge-unit">
-                  {activeSystem.secondaryUnit}
-                </span>
+              <div className="ref-gauge-body">
+                <MiniDialGauge ratio={GAUGE_RATIOS[activeSystem.id].secondary} />
+                <div className="ref-gauge-reading font-mono tabular" dir="ltr">
+                  <span>{activeSystem.secondaryVal}</span>
+                  <span className="ref-gauge-unit">
+                    {activeSystem.secondaryUnit}
+                  </span>
+                </div>
               </div>
             </div>
           </div>

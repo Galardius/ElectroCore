@@ -1,32 +1,24 @@
-# React + TypeScript + Vite
+# ElectroCore
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Adaptive Hebrew RTL maintenance, equipment, A4 inspection forms, troubleshooting guides, and vendor contacts portal built with React, TypeScript, and Vite.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm run dev      # Start local dev server
+npm run build    # Type-check and build production bundle
+npm run lint     # Run Oxlint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Project Structure
+
+- `src/styles/` — Design tokens (`tokens.css`), shared UI primitives (`primitives.css`), shell layout (`layout.css`), and A4 print styles (`print-a4.css`).
+- `src/content/` — Hebrew UI copy (`ui.he.json`).
+- `src/data/` — Static JSON domain data (`equipment.json`, `checklists.json`, `schedules.json`, `guides.json`, `contacts.json`).
+- `src/domain/` — TypeScript interfaces and runtime JSON validators.
+- `src/shared/` — Application shell, navigation, and signature pad.
+- `src/features/` — Feature pages (`home`, `maintenance`, `inspection`, `equipment`, `guides`, `contacts`).
+
+## Deployment
+
+Pushes to `origin main` automatically build and deploy via Cloudflare Workers Builds.

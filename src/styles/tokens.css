@@ -22,16 +22,16 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 20px;
-  --radius-pill: 9999px;
+  --radius-pill: 8px;
 
   --dock-height: 58px;
   --container-max: min(94vw, 1480px);
 
-  /* --- Typography Scale (body is 15px on mobile, 14px elsewhere) --- */
-  --text-body: 14px;
-  --text-sm: 13px;
-  --text-xs: 12px; /* Readability floor for badges, meta labels, footer */
-  --leading-body: 1.55;
+  /* --- Typography Scale (crisp Hebrew readability floor) --- */
+  --text-body: 15.5px;
+  --text-sm: 14px;
+  --text-xs: 13px; /* Readability floor for badges, meta labels, footer */
+  --leading-body: 1.6;
 
   /* --- Touch & Rhythm (8pt grid, 4px half-step) --- */
   --tap-min: 44px;
@@ -78,7 +78,7 @@
    >=1101px desktop top navigation */
 @media (max-width: 767px) {
   :root {
-    --text-body: 15px;
+    --text-body: 16px;
   }
 }
 

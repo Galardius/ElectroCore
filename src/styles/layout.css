@@ -117,7 +117,7 @@
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: var(--text-body);
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
@@ -155,8 +155,10 @@
 }
 
 .accent-swatch-dot {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   background: var(--accent-orange-grad);
   box-shadow: 0 0 8px var(--accent-border-tint), inset 0 1px 1px rgba(255, 255, 255, 0.45);
@@ -182,7 +184,7 @@
   height: 34px;
   border-radius: 50%;
   border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
+  background: var(--bg-surface-concave);
   box-shadow: var(--neu-raised-sm);
   display: inline-flex;
   align-items: center;
@@ -242,6 +244,18 @@
   .accent-swatch-btn {
     width: var(--tap-min);
     height: var(--tap-min);
+    padding: 0;
+  }
+
+  .icon-toggle svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+  }
+
+  .accent-swatch-dot {
+    width: 16px;
+    height: 16px;
   }
 
   .app-main {

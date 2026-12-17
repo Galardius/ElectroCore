@@ -1,30 +1,28 @@
 # ElectroCore — Global Agent Rules
 
-## 1. Engineering Boundary & Language Defaults
-- Treat this repository strictly as a software engineering project. NEVER give operational reminders (e.g., monthly maintenance reminders), clinical/technical equipment advice, or unsolicited commentary on hospital schedules.
-- 100% English for all file names, folder names, TypeScript code, CSS classes, comments, commit messages, and documentation.
-- Hebrew (`dir="rtl"`) ONLY for user-facing strings, isolated strictly in `src/content/` and `src/data/`.
+## 1. Engineering Scope & Language
+- Treat this repository strictly as a software engineering project. Never add unsolicited operational reminders, hospital schedule commentary, or clinical advice.
+- Use English for all file/folder names, TypeScript code, CSS classes, comments, commit messages, and documentation.
+- Keep Hebrew (`dir="rtl"`) user-facing copy in `src/content/` and domain data in `src/data/`.
 
-## 2. Architecture & File Ownership Map
-- **Core Architecture:** One adaptive codebase (shared data, domain logic, hooks, and tokens), self-hosted/zero-CDN (`public/fonts/`), two-tier semantic tokens (`src/styles/tokens.css`), strict TypeScript, and isolated A4 print styles (`src/styles/print-a4.css`).
-- `src/styles/` — `tokens.css` (palette + dark/light tokens), `primitives.css` (`.u-card`, `.u-inset`, `.btn-primary`, `.btn-neu`, `.ltr-val`), `layout.css` (shell, header, mobile dock), `print-a4.css` (`@media print`).
-- `src/content/ui.he.json` — User-facing Hebrew UI copy.
-- `src/data/*.json` — User-owned domain data (`checklists.json`, `contacts.json`, future `equipment.json`, `troubleshooting.json`).
-- `src/domain/` — Shared TS interfaces (`types.ts`) and runtime JSON validation (`validateData.ts`).
-- `src/shared/` — Cross-feature components (`AppShell.tsx`, `SignaturePad.tsx`).
-- `src/features/<feature>/` — Self-contained feature modules.
-- Future slots (create only when needed): `src/services/`, `tests/`.
+## 2. Architecture & File Ownership
+- **Core:** Single adaptive React + TypeScript + Vite codebase (zero-CDN, self-hosted `public/fonts/`, semantic tokens in `src/styles/tokens.css`, isolated A4 print styles in `src/styles/print-a4.css`).
+- `src/styles/` — `tokens.css` (palette, dark/light tokens, typography scale), `primitives.css` (`.u-card`, `.u-concave`, `.u-convex`, `.u-inset`, `.btn-primary`, `.btn-neu`, `.ltr-val`), `layout.css` (header, mobile dock), `print-a4.css`.
+- `src/content/ui.he.json` — Hebrew UI copy.
+- `src/data/*.json` — User-owned domain data (`checklists.json`, `contacts.json`, `equipment.json`, `guides.json`, `schedules.json`).
+- `src/domain/` — Shared TS types (`types.ts`), navigation, and runtime JSON validation (`validateData.ts`).
+- `src/shared/` — Cross-feature components (`AppShell.tsx`, `MobileBottomNav.tsx`, `SignaturePad.tsx`).
+- `src/features/<feature>/` — Self-contained feature modules (`home`, `maintenance`, `inspection`, `equipment`, `guides`, `contacts`).
 
-## 3. Workflow, Git & Cloudflare Deployment
-- **Sync & Plan First:** Pull `origin main` first. Before modifying code or styles, output a concise file-by-file Implementation Plan and wait for user approval.
-- **Targeted Reading & Surgical Edits:** Start from the Ownership Map; expand only to direct dependencies. No unsolicited refactoring or out-of-scope changes.
-- **No Browser by Default:** Never launch a browser, dev server, E2E runner, or screenshot tool unless explicitly asked ("check in browser").
-- **Tiered Checks:** Docs/`AGENTS.md` require no build. Code/JSON/CSS changes run `npx tsc --noEmit && npm run build` once (+ relevant unit tests).
-- **Cloudflare Auto-Deploy:** Cloudflare Workers Builds is connected to `origin main` (auto-runs `npm run build` and `npx wrangler deploy` on push). NEVER run `npm run deploy` or `wrangler deploy` manually, query Cloudflare deployment APIs, or create GitHub Actions deployment workflows.
-- **Git:** Commit and push to `origin main` only when requested; verify `git status` contains only task-related files.
+## 3. Workflow, Verification & Deployment
+- **Targeted Edits:** Read only relevant files and direct dependencies. Avoid unsolicited refactoring outside the requested task.
+- **No Browser by Default:** Do not launch a browser, dev server, or E2E runner unless explicitly asked.
+- **Verification:** Docs-only edits require no build. Code/JSON/CSS edits run `npx tsc --noEmit && npm run build` once.
+- **Cloudflare Auto-Deploy:** Cloudflare Workers Builds auto-deploys on push to `origin main`. Never run `wrangler deploy` manually or add GitHub Actions deploy workflows.
+- **Git:** Commit and push only when requested; keep `git status` scoped to task-related files.
 
-## 4. Required Response Format (Every Step)
+## 4. Response Format
 Respond concisely in plain Hebrew with three short parts:
-1. מה בוצע: 2–4 short bullets (modified files + plain-language explanation).
-2. סטטוס בדיקה: Typecheck / Build / Git status + any risks or limitations if relevant (1–2 lines).
-3. המלצה להמשך: 1 concrete, practical next step.
+1. **מה בוצע:** 2–4 short bullets (modified files + plain-language summary).
+2. **סטטוס בדיקה:** Typecheck / Build / Git status (1–2 lines).
+3. **המלצה להמשך:** 1 concrete next step.

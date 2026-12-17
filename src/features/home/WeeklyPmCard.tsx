@@ -86,7 +86,16 @@ export function WeeklyPmCard({ onNavigate, onOpenInspection }: WeeklyPmCardProps
     <section className="u-card hud-weekly-card">
       <div className="hud-weekly-header">
         <div>
-          <h1 className="hud-weekly-title">{uiText.home.weeklyPm.title}</h1>
+          <div className="hud-weekly-title-row">
+            <span className="ec-led-bezel" aria-hidden="true">
+              <span
+                className={`ec-led-bulb ${
+                  weekOffset === 0 ? 'ec-led-bulb--mint' : 'ec-led-bulb--orange'
+                }`}
+              />
+            </span>
+            <h1 className="hud-weekly-title">{uiText.home.weeklyPm.title}</h1>
+          </div>
           <p className="hud-weekly-sub">{uiText.home.weeklyPm.subtitle}</p>
         </div>
 
