@@ -25,6 +25,14 @@
     "guides": "תקלות ופתרונות",
     "contacts": "ספקים ואנשי קשר"
   },
+  "navShort": {
+    "home": "ראשי",
+    "maintenance": "טיפולים",
+    "inspection": "ביקורות",
+    "equipment": "ציוד",
+    "guides": "תקלות",
+    "contacts": "קשר"
+  },
   "domains": {
     "filterLabel": "סינון לפי תחום",
     "all": "הכל",

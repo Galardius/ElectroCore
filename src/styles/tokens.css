@@ -24,7 +24,7 @@
   --radius-xl: 20px;
   --radius-pill: 9999px;
 
-  --dock-height: 54px;
+  --dock-height: 58px;
   --container-max: min(94vw, 1480px);
 
   /* --- Typography Scale (body is 15px on mobile, 14px elsewhere) --- */

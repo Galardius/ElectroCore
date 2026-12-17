@@ -74,13 +74,14 @@ export function MobileBottomNav({
               <button
                 type="button"
                 className={`mobile-bottom-nav__btn ${isActive ? 'active' : ''}`}
+                aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onNavigate?.(item.id)}
               >
                 <span className="mobile-bottom-nav__icon">
                   {getRouteIcon(item.id)}
                 </span>
-                <span className="mobile-bottom-nav__label">{item.label}</span>
+                <span className="mobile-bottom-nav__label">{item.shortLabel ?? item.label}</span>
               </button>
             </li>
           );

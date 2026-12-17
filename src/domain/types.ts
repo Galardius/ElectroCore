@@ -26,6 +26,7 @@ export type DomainFilterId =
 export interface NavItem {
   id: RouteId;
   label: string;
+  shortLabel?: string;
 }
 
 export interface ChecklistTemplate {
