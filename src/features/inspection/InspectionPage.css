@@ -244,11 +244,14 @@
 
 /* Live A4 Sheet Preview */
 .a4-preview-column {
+  min-width: 0;
   display: grid;
   gap: var(--space-sm);
 }
 
 .a4-wrapper {
+  min-width: 0;
+  max-width: 100%;
   padding: 16px;
   border-radius: var(--radius-xl);
   display: grid;
@@ -298,6 +301,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-md);
+  flex-wrap: wrap;
   padding-bottom: 12px;
   border-bottom: 2px solid var(--raw-ink-dark);
 }
@@ -320,6 +324,7 @@
   text-align: left;
   display: grid;
   gap: 2px;
+  flex-shrink: 0;
 }
 
 .a4-meta-label {
@@ -332,6 +337,7 @@
   font-size: 13.5px;
   font-weight: 700;
   color: var(--raw-ink-dark);
+  white-space: nowrap;
 }
 
 .a4-meta-grid {
@@ -450,8 +456,8 @@
   opacity: 0.6;
 }
 
-/* Mobile <= 840px: Single-column vertical flow + preview toggle/scroll action */
-@media (max-width: 840px) {
+/* Touch & Tablet <= 1100px: Single-column flow (prevents A4 overflow in landscape/tablet) + 44px touch targets */
+@media (max-width: 1100px) {
   .mobile-preview-btn {
     display: inline-flex;
   }
@@ -465,6 +471,34 @@
     min-width: 0;
   }
 
+  .btn-neu-sm,
+  .equip-seg-tab,
+  .state-btn {
+    min-height: var(--tap-min);
+  }
+
+  .state-btn {
+    padding: 0 16px;
+    font-size: var(--text-sm);
+  }
+
+  .a4-wrapper {
+    padding: 12px;
+  }
+
+  #a4-sheet {
+    min-width: 0;
+    max-width: 100%;
+    padding: 20px 18px;
+  }
+
+  .a4-signature-meta {
+    min-width: 0;
+  }
+}
+
+/* Phone <= 768px: Stack form fields, flatten nested checklist rows, and compact A4 preview */
+@media (max-width: 768px) {
   .inspection-form-card {
     padding: var(--space-lg);
   }
@@ -475,8 +509,22 @@
   }
 
   .checklist-row {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 12px 0;
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .checklist-row:last-child {
+    border-bottom: none;
+  }
+
+  .checklist-item-idx {
+    font-size: var(--text-sm);
   }
 
   .state-toggle {
@@ -488,7 +536,7 @@
   }
 
   #a4-sheet {
-    padding: 18px 16px;
+    padding: 18px 14px;
   }
 
   .a4-meta-grid {
@@ -503,10 +551,6 @@
   .a4-signature-box {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .a4-signature-meta {
-    min-width: 0;
   }
 
   .a4-signature-frame {

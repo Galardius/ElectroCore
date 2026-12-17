@@ -300,6 +300,8 @@ body {
   border-radius: 12px;
   height: 120px;
   overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .sig-canvas {
@@ -362,6 +364,11 @@ body {
   select,
   textarea {
     font-size: 16px;
+    scroll-margin-bottom: calc(var(--dock-height) + 32px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sig-well {
+    height: 140px;
   }
 
   .btn-primary,
