@@ -117,27 +117,47 @@
 .hud-search-tools {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   flex-shrink: 0;
 }
 
 .hud-search-tool-btn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color var(--ease-surface), background var(--ease-surface), transform var(--dur-fast) var(--ease-tactile);
+}
+
+.hud-search-tool-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.hud-search-tool-btn:active {
+  transform: scale(0.92);
+}
+
+.hud-search-tool-btn:focus-visible {
+  outline: 2px solid var(--accent-orange);
+  outline-offset: 1px;
 }
 
 .hud-search-tool-btn.is-listening {
   color: var(--accent-orange-text);
-  border-color: var(--accent-orange);
-  background: var(--bg-inset);
-  box-shadow: var(--neu-inset-sm), 0 0 0 2px var(--accent-focus-ring);
+  background: var(--accent-orange-soft);
 }
 
 .hud-search-tool-btn.active {
   color: var(--accent-orange-text);
-  border-color: var(--accent-orange);
-  background: var(--bg-inset);
-  box-shadow: var(--neu-inset-sm);
+  background: var(--bg-surface);
 }
 
 .hud-voice-status {
