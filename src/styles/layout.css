@@ -45,9 +45,9 @@
   width: 42px;
   height: 42px;
   border-radius: 13px;
-  background: var(--bg-inset);
+  background: var(--bg-surface-concave);
   border: 1px solid var(--border-hairline);
-  box-shadow: var(--neu-inset-sm);
+  box-shadow: var(--neu-raised-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -86,7 +86,7 @@
 }
 
 .brand-word-accent {
-  color: var(--accent-orange);
+  color: var(--accent-orange-text);
 }
 
 .brand-sub {
@@ -133,7 +133,7 @@
 }
 
 .nav-link.active {
-  color: var(--accent-orange);
+  color: var(--accent-orange-text);
   font-weight: 600;
 }
 

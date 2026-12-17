@@ -13,7 +13,7 @@ const THEME_STORAGE_KEY = 'ec-theme';
 const ACCENT_STORAGE_KEY = 'ec-accent';
 
 const ACCENT_OPTIONS: Array<{ id: AccentPreset; color: string }> = [
-  { id: 'orange', color: '#FF6B24' },
+  { id: 'orange', color: '#FF5500' },
   { id: 'cyan', color: '#06B6D4' },
   { id: 'emerald', color: '#10B981' },
   { id: 'cobalt', color: '#3B82F6' },
