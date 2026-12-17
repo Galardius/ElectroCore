@@ -206,6 +206,29 @@
 }
 
 @media (max-width: 768px) {
+  .guides-count-pill,
+  .guide-dept-badge,
+  .guide-error-code,
+  .guide-section-label,
+  .guide-step-num {
+    font-size: var(--text-xs);
+  }
+
+  .guide-symptoms-text,
+  .guide-step-item {
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .guide-details {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    border-top: 1px solid var(--border-hairline);
+    border-radius: 0;
+    padding: var(--space-md) 0 0;
+  }
+
   .guides-dept-pills {
     flex-wrap: nowrap;
     overflow-x: auto;
