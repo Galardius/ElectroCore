@@ -10,6 +10,10 @@
 
 html {
   direction: rtl;
+  max-width: 100%;
+  overflow-x: clip;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -25,7 +29,9 @@ body {
   font-size: 14px;
   line-height: 1.55;
   min-height: 100vh;
-  overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.22s ease, color 0.22s ease;
 }
@@ -349,8 +355,22 @@ body {
 }
 
 @media (max-width: 768px) {
+  .f-input,
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  button,
+  a,
+  [role="tab"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
   .toast {
-    bottom: calc(var(--dock-height) + 12px);
+    bottom: calc(var(--dock-height) + 24px + env(safe-area-inset-bottom, 0px));
     left: 14px;
     right: 14px;
   }

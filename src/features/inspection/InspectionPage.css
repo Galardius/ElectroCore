@@ -51,6 +51,7 @@
 
 /* Form Panel */
 .inspection-form-card {
+  min-width: 0;
   padding: 24px 24px 28px;
   display: grid;
   gap: var(--space-lg);
@@ -456,8 +457,12 @@
   }
 
   .inspection-workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg);
+  }
+
+  .a4-preview-column {
+    min-width: 0;
   }
 
   .inspection-form-card {
@@ -466,7 +471,7 @@
 
   .equip-seg,
   .tech-fields-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .checklist-row {
@@ -487,11 +492,25 @@
   }
 
   .a4-meta-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .a4-meta-cell:nth-child(-n+2),
   .a4-meta-cell:nth-child(n+3) {
     grid-column: 1 / -1;
+  }
+
+  .a4-signature-box {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .a4-signature-meta {
+    min-width: 0;
+  }
+
+  .a4-signature-frame {
+    width: 100%;
+    max-width: 220px;
   }
 }
