@@ -27,6 +27,21 @@
   --dock-height: 54px;
   --container-max: min(94vw, 1480px);
 
+  /* --- Typography Scale (body is 15px on mobile, 14px elsewhere) --- */
+  --text-body: 14px;
+  --text-sm: 13px;
+  --text-xs: 12px; /* Readability floor for badges, meta labels, footer */
+  --leading-body: 1.55;
+
+  /* --- Touch & Rhythm (8pt grid, 4px half-step) --- */
+  --tap-min: 44px;
+  --gutter: 16px;
+  --stack-gap: 12px;
+
+  /* --- Motion Durations (target 150-250ms) --- */
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+
   /* --- Motion --- */
   --duration-press: 100ms;
   --duration-surface: 180ms;
@@ -55,6 +70,23 @@
   --accent-focus-ring: color-mix(in srgb, var(--accent-orange) 18%, transparent);
   --nav-active-accent: var(--accent-orange);
   --nav-active-surface: color-mix(in srgb, var(--accent-orange) 10%, transparent);
+}
+
+/* Breakpoints (media queries cannot read custom properties):
+   <=767px  phone: content cards, compact header
+   <=1100px touch navigation: bottom dock replaces top nav
+   >=1101px desktop top navigation */
+@media (max-width: 767px) {
+  :root {
+    --text-body: 15px;
+  }
+}
+
+/* Print keeps the desktop body size so A4 output is unaffected */
+@media print {
+  :root {
+    --text-body: 14px;
+  }
 }
 
 /* --------------------------------------------------------------------------

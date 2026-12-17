@@ -26,9 +26,10 @@ body {
   background-size: 100% 100%, 32px 32px, 32px 32px;
   background-position: top center, center top, center top;
   color: var(--text-primary);
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   min-height: 100vh;
+  min-height: 100dvh;
   max-width: 100%;
   overflow-x: clip;
   overscroll-behavior-y: contain;
@@ -354,7 +355,8 @@ body {
   transform: translateY(0);
 }
 
-@media (max-width: 768px) {
+/* Touch layout (<=1100px): 16px inputs prevent iOS zoom; toast clears the bottom dock */
+@media (max-width: 1100px) {
   .f-input,
   input,
   select,
