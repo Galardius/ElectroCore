@@ -576,10 +576,16 @@
   justify-content: center;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1100px) {
   .home-hud {
     grid-template-columns: 1fr;
     gap: var(--space-lg);
+  }
+
+  .ref-system-tab,
+  .ref-panel-actions .btn-primary,
+  .ref-panel-actions .btn-neu {
+    min-height: var(--tap-min);
   }
 }
 
@@ -591,12 +597,26 @@
 
   .hud-modules-grid {
     grid-template-columns: 1fr;
+    gap: var(--space-sm);
   }
 
   .hud-module-card,
   .hud-module-card:nth-child(4),
   .hud-module-card:nth-child(5) {
     grid-column: span 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    gap: var(--space-sm);
+  }
+
+  .hud-module-desc {
+    display: none;
+  }
+
+  .hud-module-footer {
+    flex-shrink: 0;
   }
 
   .hud-search-item {
@@ -610,8 +630,41 @@
     align-items: flex-start;
   }
 
+  .hud-weekly-no-form,
+  .ref-panel-badge,
+  .ref-spec-tag,
+  .ref-panel-sub,
+  .ref-system-code,
+  .ref-gauge-label {
+    font-size: var(--text-xs);
+  }
+
+  .hud-weekly-sub,
+  .hud-weekly-indicator,
+  .hud-weekly-task,
+  .ref-system-name,
+  .ref-gauge-unit,
+  .ref-nominal {
+    font-size: var(--text-sm);
+  }
+
   .ref-system-tabs {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ref-system-tab {
+    padding: 8px;
+  }
+
+  .ref-system-tab:active {
+    transform: scale(0.975);
+  }
+
+  .ref-readout {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: var(--space-sm) 0 0;
   }
 
   .ref-panel-actions {

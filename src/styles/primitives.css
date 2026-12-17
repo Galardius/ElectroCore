@@ -455,14 +455,14 @@ a:focus-visible,
 }
 
 .route-stage {
-  animation: route-enter 200ms var(--ease-tactile) both;
+  animation: route-enter var(--dur-base) var(--ease-tactile) both;
 }
 
 .route-skeleton {
   display: grid;
   gap: var(--space-lg);
   opacity: 0;
-  animation: soft-fade-in 180ms ease-out 120ms forwards;
+  animation: soft-fade-in var(--dur-fast) ease-out 120ms forwards;
 }
 
 .route-skeleton-header {

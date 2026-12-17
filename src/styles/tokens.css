@@ -43,20 +43,20 @@
   --dur-base: 220ms;
 
   /* --- Motion --- */
-  --duration-press: 100ms;
-  --duration-surface: 180ms;
+  --duration-press: var(--dur-fast);
+  --duration-surface: var(--dur-base);
   --duration-telemetry: 380ms;
   --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-press: var(--duration-press) ease-out;
   --ease-surface: var(--duration-surface) ease-out;
   --ease-telemetry: var(--duration-telemetry) var(--ease-tactile);
   --transition-tactile:
-    transform 180ms var(--ease-tactile),
-    box-shadow 180ms var(--ease-tactile),
-    background 180ms ease,
-    color 150ms ease,
-    border-color 180ms ease,
-    filter 180ms ease;
+    transform var(--dur-base) var(--ease-tactile),
+    box-shadow var(--dur-base) var(--ease-tactile),
+    background var(--dur-base) ease,
+    color var(--dur-fast) ease,
+    border-color var(--dur-base) ease,
+    filter var(--dur-base) ease;
 
   /* --- Derived Accent Effects (Single Source of Truth) --- */
   --accent-orange-glow:
@@ -125,7 +125,7 @@
 
   --text-primary: #D8DEE6;
   --text-secondary: #9CA5B3;
-  --text-muted: #737D8C;
+  --text-muted: #8B95A5;
 
   /* Primary Essential Accent (Default: Signal Orange) */
   --accent-orange: #E86A2C;
@@ -189,22 +189,22 @@
     inset 3px 3px 6px rgba(124, 134, 148, 0.4),
     inset -3px -3px 6px rgba(239, 242, 247, 0.7);
 
-  --border-hairline: rgba(34, 39, 48, 0.08);
-  --border-strong: rgba(34, 39, 48, 0.16);
+  --border-hairline: rgba(34, 39, 48, 0.13);
+  --border-strong: rgba(34, 39, 48, 0.22);
 
   --text-primary: #222730;
   --text-secondary: #434C59;
-  --text-muted: #616B7A;
+  --text-muted: #4A5462;
 
-  --accent-orange: #D4551A;
-  --accent-orange-hi: #E3692E;
+  --accent-orange: #9E3A0C;
+  --accent-orange-hi: #B54410;
   --accent-orange-ink: #EEF1F5;
-  --accent-orange-grad: linear-gradient(135deg, #E3692E 0%, #C44A12 100%);
+  --accent-orange-grad: linear-gradient(135deg, #B54410 0%, #8C3108 100%);
 
   --accent-cyan: #475262;
   --accent-cyan-soft: rgba(34, 39, 48, 0.06);
-  --accent-mint: #267A5E;
-  --accent-mint-glow: 0 0 6px rgba(38, 122, 94, 0.28);
+  --accent-mint: #196149;
+  --accent-mint-glow: 0 0 6px rgba(25, 97, 73, 0.28);
   --accent-red: #B83D3D;
   --sig-stroke-ui: #2B323D;
 
