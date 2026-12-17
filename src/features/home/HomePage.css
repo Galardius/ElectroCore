@@ -617,4 +617,9 @@
   .ref-panel-actions {
     grid-template-columns: 1fr;
   }
+
+  .hud-week-arrow {
+    width: var(--tap-min);
+    height: var(--tap-min);
+  }
 }

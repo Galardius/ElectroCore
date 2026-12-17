@@ -326,6 +326,14 @@
   color: var(--text-secondary);
 }
 
+@media (max-width: 1100px) {
+  .view-switcher-tab,
+  .category-pill {
+    min-height: var(--tap-min);
+    font-size: var(--text-sm);
+  }
+}
+
 @media (max-width: 768px) {
   .equipment-table-wrap {
     display: none;
@@ -333,5 +341,38 @@
 
   .equipment-cards {
     display: grid;
+  }
+
+  .view-switcher {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .category-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 2px 0;
+    gap: var(--space-sm);
+  }
+
+  .category-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .category-pill {
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border-color: var(--border-hairline);
+    border-radius: var(--radius-pill);
+    padding: 0 14px;
+  }
+
+  .category-pill:active {
+    transform: scale(0.975);
   }
 }

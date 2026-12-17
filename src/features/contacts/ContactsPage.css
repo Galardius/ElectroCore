@@ -232,6 +232,13 @@
   color: var(--text-secondary);
 }
 
+@media (max-width: 1100px) {
+  .contacts-category-pill {
+    min-height: var(--tap-min);
+    font-size: var(--text-sm);
+  }
+}
+
 @media (max-width: 768px) {
   .contacts-table-wrap {
     display: none;
@@ -239,5 +246,32 @@
 
   .contacts-cards {
     display: grid;
+  }
+
+  .contacts-category-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 2px 0;
+    gap: var(--space-sm);
+  }
+
+  .contacts-category-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .contacts-category-pill {
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border-color: var(--border-hairline);
+    border-radius: var(--radius-pill);
+    padding: 0 14px;
+  }
+
+  .contacts-category-pill:active {
+    transform: scale(0.975);
   }
 }

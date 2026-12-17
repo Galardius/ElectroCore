@@ -197,3 +197,39 @@
   font-size: 13px;
   color: var(--text-secondary);
 }
+
+@media (max-width: 1100px) {
+  .guides-dept-pill {
+    min-height: var(--tap-min);
+    font-size: var(--text-sm);
+  }
+}
+
+@media (max-width: 768px) {
+  .guides-dept-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 2px 0;
+    gap: var(--space-sm);
+  }
+
+  .guides-dept-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .guides-dept-pill {
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border-color: var(--border-hairline);
+    border-radius: var(--radius-pill);
+    padding: 0 14px;
+  }
+
+  .guides-dept-pill:active {
+    transform: scale(0.975);
+  }
+}

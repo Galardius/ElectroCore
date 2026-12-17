@@ -355,13 +355,24 @@ body {
   transform: translateY(0);
 }
 
-/* Touch layout (<=1100px): 16px inputs prevent iOS zoom; toast clears the bottom dock */
+/* Touch layout (<=1100px): 16px inputs prevent iOS zoom; 44px tap targets; toast clears dock */
 @media (max-width: 1100px) {
   .f-input,
   input,
   select,
   textarea {
     font-size: 16px;
+  }
+
+  .btn-primary,
+  .btn-neu,
+  .seg-tab {
+    min-height: var(--tap-min);
+  }
+
+  .btn-neu {
+    padding: 0 16px;
+    font-size: var(--text-sm);
   }
 
   button,
@@ -375,6 +386,13 @@ body {
     bottom: calc(var(--dock-height) + 24px + env(safe-area-inset-bottom, 0px));
     left: 14px;
     right: 14px;
+  }
+}
+
+/* Phone (<=767px): lighter raised surface shadow to reduce visual noise */
+@media (max-width: 767px) {
+  .u-card {
+    box-shadow: var(--neu-raised-sm);
   }
 }
 
