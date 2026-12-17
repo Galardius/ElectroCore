@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import troubleshootingData from '../../data/troubleshooting.json';
 import type { TroubleshootingEntry } from '../../domain/types';
+import { renderBidiText } from '../../shared/renderBidiText';
 import './GuidesPage.css';
 
 const ENTRIES = troubleshootingData as TroubleshootingEntry[];
@@ -89,7 +90,7 @@ export function GuidesPage({ initialQuery = '' }: GuidesPageProps) {
         </div>
 
         <div className="u-inset-sm guides-count-pill">
-          <span className="font-mono tabular ltr-val">{filteredEntries.length}</span>
+          <span className="font-mono tabular ltr-val" dir="ltr">{filteredEntries.length}</span>
           <span>{uiText.guides.countLabel}</span>
         </div>
       </div>
@@ -109,7 +110,11 @@ export function GuidesPage({ initialQuery = '' }: GuidesPageProps) {
           />
         </div>
 
-        <div className="u-inset-sm guides-dept-pills" role="tablist">
+        <div
+          className="u-inset-sm guides-dept-pills"
+          role="tablist"
+          aria-label={uiText.guides.departmentsLabel}
+        >
           <button
             type="button"
             role="tab"
@@ -152,15 +157,15 @@ export function GuidesPage({ initialQuery = '' }: GuidesPageProps) {
                   <div className="guide-card-summary">
                     <div className="guide-badges">
                       {entry.code.trim() && (
-                        <span className="u-inset-sm guide-error-code font-mono ltr-val">
+                        <span className="u-inset-sm guide-error-code font-mono tabular ltr-val" dir="ltr">
                           {entry.code}
                         </span>
                       )}
                       <span className="u-inset-sm guide-dept-badge">
-                        {entry.deptLabel}
+                        {renderBidiText(entry.deptLabel)}
                       </span>
                     </div>
-                    <h2 className="guide-card-title">{entry.title}</h2>
+                    <h2 className="guide-card-title">{renderBidiText(entry.title)}</h2>
                   </div>
 
                   <button
@@ -182,7 +187,7 @@ export function GuidesPage({ initialQuery = '' }: GuidesPageProps) {
                         <span className="guide-section-label">
                           {uiText.guides.symptomsLabel}
                         </span>
-                        <p className="guide-symptoms-text">{entry.meta}</p>
+                        <p className="guide-symptoms-text">{renderBidiText(entry.meta)}</p>
                       </div>
                     )}
 
@@ -191,16 +196,16 @@ export function GuidesPage({ initialQuery = '' }: GuidesPageProps) {
                         {uiText.guides.stepsLabel}
                       </span>
                       {parsed.intro && (
-                        <p className="guide-symptoms-text">{parsed.intro}</p>
+                        <p className="guide-symptoms-text">{renderBidiText(parsed.intro)}</p>
                       )}
                       {parsed.steps.length > 0 && (
                         <ol className="guide-steps-list">
                           {parsed.steps.map((step, idx) => (
                             <li key={`${entry.id}-step-${idx}`} className="guide-step-item">
-                              <span className="guide-step-num font-mono ltr-val">
+                              <span className="guide-step-num font-mono tabular ltr-val" dir="ltr">
                                 {String(idx + 1).padStart(2, '0')}
                               </span>
-                              <span>{step}</span>
+                              <span>{renderBidiText(step)}</span>
                             </li>
                           ))}
                         </ol>

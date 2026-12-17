@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import contactsData from '../../data/contacts.json';
 import type { ContactEntry } from '../../domain/types';
+import { renderBidiText } from '../../shared/renderBidiText';
 import { extractTelLinks, extractWhatsappHref } from './contactLinks';
 import './ContactsPage.css';
 
@@ -65,12 +66,12 @@ export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
             href={tel.href}
             className="btn-neu contact-action-link"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
             </svg>
             <span>{uiText.contacts.callButton}</span>
             {telLinks.length > 1 && (
-              <span className="ltr-val font-mono contact-action-num">{tel.display}</span>
+              <span className="ltr-val font-mono tabular contact-action-num" dir="ltr">{tel.display}</span>
             )}
           </a>
         ))}
@@ -81,7 +82,7 @@ export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
             rel="noopener noreferrer"
             className="btn-neu contact-action-link"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
             </svg>
             <span>{uiText.contacts.whatsappButton}</span>
@@ -100,7 +101,7 @@ export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
         </div>
 
         <div className="u-inset-sm contacts-count-pill">
-          <span className="font-mono tabular ltr-val">{filteredContacts.length}</span>
+          <span className="font-mono tabular ltr-val" dir="ltr">{filteredContacts.length}</span>
           <span>{uiText.contacts.countLabel}</span>
         </div>
       </div>
@@ -120,7 +121,11 @@ export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
           />
         </div>
 
-        <div className="u-inset-sm contacts-category-pills" role="tablist">
+        <div
+          className="u-inset-sm contacts-category-pills"
+          role="tablist"
+          aria-label={uiText.contacts.categoriesLabel}
+        >
           <button
             type="button"
             role="tab"
@@ -171,7 +176,7 @@ export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
                   const displayName = entry.name || entry.company || entry.role;
                   return (
                     <tr key={entry.id}>
-                      <td className="contact-name-cell">{displayName}</td>
+                      <td className="contact-name-cell">{renderBidiText(displayName)}</td>
                       <td>
                         {entry.category ? (
                           <span className="u-inset-sm contact-category-badge">
@@ -181,13 +186,13 @@ export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
                           uiText.contacts.emptyValue
                         )}
                       </td>
-                      <td>{entry.role}</td>
+                      <td>{renderBidiText(entry.role)}</td>
                       <td>
-                        <span className="contact-phone-text font-mono ltr-val">
+                        <span className="contact-phone-text font-mono tabular ltr-val" dir="ltr">
                           {entry.phone}
                         </span>
                       </td>
-                      <td>{entry.notes?.trim() || uiText.contacts.emptyValue}</td>
+                      <td>{entry.notes?.trim() ? renderBidiText(entry.notes.trim()) : uiText.contacts.emptyValue}</td>
                       <td>
                         <div className="contact-actions-row">{renderActions(entry)}</div>
                       </td>
@@ -205,7 +210,7 @@ export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
               return (
                 <article key={`mobile-${entry.id}`} className="u-card contact-mobile-card">
                   <div className="contact-mobile-top">
-                    <h2 className="contact-mobile-name">{displayName}</h2>
+                    <h2 className="contact-mobile-name">{renderBidiText(displayName)}</h2>
                     {entry.category && (
                       <span className="u-inset-sm contact-category-badge">
                         {entry.category}
@@ -213,14 +218,14 @@ export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
                     )}
                   </div>
 
-                  <p className="contact-mobile-role">{entry.role}</p>
+                  <p className="contact-mobile-role">{renderBidiText(entry.role)}</p>
 
                   <div className="contact-mobile-meta">
                     <div className="u-inset-sm contact-meta-well">
                       <span className="contact-meta-label">
                         {uiText.contacts.columns.phone}
                       </span>
-                      <span className="contact-meta-val font-mono ltr-val">
+                      <span className="contact-meta-val font-mono tabular ltr-val" dir="ltr">
                         {entry.phone}
                       </span>
                     </div>
@@ -230,7 +235,7 @@ export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
                         <span className="contact-meta-label">
                           {uiText.contacts.emailLabel}
                         </span>
-                        <span className="contact-meta-val font-mono ltr-val">
+                        <span className="contact-meta-val font-mono ltr-val" dir="ltr">
                           {entry.email}
                         </span>
                       </div>
@@ -241,7 +246,7 @@ export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
                         <span className="contact-meta-label">
                           {uiText.contacts.columns.notes}
                         </span>
-                        <span className="contact-meta-val">{entry.notes}</span>
+                        <span className="contact-meta-val">{renderBidiText(entry.notes)}</span>
                       </div>
                     )}
                   </div>

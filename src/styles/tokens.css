@@ -24,7 +24,7 @@
   --radius-xl: 20px;
   --radius-pill: 8px;
 
-  --dock-height: 58px;
+  --dock-height: 60px;
   --container-max: min(94vw, 1480px);
 
   /* --- Typography Scale (crisp Hebrew readability floor) --- */
@@ -67,16 +67,24 @@
     inset 0 1px 0 rgba(232, 237, 243, 0.32);
   --accent-glow-active: 0 3px 10px -2px color-mix(in srgb, var(--accent-orange) 36%, transparent);
   --accent-border-tint: color-mix(in srgb, var(--accent-orange) 34%, transparent);
-  --accent-focus-ring: color-mix(in srgb, var(--accent-orange) 18%, transparent);
-  --nav-active-accent: var(--accent-orange-text);
-  --nav-active-surface: color-mix(in srgb, var(--accent-orange) 10%, transparent);
+  --accent-focus-ring: color-mix(in srgb, var(--accent-orange) 24%, transparent);
+  --accent-ink-shadow: 0 1px 2px rgba(15, 23, 42, 0.34);
+
+  /* --- A4 Paper Preview Surface & Ink Tokens (Theme-Invariant Document Sheet) --- */
+  --raw-stone-50: #F8F9FA;
+  --raw-stone-200: #ECEFF3;
+  --raw-stone-300: #CBD2DC;
+  --raw-ink-dark: #0F172A;
+  --raw-orange-600: #EA580C;
+  --raw-mint-700: #047857;
+  --raw-red-600: #DC2626;
 }
 
 /* Breakpoints (media queries cannot read custom properties):
-   <=767px  phone: content cards, compact header
+   <=768px  phone & compact tablet portrait: content cards, compact header
    <=1100px touch navigation: bottom dock replaces top nav
    >=1101px desktop top navigation */
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   :root {
     --text-body: 16px;
   }
@@ -131,7 +139,7 @@
 
   /* Primary Essential Accent (Default: Vivid Signal Orange) */
   --accent-orange: #FF5500;
-  --accent-orange-text: #FF5500;
+  --accent-orange-text: #FF6E24;
   --accent-orange-hi: #FF7A29;
   --accent-orange-ink: #FFFFFF;
   --accent-orange-grad: linear-gradient(135deg, #FF7A29 0%, #FF5500 100%);
@@ -202,16 +210,16 @@
   --text-muted: #525C6B;
 
   --accent-orange: #FF5500;
-  --accent-orange-text: #E64A00;
+  --accent-orange-text: #D14200;
   --accent-orange-hi: #FF7A29;
   --accent-orange-ink: #FFFFFF;
   --accent-orange-grad: linear-gradient(135deg, #FF7A29 0%, #FF5500 100%);
 
   --accent-cyan: #475262;
   --accent-cyan-soft: rgba(22, 25, 31, 0.055);
-  --accent-mint: #10B981;
-  --accent-mint-glow: 0 0 8px rgba(16, 185, 129, 0.32);
-  --accent-red: #E5484D;
+  --accent-mint: #0D9668;
+  --accent-mint-glow: 0 0 8px rgba(13, 150, 104, 0.32);
+  --accent-red: #D9383D;
   --sig-stroke-ui: #1E242E;
 
   --pm-monthly-fg: #47505E;
@@ -236,44 +244,48 @@
    -------------------------------------------------------------------------- */
 [data-accent="cyan"] {
   --accent-orange: #22A7C2;
-  --accent-orange-text: #22A7C2;
+  --accent-orange-text: #3AC0DC;
   --accent-orange-hi: #42C0D9;
   --accent-orange-ink: #161B20;
+  --accent-ink-shadow: none;
   --accent-orange-grad: linear-gradient(135deg, #42C0D9 0%, #198EA8 100%);
 }
 [data-theme="light"][data-accent="cyan"] {
   --accent-orange: #06A8C4;
-  --accent-orange-text: #06A8C4;
+  --accent-orange-text: #047892;
   --accent-orange-hi: #22C4DF;
   --accent-orange-ink: #F8FAFC;
+  --accent-ink-shadow: 0 1px 2px rgba(15, 23, 42, 0.3);
   --accent-orange-grad: linear-gradient(135deg, #22C4DF 0%, #06A8C4 100%);
 }
 
 [data-accent="emerald"] {
   --accent-orange: #2AA67D;
-  --accent-orange-text: #2AA67D;
+  --accent-orange-text: #3CC094;
   --accent-orange-hi: #45BE96;
   --accent-orange-ink: #161D1A;
+  --accent-ink-shadow: none;
   --accent-orange-grad: linear-gradient(135deg, #45BE96 0%, #1F8C68 100%);
 }
 [data-theme="light"][data-accent="emerald"] {
   --accent-orange: #10B981;
-  --accent-orange-text: #0E9F6E;
+  --accent-orange-text: #047857;
   --accent-orange-hi: #2DD49A;
   --accent-orange-ink: #F8FAFC;
+  --accent-ink-shadow: 0 1px 2px rgba(15, 23, 42, 0.28);
   --accent-orange-grad: linear-gradient(135deg, #2DD49A 0%, #10B981 100%);
 }
 
 [data-accent="cobalt"] {
   --accent-orange: #4B82DB;
-  --accent-orange-text: #4B82DB;
+  --accent-orange-text: #6A9BE8;
   --accent-orange-hi: #6A9BE8;
   --accent-orange-ink: #EEF1F5;
   --accent-orange-grad: linear-gradient(135deg, #6A9BE8 0%, #396CC4 100%);
 }
 [data-theme="light"][data-accent="cobalt"] {
   --accent-orange: #3B82F6;
-  --accent-orange-text: #2563EB;
+  --accent-orange-text: #1D4ED8;
   --accent-orange-hi: #60A5FA;
   --accent-orange-ink: #F8FAFC;
   --accent-orange-grad: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%);
@@ -281,29 +293,31 @@
 
 [data-accent="amber"] {
   --accent-orange: #D99526;
-  --accent-orange-text: #D99526;
+  --accent-orange-text: #E5A73D;
   --accent-orange-hi: #E8AC46;
   --accent-orange-ink: #1C1812;
+  --accent-ink-shadow: none;
   --accent-orange-grad: linear-gradient(135deg, #E8AC46 0%, #BF7F19 100%);
 }
 [data-theme="light"][data-accent="amber"] {
   --accent-orange: #E5940A;
-  --accent-orange-text: #C77C04;
+  --accent-orange-text: #9A5B00;
   --accent-orange-hi: #F5AC27;
   --accent-orange-ink: #1C1812;
+  --accent-ink-shadow: none;
   --accent-orange-grad: linear-gradient(135deg, #F5AC27 0%, #E5940A 100%);
 }
 
 [data-accent="crimson"] {
   --accent-orange: #D64B66;
-  --accent-orange-text: #D64B66;
+  --accent-orange-text: #EB6D85;
   --accent-orange-hi: #E66A82;
   --accent-orange-ink: #EEF1F5;
   --accent-orange-grad: linear-gradient(135deg, #E66A82 0%, #BF3752 100%);
 }
 [data-theme="light"][data-accent="crimson"] {
   --accent-orange: #F43F5E;
-  --accent-orange-text: #E11D48;
+  --accent-orange-text: #BE123C;
   --accent-orange-hi: #FB637E;
   --accent-orange-ink: #F8FAFC;
   --accent-orange-grad: linear-gradient(135deg, #FB637E 0%, #F43F5E 100%);

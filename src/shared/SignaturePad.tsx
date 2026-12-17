@@ -179,9 +179,7 @@ export function SignaturePad({
   return (
     <div>
       <div className="sig-header">
-        <span className="f-label" style={{ marginBottom: 0, lineHeight: 1 }}>
-          {label}
-        </span>
+        <span className="f-label">{label}</span>
         <button
           type="button"
           className="btn-neu btn-neu-sm"

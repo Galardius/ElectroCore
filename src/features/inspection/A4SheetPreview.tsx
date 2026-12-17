@@ -30,7 +30,7 @@ export function A4SheetPreview({
           {uiText.inspection.previewMetaLabel}
         </span>
         <span className="a4-live-sync">
-          <span className="dot-mint" />
+          <span className="dot-mint" aria-hidden="true" />
           <span>{uiText.inspection.liveSyncLabel}</span>
         </span>
       </div>
@@ -62,7 +62,7 @@ export function A4SheetPreview({
             <span className="a4-meta-label">
               {uiText.inspection.sheet.locationLabel}
             </span>
-            <span className="a4-meta-val">{template.location}</span>
+            <span className="a4-meta-val">{renderBidiText(template.location)}</span>
           </div>
           <div className="a4-meta-cell">
             <span className="a4-meta-label">
@@ -130,7 +130,7 @@ export function A4SheetPreview({
             {uiText.inspection.sheet.notesHeading}
           </span>
           <p className="a4-notes-text">
-            {notes.trim() || uiText.inspection.sheet.noNotes}
+            {notes.trim() ? renderBidiText(notes.trim()) : uiText.inspection.sheet.noNotes}
           </p>
         </div>
 
@@ -139,7 +139,7 @@ export function A4SheetPreview({
             <div className="a4-meta-label">
               {uiText.inspection.sheet.signatureHeading}
             </div>
-            <div className="a4-meta-val" style={{ marginTop: '4px' }}>
+            <div className="a4-meta-val">
               {techName.trim() || uiText.inspection.sheet.missingValue}
             </div>
           </div>

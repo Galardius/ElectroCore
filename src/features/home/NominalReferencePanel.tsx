@@ -70,14 +70,14 @@ function MiniDialGauge({ ratio }: { ratio: number }) {
         className="ref-mini-dial-arc"
       />
       <g
-        transform={`translate(24 24) rotate(${angleDeg})`}
+        style={{ transform: `rotate(${angleDeg}deg)` }}
         className="ref-mini-dial-needle"
       >
         <line
-          x1="0"
-          y1="0"
-          x2="0"
-          y2="-13"
+          x1="24"
+          y1="24"
+          x2="24"
+          y2="11"
           stroke="var(--text-primary)"
           strokeWidth="1.8"
           strokeLinecap="round"
@@ -131,7 +131,7 @@ export function NominalReferencePanel({
               className={`ref-system-tab ${isSelected ? 'active' : ''}`}
               onClick={() => setSelectedSystemId(sys.id)}
             >
-              <span className="ref-system-code font-mono ltr-val">
+              <span className="ref-system-code font-mono ltr-val" dir="ltr">
                 {sys.code}
               </span>
               <span className="ref-system-name">
@@ -143,7 +143,7 @@ export function NominalReferencePanel({
       </div>
 
       <div className="u-inset ref-readout" role="tabpanel">
-        <div key={activeSystem.id} className="ref-readout-body">
+        <div className="ref-readout-body">
           <div className="ref-readout-meta">
             <span className="ref-location">
               {renderBidiText(activeSystem.name)} • {activeSystem.location}
@@ -190,7 +190,7 @@ export function NominalReferencePanel({
 
           <div className="ref-nominal">
             <span>{uiText.home.referencePanel.nominalLabel}</span>
-            <span className="font-mono tabular ltr-val">
+            <span className="font-mono tabular ltr-val" dir="ltr">
               {activeSystem.nominal}
             </span>
           </div>

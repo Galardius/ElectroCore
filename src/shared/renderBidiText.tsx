@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 const LTR_TOKEN_RE =
-  /(\d+(?:\.\d+)?\s*(?:BAR|°C|MM)|[A-Za-z0-9#][A-Za-z0-9#./:-]*|°C)/g;
+  /(\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?\s*(?:BAR|°C|MM|mm|kW|kVA|Hz|PSI|RPM|L\/min|[VA]\b)|\*\d{3,5}|[A-Za-z0-9#][A-Za-z0-9#./:-]*|°C)/g;
 
 /**
  * Wraps mixed LTR codes, units, numbers, and model identifiers inside RTL Hebrew

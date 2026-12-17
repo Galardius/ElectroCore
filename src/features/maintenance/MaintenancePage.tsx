@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import schedulesData from '../../data/schedules.json';
 import {
@@ -9,6 +9,7 @@ import {
 } from '../../domain/domains';
 import type { DomainFilterId, ScheduleQuarter } from '../../domain/types';
 import { renderBidiText } from '../../shared/renderBidiText';
+import { useSlidingPill } from '../../shared/useSlidingPill';
 import './MaintenancePage.css';
 
 const QUARTERS = schedulesData as ScheduleQuarter[];
@@ -27,9 +28,11 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
     getCurrentQuarterId(new Date()),
   );
   const [selectedDomain, setSelectedDomain] = useState<DomainFilterId>('all');
+  const quarterSegRef = useRef<HTMLDivElement | null>(null);
 
   const activeQuarter =
     QUARTERS.find((q) => q.id === selectedQuarterId) ?? QUARTERS[0];
+  const quarterPillStyle = useSlidingPill(quarterSegRef, activeQuarter?.id ?? '');
 
   const visibleRows = useMemo(() => {
     if (!activeQuarter) return [];
@@ -48,11 +51,11 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
       <div className="maintenance-header">
         <div>
           <h1 className="maintenance-title">{uiText.maintenance.pageTitle}</h1>
-          <p className="maintenance-subtitle">{uiText.maintenance.pageSubtitle}</p>
+          <p className="maintenance-subtitle">{renderBidiText(uiText.maintenance.pageSubtitle)}</p>
         </div>
 
         <div className="u-inset-sm maintenance-count-pill">
-          <span className="font-mono tabular ltr-val">
+          <span className="font-mono tabular ltr-val" dir="ltr">
             {visibleRows.length}
           </span>
           <span>{uiText.maintenance.rowsCountLabel}</span>
@@ -62,10 +65,12 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
       <section className="u-card quarter-bar-card">
         <div className="quarter-bar-row">
           <div
-            className="u-inset-sm quarter-pills"
+            ref={quarterSegRef}
+            className="u-inset-sm seg-control quarter-pills"
             role="tablist"
             aria-label={uiText.maintenance.quarterLabel}
           >
+            <span className="seg-pill" aria-hidden="true" style={quarterPillStyle} />
             {QUARTERS.map((q) => {
               const isSelected = q.id === activeQuarter.id;
               return (
@@ -74,11 +79,12 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  className={`quarter-pill ${isSelected ? 'active' : ''}`}
+                  data-seg-active={isSelected ? 'true' : undefined}
+                  className={`quarter-pill seg-tab ${isSelected ? 'active' : ''}`}
                   onClick={() => setSelectedQuarterId(q.id)}
                 >
-                  <span className="font-mono ltr-val">{q.id}</span>
-                  <span>{q.label}</span>
+                  <span className="font-mono tabular ltr-val" dir="ltr">{q.id}</span>
+                  <span className="quarter-pill-range">{q.label}</span>
                 </button>
               );
             })}
@@ -156,7 +162,7 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
                         className="btn-neu"
                         onClick={() => onOpenInspection(templateId)}
                       >
-                        {uiText.maintenance.openInspection}
+                        {renderBidiText(uiText.maintenance.openInspection)}
                       </button>
                     ) : (
                       <span className="maintenance-cell-muted">
@@ -188,7 +194,7 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
                     className="btn-neu"
                     onClick={() => onOpenInspection(templateId)}
                   >
-                    {uiText.maintenance.openInspection}
+                    {renderBidiText(uiText.maintenance.openInspection)}
                   </button>
                 )}
               </div>

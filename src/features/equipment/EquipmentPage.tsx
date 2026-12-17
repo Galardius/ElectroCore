@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import uiText from '../../content/ui.he.json';
 import equipmentData from '../../data/equipment.json';
 import {
@@ -6,6 +6,8 @@ import {
   getEquipmentDomainFilter,
 } from '../../domain/domains';
 import type { DomainFilterId, EquipmentItem } from '../../domain/types';
+import { renderBidiText } from '../../shared/renderBidiText';
+import { useSlidingPill } from '../../shared/useSlidingPill';
 import './EquipmentPage.css';
 
 const ITEMS = equipmentData as EquipmentItem[];
@@ -30,6 +32,8 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
   const [drillValue, setDrillValue] = useState<string | null>(null);
   const [selectedDomainFilter, setSelectedDomainFilter] =
     useState<DomainFilterId>('all');
+  const viewSwitcherRef = useRef<HTMLDivElement | null>(null);
+  const viewPillStyle = useSlidingPill(viewSwitcherRef, viewMode);
 
   const searchFilteredItems = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -113,20 +117,27 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
         </div>
 
         <div className="u-inset-sm equipment-count-pill">
-          <span className="font-mono tabular ltr-val">{filteredItems.length}</span>
+          <span className="font-mono tabular ltr-val" dir="ltr">{filteredItems.length}</span>
           <span>{uiText.equipment.countLabel}</span>
         </div>
       </div>
 
       <section className="u-card equipment-controls">
-        <div className="view-switcher u-inset-sm" role="tablist">
+        <div
+          ref={viewSwitcherRef}
+          className="view-switcher seg-control u-inset-sm"
+          role="tablist"
+          aria-label={uiText.equipment.viewsLabel}
+        >
+          <span className="seg-pill" aria-hidden="true" style={viewPillStyle} />
           {(['byType', 'byDept', 'all'] as const).map((mode) => (
             <button
               key={mode}
               type="button"
               role="tab"
               aria-selected={viewMode === mode}
-              className={`view-switcher-tab ${viewMode === mode ? 'active' : ''}`}
+              data-seg-active={viewMode === mode ? 'true' : undefined}
+              className={`view-switcher-tab seg-tab ${viewMode === mode ? 'active' : ''}`}
               onClick={() => handleViewChange(mode)}
             >
               {uiText.equipment.views[mode]}
@@ -185,7 +196,7 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
               {activeViewLabel}
             </button>
             <span className="breadcrumb-sep" aria-hidden="true">/</span>
-            <span className="breadcrumb-current">{drillValue}</span>
+            <span className="breadcrumb-current">{renderBidiText(drillValue)}</span>
           </div>
 
           <button
@@ -213,14 +224,14 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
                 className="u-card equipment-group-card"
                 onClick={() => setDrillValue(group.name)}
               >
-                <span className="equipment-group-title">{group.name}</span>
+                <span className="equipment-group-title">{renderBidiText(group.name)}</span>
                 <div className="equipment-group-stats">
                   <span className="u-inset-sm equipment-group-pill">
-                    <span className="font-mono tabular ltr-val">{group.count}</span>
+                    <span className="font-mono tabular ltr-val" dir="ltr">{group.count}</span>
                     <span>{uiText.equipment.itemsUnit}</span>
                   </span>
                   <span className="u-inset-sm equipment-group-pill">
-                    <span className="font-mono tabular ltr-val">{group.totalQty}</span>
+                    <span className="font-mono tabular ltr-val" dir="ltr">{group.totalQty}</span>
                     <span>{uiText.equipment.unitsLabel}</span>
                   </span>
                 </div>
@@ -253,21 +264,21 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
                 {filteredItems.map((item) => (
                   <tr key={item.id}>
                     <td>
-                      <span className="equip-code-badge font-mono tabular ltr-val">
+                      <span className="equip-code-badge font-mono tabular ltr-val" dir="ltr">
                         {item.id}
                       </span>
                     </td>
-                    <td>{item.name}</td>
+                    <td>{renderBidiText(item.name)}</td>
                     <td>
-                      {item.domain}
-                      {item.group ? ` · ${item.group}` : ''}
+                      {renderBidiText(item.domain)}
+                      {item.group ? <> · {renderBidiText(item.group)}</> : ''}
                     </td>
-                    <td>{item.dept}</td>
-                    <td>{item.vendor.trim() || uiText.equipment.emptyValue}</td>
+                    <td>{renderBidiText(item.dept)}</td>
+                    <td>{item.vendor.trim() ? renderBidiText(item.vendor.trim()) : uiText.equipment.emptyValue}</td>
                     <td>
-                      <span className="font-mono tabular ltr-val">{item.qty}</span>
+                      <span className="font-mono tabular ltr-val" dir="ltr">{item.qty}</span>
                     </td>
-                    <td>{item.notes.trim() || uiText.equipment.emptyValue}</td>
+                    <td>{item.notes.trim() ? renderBidiText(item.notes.trim()) : uiText.equipment.emptyValue}</td>
                   </tr>
                 ))}
               </tbody>
@@ -280,12 +291,12 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
               <article key={`mobile-${item.id}`} className="u-card equipment-mobile-card">
                 <div className="equipment-mobile-top">
                   <div>
-                    <span className="equip-code-badge font-mono tabular ltr-val">
+                    <span className="equip-code-badge font-mono tabular ltr-val" dir="ltr">
                       #{item.id}
                     </span>
-                    <h2 className="equipment-mobile-name">{item.name}</h2>
+                    <h2 className="equipment-mobile-name">{renderBidiText(item.name)}</h2>
                   </div>
-                  <span className="u-inset-sm equip-status-badge active font-mono tabular ltr-val">
+                  <span className="u-inset-sm equip-status-badge active font-mono tabular ltr-val" dir="ltr">
                     {item.qty}
                   </span>
                 </div>
@@ -296,8 +307,8 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
                       {uiText.equipment.columns.domain}
                     </span>
                     <span className="equipment-meta-val">
-                      {item.domain}
-                      {item.group ? ` · ${item.group}` : ''}
+                      {renderBidiText(item.domain)}
+                      {item.group ? <> · {renderBidiText(item.group)}</> : ''}
                     </span>
                   </div>
 
@@ -305,7 +316,7 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
                     <span className="equipment-meta-label">
                       {uiText.equipment.columns.dept}
                     </span>
-                    <span className="equipment-meta-val">{item.dept}</span>
+                    <span className="equipment-meta-val">{renderBidiText(item.dept)}</span>
                   </div>
 
                   <div className="u-inset-sm equipment-meta-well">
@@ -313,7 +324,7 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
                       {uiText.equipment.columns.vendor}
                     </span>
                     <span className="equipment-meta-val">
-                      {item.vendor.trim() || uiText.equipment.emptyValue}
+                      {item.vendor.trim() ? renderBidiText(item.vendor.trim()) : uiText.equipment.emptyValue}
                     </span>
                   </div>
 
@@ -322,7 +333,7 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
                       {uiText.equipment.columns.notes}
                     </span>
                     <span className="equipment-meta-val">
-                      {item.notes.trim() || uiText.equipment.emptyValue}
+                      {item.notes.trim() ? renderBidiText(item.notes.trim()) : uiText.equipment.emptyValue}
                     </span>
                   </div>
                 </div>

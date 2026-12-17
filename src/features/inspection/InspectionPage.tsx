@@ -81,12 +81,24 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
     }));
   };
 
+  const getScrollBehavior = (): ScrollBehavior =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+
   const scrollToPreview = () => {
-    previewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    previewSectionRef.current?.scrollIntoView({
+      behavior: getScrollBehavior(),
+      block: 'start',
+    });
   };
 
   const scrollToForm = () => {
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    formSectionRef.current?.scrollIntoView({
+      behavior: getScrollBehavior(),
+      block: 'start',
+    });
   };
 
   const handleSelectTemplate = (templateId: string) => {
@@ -124,7 +136,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
     <div className="inspection-page">
       <div className="inspection-topbar no-print">
         <div className="inspection-heading">
-          <h1 className="inspection-title">{uiText.inspection.pageTitle}</h1>
+          <h1 className="inspection-title">{renderBidiText(uiText.inspection.pageTitle)}</h1>
           <p className="inspection-subtitle">{uiText.inspection.pageSubtitle}</p>
         </div>
 
@@ -134,7 +146,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
             className="btn-neu mobile-preview-btn"
             onClick={scrollToPreview}
           >
-            {uiText.inspection.previewJump}
+            {renderBidiText(uiText.inspection.previewJump)}
           </button>
         </div>
       </div>
@@ -145,7 +157,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
           <div className="form-card-header">
             <div className="form-card-heading">
               <div className="form-eyebrow">
-                <span className="font-mono ltr-val">{uiText.inspection.formEyebrowNum}</span>
+                <span className="font-mono tabular ltr-val" dir="ltr">{uiText.inspection.formEyebrowNum}</span>
                 <span>{uiText.inspection.formEyebrowText}</span>
               </div>
               <h2 className="form-card-title">{uiText.inspection.formHeading}</h2>
@@ -227,15 +239,16 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
                 return (
                   <div key={`${activeTemplate.id}-${idx}`} className="u-inset-sm checklist-row">
                     <div className="checklist-item-text">
-                      <span className="checklist-item-idx font-mono ltr-val">
+                      <span className="checklist-item-idx font-mono tabular ltr-val" dir="ltr">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <span>{renderBidiText(itemText)}</span>
                     </div>
 
-                    <div className="state-toggle u-inset">
+                    <div className="state-toggle u-inset" role="group" aria-label={itemText}>
                       <button
                         type="button"
+                        aria-pressed={status === 'pass'}
                         className={`state-btn ${status === 'pass' ? 'active-pass' : ''}`}
                         onClick={() => handleStatusChange(idx, 'pass')}
                       >
@@ -243,6 +256,7 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
                       </button>
                       <button
                         type="button"
+                        aria-pressed={status === 'fail'}
                         className={`state-btn ${status === 'fail' ? 'active-fail' : ''}`}
                         onClick={() => handleStatusChange(idx, 'fail')}
                       >
@@ -280,19 +294,19 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
               className="btn-primary w-full"
               onClick={handlePrint}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <polyline points="6 9 6 2 18 2 18 9" />
                 <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
                 <rect x="6" y="14" width="12" height="8" />
               </svg>
-              <span>{uiText.inspection.printButton}</span>
+              <span>{renderBidiText(uiText.inspection.printButton)}</span>
             </button>
           </div>
         </div>
 
         {/* Left Column (in RTL): Live Printable #a4-sheet */}
         <div ref={previewSectionRef} className="a4-preview-column">
-          <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <div className="mobile-preview-bar no-print">
             <button
               type="button"
               className="btn-neu mobile-preview-btn"

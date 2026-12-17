@@ -49,8 +49,22 @@
   "home": {
     "quickSearch": {
       "label": "חיפוש גלובלי מהיר",
-      "placeholder": "חיפוש ציוד, תקלה, טופס A4 או ספק...",
+      "placeholder": "חיפוש...",
       "clearLabel": "נקה חיפוש",
+      "voiceStartLabel": "חיפוש קולי",
+      "voiceStopLabel": "עצור הקלטה",
+      "voiceUnsupported": "חיפוש קולי אינו נתמך בדפדפן זה",
+      "voiceListening": "מקשיב...",
+      "voiceError": "לא ניתן להפעיל הקלטה קולית",
+      "scanStartLabel": "סריקת ברקוד או QR",
+      "scanCloseLabel": "סגור סורק",
+      "scanTitle": "סריקת ברקוד / קוד QR",
+      "scanHint": "כוון את המצלמה אל התווית או בחר תמונה מהמכשיר",
+      "scanImageButton": "סרוק מתמונה",
+      "scanUnsupported": "סריקת מצלמה חיה אינה נתמכת בדפדפן זה",
+      "scanCameraDenied": "אין הרשאה או גישה למצלמה",
+      "scanSuccessPrefix": "נסרק קוד:",
+      "scanNoCodeFound": "לא זוהה קוד בתמונה",
       "emptyTitle": "לא נמצאו תוצאות תואמות",
       "emptyHint": "נסה לחפש לפי שם מערכת, קוד תקלה, מחלקה או שם ספק.",
       "categories": {
@@ -61,16 +75,13 @@
         "contact": "ספק / איש קשר"
       }
     },
-    "weeklyPm": {
-      "title": "תחזוקה מונעת פעילה",
-      "subtitle": "משימות שבועיות מתוזמנות מתוך לוח התחזוקה",
-      "prevWeek": "שבוע קודם",
-      "nextWeek": "שבוע הבא",
-      "currentWeekBtn": "שבוע נוכחי",
-      "weekPrefix": "שבוע",
-      "emptyWeek": "אין טיפולי תחזוקה מתוזמנים לשבוע זה.",
-      "openForm": "פתיחת טופס A4",
-      "noForm": "ללא טופס",
+    "quarterlyCalendar": {
+      "title": "לוח שנה רבעוני",
+      "subtitle": "טיפולי תחזוקה מונעת מתוזמנים לפי חודשי הרבעון",
+      "quarterSelectLabel": "בחירת רבעון",
+      "currentMonthBadge": "החודש",
+      "emptyMonth": "אין טיפולים מתוזמנים בחודש זה.",
+      "openFormHint": "פתיחת טופס A4",
       "viewAll": "ללוח התחזוקה המלא",
       "types": {
         "monthly": "חודשי",
@@ -232,6 +243,7 @@
     "searchPlaceholder": "שם ציוד, מספר סידורי או מיקום...",
     "allCategories": "הכל",
     "countLabel": "פריטים מוצגים",
+    "viewsLabel": "תצוגת מאגר הציוד",
     "views": {
       "byType": "לפי סוג ציוד",
       "byDept": "לפי מחלקה",
@@ -260,6 +272,7 @@
     "searchLabel": "סינון לפי קוד תקלה, מערכת או מילות מפתח",
     "searchPlaceholder": "לדוגמה: F2082, Miele, לחץ, אוטוקלב...",
     "allDepartments": "הכל",
+    "departmentsLabel": "סינון לפי מחלקה",
     "countLabel": "תקלות מוצגות",
     "expandLabel": "הצג נוהל טיפול",
     "collapseLabel": "הסתר נוהל טיפול",
@@ -284,6 +297,7 @@
     "searchLabel": "חיפוש איש קשר או ספק",
     "searchPlaceholder": "שם, חברה, תפקיד או טלפון...",
     "allCategories": "הכל",
+    "categoriesLabel": "סינון לפי קטגוריה",
     "countLabel": "אנשי קשר מוצגים",
     "callButton": "חיוג",
     "whatsappButton": "וואטסאפ",

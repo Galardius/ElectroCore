@@ -23,8 +23,14 @@ export function Toast({
   }, [visible, message, durationMs, onHide]);
 
   return (
-    <div className={`toast u-card ${visible ? 'show' : ''}`} role="status">
-      <span className="dot-orange" />
+    <div
+      className={`toast u-card no-print ${visible ? 'show' : ''}`}
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      aria-hidden={!visible}
+    >
+      <span className="dot-orange" aria-hidden="true" />
       <span>{message}</span>
     </div>
   );

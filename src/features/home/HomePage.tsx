@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import uiText from '../../content/ui.he.json';
 import type { RouteId } from '../../domain/types';
+import { Toast } from '../../shared/Toast';
 import { renderBidiText } from '../../shared/renderBidiText';
 import { GlobalQuickSearch } from './GlobalQuickSearch';
 import { NominalReferencePanel } from './NominalReferencePanel';
-import { WeeklyPmCard } from './WeeklyPmCard';
+import { QuarterlyCalendarPanel } from './QuarterlyCalendarPanel';
 import './HomePage.css';
 
 export interface HomePageProps {
@@ -55,19 +56,37 @@ function getModuleIcon(route: string): ReactNode {
 }
 
 export function HomePage({ onNavigate, onOpenInspection }: HomePageProps) {
+  const [toast, setToast] = useState<{ message: string; visible: boolean }>({
+    message: '',
+    visible: false,
+  });
+
+  const showToast = useCallback((message: string) => {
+    setToast({ message, visible: true });
+  }, []);
+
+  const hideToast = useCallback(() => {
+    setToast((prev) => ({ ...prev, visible: false }));
+  }, []);
+
   return (
     <div className="home-hud">
-      {/* Right Column (60% in RTL): Quick Search, Active Weekly PM, 5 Modules */}
+      {/* Right Column (60% in RTL): Unified Search + Quarterly Calendar Board, 5 Modules */}
       <div className="hud-primary-col">
-        <GlobalQuickSearch
-          onNavigate={onNavigate}
-          onOpenInspection={onOpenInspection}
-        />
+        <section className="u-card hud-unified-card">
+          <GlobalQuickSearch
+            onNavigate={onNavigate}
+            onOpenInspection={onOpenInspection}
+            onToast={showToast}
+          />
 
-        <WeeklyPmCard
-          onNavigate={onNavigate}
-          onOpenInspection={onOpenInspection}
-        />
+          <div className="hairline-divider" aria-hidden="true" />
+
+          <QuarterlyCalendarPanel
+            onNavigate={onNavigate}
+            onOpenInspection={onOpenInspection}
+          />
+        </section>
 
         {/* 5 Module Quick-Access Grid */}
         <section className="hud-modules-section">
@@ -106,6 +125,8 @@ export function HomePage({ onNavigate, onOpenInspection }: HomePageProps) {
           onOpenInspection={onOpenInspection}
         />
       </aside>
+
+      <Toast message={toast.message} visible={toast.visible} onHide={hideToast} />
     </div>
   );
 }
