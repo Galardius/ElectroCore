@@ -81,10 +81,7 @@
   --raw-red-600: #DC2626;
 }
 
-/* Breakpoints (media queries cannot read custom properties):
-   <=768px  phone & compact tablet portrait: content cards, compact header
-   <=1100px touch navigation: bottom dock replaces top nav
-   >=1101px desktop top navigation */
+/* See RESPONSIVE.md. Top navigation starts at 769px. */
 @media (max-width: 768px) {
   :root {
     --text-body: 16px;
@@ -324,4 +321,99 @@
   --accent-orange-hi: #FB637E;
   --accent-orange-ink: #F8FAFC;
   --accent-orange-grad: linear-gradient(135deg, #FB637E 0%, #F43F5E 100%);
+}
+
+/* Unified workspace theme and responsive scale */
+.ec-mobile-root {
+  /* App Light Surfaces */
+  --app-bg: #f2f5f8;
+  --surface: #ffffff;
+  --surface-soft: #e9eff4;
+  --surface-hover: #f7fafc;
+  --text: #0f1d2c;
+  --text-secondary: #425466;
+  --text-muted: #56697b;
+  --border: rgba(15, 29, 44, 0.08);
+  --border-strong: rgba(15, 29, 44, 0.15);
+
+  /* Brand & Accents */
+  --primary: #086d86;
+  --on-primary: #ffffff;
+  --primary-dark: #085f75;
+  --primary-soft: #e4f4f8;
+
+  /* Quick Action Semantic Tints */
+  --qa-1-bg: #e4f4f8; --qa-1-fg: #0b7b96;
+  --qa-2-bg: #e8f1ff; --qa-2-fg: #1d4ed8;
+  --qa-3-bg: #fff1e5; --qa-3-fg: #c2410c;
+  --qa-4-bg: #f1ebff; --qa-4-fg: #6d28d9;
+
+  /* Maintenance Frequencies */
+  --freq-m: #16a34a; --freq-m-bg: #eaf9f0; --freq-m-text: #15803d;
+  --freq-q: #ea580c; --freq-q-bg: #fff2e8; --freq-q-text: #c2410c;
+  --freq-y: #2563eb; --freq-y-bg: #ebf3ff; --freq-y-text: #1d4ed8;
+  --freq-x: #7c3aed; --freq-x-bg: #f3ecff; --freq-x-text: #6d28d9;
+
+  /* Elevation, Radius & Timing */
+  --shadow-card: 0 2px 10px rgba(15, 29, 44, 0.04), 0 1px 2px rgba(15, 29, 44, 0.03);
+  --shadow-float: 0 10px 28px rgba(15, 29, 44, 0.14);
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+  --dur-base: 240ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-height: 70px;
+  --text-page: clamp(1.25rem, 1rem + 1vw, 1.5625rem);
+  --text-greeting: clamp(1.3125rem, 0.75rem + 3vw, 1.5rem);
+  --text-hero: 1.3125rem;
+  --text-label: clamp(0.75rem, 0.7rem + 0.2vw, 0.8125rem);
+  --text-nav: clamp(0.6875rem, 0.4rem + 1.4vw, 0.8125rem);
+  --text-entry: clamp(0.9375rem, 0.9rem + 0.1vw, 1rem);
+}
+
+.ec-mobile-root[data-mobile-theme="dark"] {
+  /* Neutral Graphite App Surfaces */
+  --app-bg: #111315;
+  --surface: #191c1f;
+  --surface-soft: #22262a;
+  --surface-hover: #2a2f35;
+  --text: #f1f3f5;
+  --text-secondary: #c2c9d1;
+  --text-muted: #8b949e;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+
+  --primary: #29b8dc;
+  --on-primary: #071f29;
+  --primary-dark: #1d9ec0;
+  --primary-soft: rgba(41, 184, 220, 0.15);
+
+  --qa-1-bg: rgba(41, 184, 220, 0.16); --qa-1-fg: #53d3f3;
+  --qa-2-bg: rgba(96, 165, 250, 0.16); --qa-2-fg: #93c5fd;
+  --qa-3-bg: rgba(251, 146, 60, 0.16); --qa-3-fg: #fdba74;
+  --qa-4-bg: rgba(167, 139, 250, 0.16); --qa-4-fg: #c4b5fd;
+
+  --freq-m: #22c55e; --freq-m-bg: rgba(34, 197, 94, 0.15); --freq-m-text: #4ade80;
+  --freq-q: #fb923c; --freq-q-bg: rgba(251, 146, 60, 0.16); --freq-q-text: #fdba74;
+  --freq-y: #60a5fa; --freq-y-bg: rgba(96, 165, 250, 0.16); --freq-y-text: #93c5fd;
+  --freq-x: #a78bfa; --freq-x-bg: rgba(167, 139, 250, 0.16); --freq-x-text: #c4b5fd;
+
+  --shadow-card: none;
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+@media screen and (max-width: 365px) {
+  .ec-mobile-root { --gutter: 11px; }
+}
+
+@media screen and (min-width: 769px) {
+  .ec-mobile-root {
+    --gutter: clamp(20px, 2.6vw, 64px);
+    --nav-height: 0px;
+    --text-greeting: clamp(1.5rem, 1rem + 1.25vw, 1.875rem);
+    --text-hero: clamp(1.5rem, 2.3vw, 2rem);
+  }
+}
+
+@media screen and (min-width: 1250px) {
+  .ec-mobile-root { --text-hero: clamp(1.875rem, 2.3vw, 2.625rem); }
 }

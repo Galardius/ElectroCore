@@ -772,6 +772,7 @@
         {
           "id": "pumps",
           "label": "משאבות",
+          "inventoryGroup": "משאבות מים חמים",
           "icon": "droplets",
           "bg": "var(--freq-m-bg)",
           "color": "var(--freq-m-text)"
@@ -779,6 +780,7 @@
         {
           "id": "compressors",
           "label": "מדחסים",
+          "inventoryGroup": "מדחסי אוויר",
           "icon": "gauge",
           "bg": "var(--freq-m-bg)",
           "color": "var(--freq-m-text)"
@@ -823,6 +825,7 @@
         {
           "id": "choppers",
           "label": "קוצצים",
+          "inventoryGroup": "מכונות לקיצוץ ירקות",
           "icon": "slice",
           "bg": "var(--freq-q-bg)",
           "color": "var(--freq-q-text)"
@@ -830,6 +833,7 @@
         {
           "id": "peelers",
           "label": "קולפים",
+          "inventoryGroup": "מכונות לקילוף ירקות",
           "icon": "disc-3",
           "bg": "var(--freq-q-bg)",
           "color": "var(--freq-q-text)"
@@ -837,6 +841,7 @@
         {
           "id": "tray_wash",
           "label": "שוטפי תבניות",
+          "inventoryGroup": "מדיחי תבניות",
           "icon": "droplets",
           "bg": "var(--primary-soft)",
           "color": "var(--primary)"
@@ -844,6 +849,7 @@
         {
           "id": "veg_wash",
           "label": "שוטף ירקות",
+          "inventoryGroup": "שטיפת ירקות",
           "icon": "salad",
           "bg": "var(--freq-m-bg)",
           "color": "var(--freq-m-text)"
@@ -882,6 +888,7 @@
         {
           "id": "hoists",
           "label": "מנופים",
+          "inventoryGroup": "מנופי הרמת אדם",
           "icon": "arrow-up-from-line",
           "bg": "var(--freq-m-bg)",
           "color": "var(--freq-m-text)"
@@ -889,6 +896,7 @@
         {
           "id": "terminals",
           "label": "טרמינלים ועגלות",
+          "inventoryGroup": "טרמינלים לחימום אוכל",
           "icon": "heater",
           "bg": "var(--freq-q-bg)",
           "color": "var(--freq-q-text)"

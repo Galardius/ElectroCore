@@ -2,6 +2,7 @@
 import { mountPwa } from '../pwa/install';
 import { workspace as copy } from '../content/ui.he.json';
 import { MOBILE_DATA } from './mobileData';
+import { clearDraftSignatures, clearSignature, currentSignature, signDraft } from './draftSignature';
 import { renderMobileIcons } from './mobileIcons';
 
 const FREQ_LABELS = {
@@ -250,10 +251,18 @@ function esc(v) {
   systemDarkQuery.addEventListener('change', onSystemThemeChange);
 
     function setActiveTechnician(techId) {
+      const cleared = techId !== state.activeTech && clearDraftSignatures(state.inspDrafts);
+      if (cleared && !saveStore('drafts', state.inspDrafts)) {
+        renderAll();
+        return;
+      }
+      if (!saveStore('active_tech', techId)) {
+        renderAll();
+        return;
+      }
       state.activeTech = techId;
-      saveStore('active_tech', techId);
       renderAll();
-      showToast(`טכנאי פעיל: ${techId}`);
+      showToast(cleared ? copy.technicianChanged : `טכנאי פעיל: ${techId}`);
     }
 
     function renderTechSwitcher() {
@@ -417,10 +426,14 @@ function esc(v) {
         weeksEl.querySelectorAll('.m-week-row').forEach((row, idx) => {
           const wNum = idx + 1;
           row.classList.toggle('is-selected', wNum === homeSelectedWeek);
+          row.querySelector('.m-week-label').setAttribute('aria-pressed', String(wNum === homeSelectedWeek));
           row.addEventListener('click', (ev) => {
             if ((ev.target as HTMLElement).closest('[data-open-task]')) return;
             homeSelectedWeek = wNum;
-            weeksEl.querySelectorAll('.m-week-row').forEach((r, i) => r.classList.toggle('is-selected', i + 1 === homeSelectedWeek));
+            weeksEl.querySelectorAll('.m-week-row').forEach((r, i) => {
+              r.classList.toggle('is-selected', i + 1 === homeSelectedWeek);
+              r.querySelector('.m-week-label').setAttribute('aria-pressed', String(i + 1 === homeSelectedWeek));
+            });
             renderHomeWeekDetail(monthIdx);
           });
         });
@@ -551,6 +564,7 @@ function esc(v) {
     function renderScheduleView() {
       $$('#sched-ym-toggle [data-ym]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.ym === state.schedBy);
+        btn.setAttribute('aria-pressed', String(btn.dataset.ym === state.schedBy));
       });
 
       const stepperEl = $('#sched-month-stepper');
@@ -622,7 +636,7 @@ function esc(v) {
         </div>
         <div class="month-pager-dots">
           ${MONTHS_ALL.map((m, idx) => `
-            <button type="button" class="mp-dot ${idx === state.schedMonth ? 'active' : ''}" data-pick-month="${idx}" title="${m.name}" aria-label="${m.name}"></button>
+            <button type="button" class="mp-dot ${idx === state.schedMonth ? 'active' : ''}" data-pick-month="${idx}" title="${m.name}" aria-label="${idx + 1} · ${m.name}" aria-pressed="${idx === state.schedMonth}"><span aria-hidden="true">${idx + 1}</span></button>
           `).join('')}
         </div>
       `;
@@ -632,6 +646,7 @@ function esc(v) {
           state.schedMonth = Number(btn.dataset.pickMonth);
           renderScheduleView();
           refreshIcons();
+          stepperEl.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
         });
       });
       $('#mw-prev-m').addEventListener('click', () => {
@@ -666,11 +681,11 @@ function esc(v) {
 
         return `
           <div class="m-week-row ${isNowWeek ? 'mw-current-week' : ''}">
-            <div class="m-week-label">
+            ${filtered ? '<div class="m-week-label">' : '<button type="button" class="m-week-label" aria-controls="home-week-detail">'}
               <strong>שבוע ${w}</strong>
               <span>${wTasks.length ? `${wTasks.length} טיפולים` : 'פנוי'}</span>
               ${isNowWeek ? '<span class="mw-now-pill">השבוע</span>' : ''}
-            </div>
+            ${filtered ? '</div>' : '</button>'}
             <div class="m-week-items">${itemsHtml}</div>
           </div>
         `;
@@ -747,7 +762,7 @@ function esc(v) {
       const ctx = canvas.getContext('2d');
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      const padHeight = canvas.classList.contains('large') ? 230 : 116;
+      const padHeight = canvas.clientHeight || 116;
       canvas.width = Math.max(260, rect.width) * dpr;
       canvas.height = padHeight * dpr;
       ctx.scale(dpr, dpr);
@@ -759,10 +774,15 @@ function esc(v) {
       const hint = canvas.parentElement ? canvas.parentElement.querySelector('.sig-hint') : null;
       let drawing = false;
       let hasInk = false;
+      let pendingImage = null;
+      let lastPoint;
 
       if (existingDataUrl) {
         const img = new Image();
+        pendingImage = img;
         img.onload = () => {
+          if (pendingImage !== img) return;
+          pendingImage = null;
           const fit = Math.min(rect.width / img.width, padHeight / img.height);
           ctx.drawImage(img, (rect.width - img.width * fit) / 2, 0, img.width * fit, img.height * fit);
           hasInk = true;
@@ -783,9 +803,8 @@ function esc(v) {
       const start = e => {
         e.preventDefault();
         drawing = true;
-        hasInk = true;
-        if (hint) hint.style.display = 'none';
         const p = getPos(e);
+        lastPoint = p;
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
       };
@@ -793,13 +812,17 @@ function esc(v) {
         if (!drawing) return;
         e.preventDefault();
         const p = getPos(e);
+        if (p.x === lastPoint.x && p.y === lastPoint.y) return;
+        lastPoint = p;
+        hasInk = true;
+        if (hint) hint.style.display = 'none';
         ctx.lineTo(p.x, p.y);
         ctx.stroke();
       };
       const end = () => {
         if (!drawing) return;
         drawing = false;
-        canvas.dispatchEvent(new Event('ink'));
+        if (hasInk) canvas.dispatchEvent(new Event('ink'));
       };
 
       canvas.addEventListener('mousedown', start);
@@ -814,6 +837,8 @@ function esc(v) {
         hasInk: () => hasInk,
         toDataURL: () => (hasInk ? canvas.toDataURL('image/png') : ''),
         clear: () => {
+          pendingImage = null;
+          drawing = false;
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           hasInk = false;
           if (hint) hint.style.display = 'flex';
@@ -842,9 +867,10 @@ function esc(v) {
           showToast('יש לצייר חתימה לפני האישור');
           return;
         }
-        draft.sig = pad.toDataURL();
+        signDraft(form, draft, state.activeTech, pad.toDataURL());
         closeSheet();
         renderInspectionsView();
+        $('#sig-expand-btn')?.focus({ preventScroll: true });
         persistDraft(form, draft);
         refreshIcons();
       });
@@ -878,12 +904,12 @@ function esc(v) {
             `).join('')}
           </tbody>
         </table>
-        <div style="margin-top:12px;border:1px solid #999;padding:8px;min-height:48px;">
+        <div class="print-notes" style="margin-top:12px;border:1px solid #999;padding:8px;min-height:48px;">
           <strong>הערות:</strong> ${esc(saved.notes || '—')}
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px;">
+        <div class="print-signoff" style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px;">
           <div><strong>שם טכנאי:</strong> ${esc(saved.tech || state.activeTech)} &nbsp;&nbsp; <strong>תאריך:</strong> ${esc(saved.date || formatTodayHe())}</div>
-          <div>${saved.sig ? `<img src="${saved.sig}" style="height:46px;border-bottom:1px solid #111;" alt="חתימה">` : 'חתימה: ________________'}</div>
+          <div>${saved.sig ? `<img src="${esc(saved.sig)}" style="height:46px;border-bottom:1px solid #111;" alt="חתימה">` : 'חתימה: ________________'}</div>
         </div>
       `;
       showToast('מוכן להדפסה / שמירה כ-PDF');
@@ -921,6 +947,10 @@ function esc(v) {
           }
           const draft = state.inspDrafts[form.id];
           const items = form.items || [];
+          if (draft.sig && !currentSignature(form, draft, state.activeTech)) {
+            clearSignature(draft);
+            showToast(copy.signatureUnverified);
+          }
           $('#draft-state').textContent = draft.time ? 'טיוטה שמורה במכשיר' : 'טופס חדש';
 
           execStage.innerHTML = `
@@ -958,7 +988,7 @@ function esc(v) {
               </div>
 
               <div style="margin-top:14px;">
-                <div class="sheet-block-title"><span>הערות טכנאי</span></div>
+                <div class="sheet-block-title"><label for="insp-notes-input">הערות טכנאי</label></div>
                 <textarea class="insp-notes-area" id="insp-notes-input" placeholder="פירוט חריגים, תיקונים או דגשים...">${esc(draft.notes)}</textarea>
               </div>
 
@@ -966,7 +996,7 @@ function esc(v) {
                 <div class="sheet-block-title">
                   <span>חתימת טכנאי</span>
                   <span class="sig-header-actions">
-                    <button type="button" class="action-chip-btn" id="sig-expand-btn" style="min-height:34px;font-size:12px">הגדלה</button>
+                    <button type="button" class="action-chip-btn" id="sig-expand-btn">הגדלה</button>
                     <button type="button" class="text-link-btn" id="sig-clear-btn">נקה חתימה</button>
                   </span>
                 </div>
@@ -993,6 +1023,17 @@ function esc(v) {
             </div>
           `;
 
+          const sigCanvas = $('#insp-sig-canvas');
+          const sigPad = initSignaturePad(sigCanvas, draft.sig);
+          const saveEdit = () => {
+            if (draft.sig && !currentSignature(form, draft, state.activeTech)) {
+              sigPad.clear();
+              clearSignature(draft);
+              showToast(copy.signatureExpired);
+            }
+            persistDraft(form, draft);
+          };
+
           execStage.querySelectorAll('[data-ichk]').forEach(row => {
             const toggle = () => {
               const idx = Number(row.dataset.ichk);
@@ -1000,7 +1041,7 @@ function esc(v) {
               row.classList.toggle('done', !!draft.checked[idx]);
               row.setAttribute('aria-checked', String(!!draft.checked[idx]));
               row.querySelector('.check-box').textContent = draft.checked[idx] ? '✓' : '';
-              persistDraft(form, draft);
+              saveEdit();
             };
             row.addEventListener('click', toggle);
             row.addEventListener('keydown', e => {
@@ -1014,7 +1055,7 @@ function esc(v) {
               const field = $('#insp-notes-input');
               field.value += (field.value ? '\n' : '') + `סעיף ${num} — `;
               draft.notes = field.value;
-              persistDraft(form, draft);
+              saveEdit();
               field.focus();
               field.scrollIntoView({ block: 'center', behavior: 'smooth' });
             });
@@ -1023,20 +1064,18 @@ function esc(v) {
           const notesEl = $('#insp-notes-input');
           notesEl.addEventListener('input', () => {
             draft.notes = notesEl.value;
-            persistDraft(form, draft);
+            saveEdit();
           });
 
-          const sigCanvas = $('#insp-sig-canvas');
-          const sigPad = initSignaturePad(sigCanvas, draft.sig);
           sigCanvas.addEventListener('ink', () => {
-            draft.sig = sigPad.toDataURL();
+            signDraft(form, draft, state.activeTech, sigPad.toDataURL());
             persistDraft(form, draft);
           });
 
           $('#sig-expand-btn').addEventListener('click', openLargeSignatureSheet);
           $('#sig-clear-btn').addEventListener('click', () => {
             sigPad.clear();
-            draft.sig = '';
+            clearSignature(draft);
             persistDraft(form, draft);
           });
 
@@ -1046,7 +1085,7 @@ function esc(v) {
           };
 
           $('#insp-save-btn').addEventListener('click', () => {
-            const sigData = sigPad.toDataURL() || draft.sig;
+            const sigData = currentSignature(form, draft, state.activeTech);
             if (!sigData) {
               showToast('יש להוסיף חתימה לפני השמירה');
               return;
@@ -1078,11 +1117,10 @@ function esc(v) {
           });
 
           $('#insp-print-btn').addEventListener('click', () => {
-            draft.sig = sigPad.toDataURL() || draft.sig;
             printInspectionForm(form.id, {
               checked: draft.checked,
               notes: draft.notes,
-              sig: draft.sig,
+              sig: currentSignature(form, draft, state.activeTech),
               tech: state.activeTech,
               date: formatTodayHe()
             });
@@ -1157,7 +1195,7 @@ function esc(v) {
         return FULL_BEDS.map(b => ({ name: b.dept, detail: `${b.total} יח׳${b.notes ? ' · ' + b.notes : ''}`, bedRow: b }));
       }
       const byLoc = new Map();
-      FULL_INVENTORY.filter(grp.match).forEach(r => {
+      FULL_INVENTORY.filter(row => row.group === (grp.inventoryGroup ?? grp.label)).forEach(r => {
         if (!byLoc.has(r.location)) byLoc.set(r.location, []);
         byLoc.get(r.location).push(r);
       });
@@ -1332,6 +1370,7 @@ function esc(v) {
                 <i data-lucide="${cat.icon}" style="width:27px;height:27px"></i>
               </span>
               <strong>${esc(cat.label)}</strong>
+              <span class="eq-preview" aria-hidden="true">${cat.items.map(item => esc(item.label)).join(' · ')}</span>
             </button>
           `).join('')}
         </div>
@@ -1374,7 +1413,7 @@ function esc(v) {
           ${filteredGroups.map((g, gi) => `
             <div class="contact-group">
             ${gi > 0 ? '<div class="contacts-group-divider"></div>' : ''}
-            <div class="contacts-group-head">${esc(g.domain)}</div>
+            <div class="contacts-group-head">${esc(g.domain)}<span class="contact-count">${g.items.length}</span></div>
             ${g.items.map((c, idx) => {
               const isLast = idx === g.items.length - 1;
               const favKey = c.name + c.phone;
@@ -1466,9 +1505,14 @@ function esc(v) {
     /* ============================================================
        BOTTOM SHEETS (TASKS, ALERTS, RECORDS, FAULTS, GUIDES, PROFILE)
        ============================================================ */
+    let sheetTrigger = null;
     function openSheet(title, subtitle, bodyHtml, recordHistory = true) {
       const sheet = $('#bottom-sheet');
       const wasOpen = sheet.classList.contains('open');
+      if (!wasOpen) {
+        sheetTrigger = document.activeElement;
+        $$('.app-scroll, .home-top-bar, .bottom-nav').forEach(el => { el.inert = true; });
+      }
       if (!wasOpen && recordHistory) {
         activeHistoryOverlays++;
         pushNavState();
@@ -1480,6 +1524,7 @@ function esc(v) {
       body.scrollTop = 0;
       $('#sheet-backdrop').classList.add('open');
       sheet.classList.add('open');
+      $('#sheet-close').focus({ preventScroll: true });
       refreshIcons();
     }
 
@@ -1488,6 +1533,9 @@ function esc(v) {
       if (!sheet.classList.contains('open')) return;
       $('#sheet-backdrop').classList.remove('open');
       sheet.classList.remove('open');
+      $$('.app-scroll, .home-top-bar, .bottom-nav').forEach(el => { el.inert = false; });
+      if (sheetTrigger?.isConnected) sheetTrigger.focus({ preventScroll: true });
+      sheetTrigger = null;
       if (!fromPop && activeHistoryOverlays > 0) {
         activeHistoryOverlays--;
         suppressPop = true;
@@ -2100,6 +2148,15 @@ function esc(v) {
 
       // Keyboard & hardware back button
       const onKeyDown = (e) => {
+        if (e.key === 'Tab' && $('#bottom-sheet').classList.contains('open')) {
+          const controls = $$('#bottom-sheet :is(button, input, textarea, select, a[href], summary, [tabindex])')
+            .filter(el => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length);
+          const first = controls[0], last = controls.at(-1);
+          if (first && document.activeElement === (e.shiftKey ? first : last)) {
+            e.preventDefault();
+            (e.shiftKey ? last : first).focus();
+          }
+        }
         if (e.key === 'Escape') {
           if ($('#scanner-overlay').classList.contains('open')) stopBarcodeScanner();
           else if ($('#bottom-sheet').classList.contains('open')) closeSheet();

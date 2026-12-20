@@ -135,15 +135,18 @@ export interface MobileCatalogSupplement {
   }>;
   eqHierarchy: Array<{
     id: string;
-    name: string;
+    label: string;
     icon: string;
-    groups: Array<{
+    bg: string;
+    color: string;
+    items: Array<{
       id: string;
-      name: string;
+      label: string;
       icon: string;
-      mode?: 'beds';
-      filterGroups?: string[];
-      filterDomains?: string[];
+      bg: string;
+      color: string;
+      isBeds?: boolean;
+      inventoryGroup?: string;
     }>;
   }>;
   groupToFormMap: Record<string, Record<string, string>>;

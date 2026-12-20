@@ -71,7 +71,7 @@
     border-top: 2px solid #0F172A !important;
     background: #FFFFFF !important;
     color: #0F172A !important;
-    break-inside: avoid;
+    break-inside: auto;
   }
 
   #a4-sheet.mobile-print-sheet {
@@ -93,7 +93,22 @@
     text-align: right;
   }
 
-  #a4-sheet table,
+  #a4-sheet.mobile-print-sheet:has(tbody tr:nth-child(20)) :is(th, td) {
+    padding-block: 3px;
+  }
+
+  #a4-sheet .print-notes {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    break-after: avoid;
+  }
+
+  #a4-sheet .print-signoff img {
+    max-width: 65mm;
+    object-fit: contain;
+  }
+
+  #a4-sheet .print-signoff,
   #a4-sheet tr,
   #a4-sheet td,
   #a4-sheet th {

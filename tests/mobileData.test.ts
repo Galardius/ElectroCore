@@ -29,6 +29,13 @@ describe('buildMobileDataset (unified single source of truth)', () => {
     catalog: loadJson<MobileCatalogSupplement>('src/data/mobileCatalog.json'),
   });
 
+  it('links each inventory group to exactly one equipment card', () => {
+    const cards = dataset.EQ_HIERARCHY.flatMap(category => category.items);
+    const groups = cards.filter(card => !card.isBeds).map(card => card.inventoryGroup ?? card.label);
+    assert.deepEqual(groups.sort(), [...new Set(dataset.FULL_INVENTORY.map(row => row.group))].sort());
+    assert.ok(cards.some(card => card.isBeds) && dataset.FULL_BEDS.length > 0);
+  });
+
   it('derives all 114 equipment inventory records with updated descriptions', () => {
     assert.equal(dataset.FULL_INVENTORY.length, 114);
     const item10 = dataset.FULL_INVENTORY.find((item) => item.num === 10);

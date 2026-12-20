@@ -6,6 +6,7 @@
 - Keep Hebrew (`dir="rtl"`) user-facing copy in `src/content/` and domain data in `src/data/`.
 
 ## 2. Architecture & File Ownership
+- **Responsive UI:** Follow [RESPONSIVE.md](RESPONSIVE.md) for shared tokens, control sizes, layout and visual verification.
 - **Core:** Single adaptive React + TypeScript + Vite codebase (zero-CDN, self-hosted `public/fonts/`, bundled `lucide`, semantic tokens in `src/styles/tokens.css`, isolated A4 print styles in `src/styles/print-a4.css`).
 - `src/styles/` — `tokens.css` (palette, dark/light tokens, typography scale), `fonts.css`, `primitives.css` (base resets and typography helpers), `print-a4.css` (unified `#a4-sheet` print isolation for desktop and mobile).
 - `src/content/ui.he.json` — Hebrew UI copy.
