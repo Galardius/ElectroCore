@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/primitives.css';
-import './styles/layout.css';
 import './styles/print-a4.css';
 import checklistsData from './data/checklists.json';
 import contactsData from './data/contacts.json';

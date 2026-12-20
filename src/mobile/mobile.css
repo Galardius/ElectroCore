@@ -16,6 +16,7 @@
 
       /* Brand & Accents */
       --primary: #0b7b96;
+      --on-primary: #ffffff;
       --primary-dark: #085f75;
       --primary-soft: #e4f4f8;
 
@@ -57,6 +58,7 @@
       --border-strong: rgba(255, 255, 255, 0.15);
 
       --primary: #29b8dc;
+      --on-primary: #071f29;
       --primary-dark: #1d9ec0;
       --primary-soft: rgba(41, 184, 220, 0.15);
 
@@ -324,7 +326,7 @@
       border-radius: 50%;
       border: none;
       background: var(--primary);
-      color: #ffffff;
+      color: var(--on-primary);
       font-size: 16px;
       font-weight: 800;
       display: inline-flex;
@@ -361,7 +363,7 @@
 
     .action-chip-btn[aria-pressed="true"] {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--on-primary);
     }
 
     .action-chip-btn.full-width {
@@ -398,6 +400,8 @@
       font-size: 16px;
       color: var(--text);
     }
+
+    .ec-mobile-root .search-bar input:focus-visible { outline: none; }
 
     .search-bar input::placeholder {
       color: var(--text-muted);
@@ -844,7 +848,7 @@
 
     .sched-ym-btn.active {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--on-primary);
     }
 
     .filter-strip {
@@ -1486,7 +1490,7 @@
       border: none;
       border-radius: 14px;
       background: var(--primary);
-      color: #ffffff;
+      color: var(--on-primary);
       font-size: 14.5px;
       font-weight: 700;
       min-height: 48px;
@@ -1973,7 +1977,7 @@
 
     .assign-btn.active {
       background: var(--primary);
-      color: #ffffff;
+      color: var(--on-primary);
       border-color: var(--primary);
     }
 
@@ -2212,7 +2216,7 @@
       border: none;
       border-radius: 12px;
       background: var(--primary);
-      color: #ffffff;
+      color: var(--on-primary);
       font-size: 14px;
       font-weight: 700;
       padding: 0 18px;

@@ -24,12 +24,7 @@ const MONTHS_ALL = [
   { idx: 11, name: 'דצמבר', short: 'דצמ׳', q: 4 },
 ];
 
-export interface MobileMountOptions {
-  onSwitchToDesktop?: () => void;
-}
-
-export function mountMobileApp(root: HTMLElement, options: MobileMountOptions = {}): () => void {
-  const { onSwitchToDesktop } = options;
+export function mountMobileApp(root: HTMLElement): () => void {
   const {
     TECHNICIANS,
     CONTACT_GROUPS,
@@ -309,6 +304,7 @@ function esc(v) {
           );
         }).join('')}
 
+        <div class="home-overview">
         <button type="button" class="hero-banner" onclick="window.__ecMob.jumpToCurrentMonthSchedule()">
           <span class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>${MONTHS_ALL[now.getMonth()].name} ${now.getFullYear()}</span>
           <strong class="hero-title">ביקורות החודש</strong>
@@ -334,6 +330,7 @@ function esc(v) {
           </svg>
         </button>
 
+        <div class="home-shortcuts">
         <h2 class="section-title">פעולות מהירות</h2>
         <div class="quick-grid">
           ${quickItems.map(([cls, ic, label, fn]) => `
@@ -342,6 +339,8 @@ function esc(v) {
               <span>${label}</span>
             </button>
           `).join('')}
+        </div>
+        </div>
         </div>
 
         <h2 class="section-title">${recentRows.length ? 'נפתחו לאחרונה' : 'גישה ישירה'}</h2>
@@ -826,7 +825,7 @@ function esc(v) {
         if (!form) {
           state.activeInspId = null;
         } else {
-          listStage.style.display = 'none';
+          listStage.hidden = true;
           execStage.style.display = 'block';
           progTrack.style.display = 'block';
           draftBar.style.display = 'flex';
@@ -1011,7 +1010,7 @@ function esc(v) {
       }
 
       // List Stage
-      listStage.style.display = 'block';
+      listStage.hidden = false;
       execStage.style.display = 'none';
       progTrack.style.display = 'none';
       draftBar.style.display = 'none';
@@ -1381,10 +1380,10 @@ function esc(v) {
     /* ============================================================
        BOTTOM SHEETS (TASKS, ALERTS, RECORDS, FAULTS, GUIDES, PROFILE)
        ============================================================ */
-    function openSheet(title, subtitle, bodyHtml) {
+    function openSheet(title, subtitle, bodyHtml, recordHistory = true) {
       const sheet = $('#bottom-sheet');
       const wasOpen = sheet.classList.contains('open');
-      if (!wasOpen) {
+      if (!wasOpen && recordHistory) {
         activeHistoryOverlays++;
         pushNavState();
       }
@@ -1546,7 +1545,7 @@ function esc(v) {
       );
     }
 
-    function openGuidesSheet() {
+    function openGuidesSheet(recordHistory = true) {
       openSheet(
         'מדריכים',
         'שימוש מהיר באפליקציה',
@@ -1556,7 +1555,8 @@ function esc(v) {
             <p>${esc(txt)}</p>
           </details>
         `).join('') +
-        `<div class="entries-card">${makeEntryRow('מפרט אוטוקלב 11', 'צפייה בכרטיס הציוד המלא', 'book-open', "openEquipmentCardByBarcode('17120550')")}</div>`
+        `<div class="entries-card">${makeEntryRow('מפרט אוטוקלב 11', 'צפייה בכרטיס הציוד המלא', 'book-open', "openEquipmentCardByBarcode('17120550')")}</div>`,
+        recordHistory
       );
     }
 
@@ -1580,11 +1580,7 @@ function esc(v) {
          <button type="button" class="profile-theme-btn" onclick="window.__ecMob.enableAutoTheme();window.__ecMob.closeSheet()">
            <i data-lucide="smartphone" style="width:17px;height:17px"></i>
            <span>התאמה אוטומטית למכשיר ${state.autoTheme ? '(פעיל)' : ''}</span>
-         </button>
-         ${onSwitchToDesktop ? `<button type="button" class="profile-theme-btn" onclick="window.__ecMob.switchToDesktop()">
-           <i data-lucide="laptop" style="width:17px;height:17px"></i>
-           <span>מעבר לתצוגת דסקטופ מלאה</span>
-         </button>` : ''}`
+         </button>`
       );
     }
 
@@ -1797,7 +1793,7 @@ function esc(v) {
       $('#sheet-close').addEventListener('click', () => closeSheet());
       $('#sheet-back').addEventListener('click', () => closeSheet());
 
-      // Bottom Nav
+      // Primary navigation
       $$('.bottom-nav-item').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.dataset.nav;
@@ -2040,12 +2036,57 @@ function esc(v) {
     });
     }
 
+    // Move the existing controls so resizing keeps the active view and its inputs.
+    const wideScreen = window.matchMedia('(min-width: 769px)');
+    const bar = $('.home-top-bar');
+    const navigation = $('#bottom-nav');
+    function positionNavigation() {
+      if (wideScreen.matches) {
+        scroller.before(bar);
+        bar.querySelector('.header-actions').before(navigation);
+      } else {
+        $('#view-home').prepend(bar);
+        scroller.after(navigation);
+      }
+    }
+    positionNavigation();
+    wideScreen.addEventListener('change', positionNavigation);
+    cleanups.push(() => wideScreen.removeEventListener('change', positionNavigation));
+
+    // Accept links saved from the previous desktop interface.
+    function openInitialView() {
+      const [route, query] = window.location.hash.replace(/^#\/?/, '').split('?');
+      const params = new URLSearchParams(query);
+      const search = params.get('q') || '';
+      if (route === 'inspection') {
+        const id = params.get('tpl');
+        if (id && formById(id)) state.activeInspId = id;
+        switchView('inspections', true);
+      } else if (route === 'maintenance') {
+        switchView('schedule', true);
+      } else if (route === 'equipment' || route === 'contacts') {
+        const equipment = route === 'equipment';
+        state[equipment ? 'eqSearch' : 'ctSearch'] = search;
+        $(equipment ? '#eq-search-input' : '#ct-search-input').value = search;
+        $(equipment ? '#eq-search-clear' : '#ct-search-clear').classList.toggle('visible', !!search);
+        switchView(equipment ? 'equipment' : 'team', true);
+      } else {
+        renderAll();
+        if (route === 'guides') {
+          if (search) {
+            $('#global-search').value = search;
+            handleSearch(search);
+          } else openGuidesSheet(false);
+        }
+      }
+    }
+
     // Boot
     if (state.autoTheme) applyTheme(systemDarkQuery.matches ? 'dark' : 'light', true);
     else applyTheme(state.theme, true);
 
     initEvents();
-    renderAll();
+    openInitialView();
 
     // Dismiss splash smoothly
     const splashTimer = setTimeout(() => {
@@ -2081,10 +2122,6 @@ function esc(v) {
     refreshIcons,
     getTheme: () => state.theme,
     getEl: (id: string) => root.querySelector(`#${id}`),
-    switchToDesktop: () => {
-      closeSheet();
-      onSwitchToDesktop?.();
-    },
   };
 
   return () => {
