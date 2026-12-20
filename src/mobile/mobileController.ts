@@ -323,7 +323,7 @@ function esc(v) {
         if (kind === 'card') {
           const card = EQUIPMENT_FULL_CARDS[id];
           if (!card) return '';
-          return makeEntryRow(card.name, `${card.location} · כרטיס ציוד`, 'box', `openEquipmentCardByBarcode('${id}')`);
+          return makeEntryRow(card.name, `${card.location} · כרטיס ציוד`, 'cpu', `openEquipmentCardByBarcode('${id}')`);
         }
         const form = formById(id);
         if (!form) return '';
@@ -332,9 +332,9 @@ function esc(v) {
 
       const quickItems = [
         ['qa-1', 'scan-barcode', 'סריקת ציוד', 'ברקוד או חיפוש', 'startBarcodeScanner()'],
-        ['qa-2', 'clipboard-plus', 'ביקורת חדשה', `${MASTER_FORMS.length} טפסי ביקורת`, 'openNewInspection()'],
-        ['qa-3', 'book-open', 'ספר תקלות', `${FAULT_BOOK.length} פתרונות`, 'openFaultListSheet()'],
-        ['qa-4', 'library-big', 'מדריכים', `${HELP_GUIDES.length} מדריכי עבודה`, 'openGuidesSheet()']
+        ['qa-2', 'clipboard-pen', 'ביקורת חדשה', `${MASTER_FORMS.length} טפסי ביקורת`, 'openNewInspection()'],
+        ['qa-3', 'book-open-text', 'ספר תקלות', `${FAULT_BOOK.length} פתרונות`, 'openFaultListSheet()'],
+        ['qa-4', 'book-marked', 'מדריכים', `${HELP_GUIDES.length} מדריכי עבודה`, 'openGuidesSheet()']
       ];
 
       $('#home-main-content').innerHTML = `
@@ -404,8 +404,8 @@ function esc(v) {
             <h2 class="section-title">${recentRows.length ? 'נפתחו לאחרונה' : 'גישה ישירה'}</h2>
             <div class="entries-card">
               ${recentRows.length ? recentRows.join('') : (
-                makeEntryRow('אוטוקלב Tuttnauer מס׳ 11', 'אספקה סטרילית · סידורי 17120550', 'box', "openEquipmentCardByBarcode('17120550')") +
-                makeEntryRow('טפסים חתומים', 'היסטוריה שמורה במכשיר זה', 'history', 'openRecordsSheet()')
+                makeEntryRow('אוטוקלב Tuttnauer מס׳ 11', 'אספקה סטרילית · סידורי 17120550', 'cpu', "openEquipmentCardByBarcode('17120550')") +
+                makeEntryRow('טפסים חתומים', 'היסטוריה שמורה במכשיר זה', 'file-clock', 'openRecordsSheet()')
               )}
             </div>
           </section>
@@ -491,7 +491,7 @@ function esc(v) {
       }
 
       const rows = [];
-      matchedCards.forEach(c => rows.push(makeEntryRow(c.name, `${c.location} · סידורי ${c.serial} · כרטיס מלא`, 'box', `openEquipmentCardByBarcode('${c.serial}')`)));
+      matchedCards.forEach(c => rows.push(makeEntryRow(c.name, `${c.location} · סידורי ${c.serial} · כרטיס מלא`, 'cpu', `openEquipmentCardByBarcode('${c.serial}')`)));
       matchedForms.forEach(f => rows.push(makeEntryRow(stripHtml(f.tab), `${f.freq} · טופס ביקורת`, 'clipboard-check', `openInspectionForm('${f.id}')`)));
       matchedFaults.slice(0, 6).forEach(f => rows.push(makeEntryRow(f.code ? `${f.machine} · ${f.code}` : f.machine, `${f.symptom} · ספר תקלות`, 'wrench', `openFaultDetailSheet(${f.id})`)));
       matchedContacts.forEach(c => {
@@ -499,8 +499,8 @@ function esc(v) {
         rows.push(makeEntryRow(c.name, c.phone || c.role || 'איש קשר', 'phone', `jumpToContact(${idx})`));
       });
       matchedTasks.forEach(t => rows.push(makeEntryRow(t.group, `${t.title} · ${MONTHS_ALL[t.month].name} (${t.weekLabel})`, 'calendar-days', `openTaskSheet('${t.id}')`)));
-      matchedEquip.slice(0, 6).forEach(eq => rows.push(makeEntryRow(eq.name, `${eq.loc} · ${eq.domainTitle}`, 'layers', `openDomainSheet('${eq.domainId}')`)));
-      matchedGuides.forEach(g => rows.push(makeEntryRow(g[0], 'מדריך שימוש', 'book-open', 'openGuidesSheet()')));
+      matchedEquip.slice(0, 6).forEach(eq => rows.push(makeEntryRow(eq.name, `${eq.loc} · ${eq.domainTitle}`, 'layers-3', `openDomainSheet('${eq.domainId}')`)));
+      matchedGuides.forEach(g => rows.push(makeEntryRow(g[0], 'מדריך שימוש', 'book-marked', 'openGuidesSheet()')));
 
       resWrap.innerHTML = `
         <h2 class="section-title" style="margin-top:4px">תוצאות חיפוש (${rows.length})</h2>
@@ -926,7 +926,7 @@ function esc(v) {
           execStage.innerHTML = `
             ${savedRec ? `
               <div class="insp-signed-banner">
-                <i data-lucide="check-circle-2" style="width:16px;height:16px;flex-shrink:0"></i>
+                <i data-lucide="circle-check" style="width:16px;height:16px;flex-shrink:0"></i>
                 <span>עותק קודם נשמר במכשיר ע״י ${esc(savedRec.tech)} (${esc(savedRec.date)})</span>
               </div>
             ` : ''}
@@ -1569,7 +1569,7 @@ function esc(v) {
         bodyHtml += `<div style="font-size:12px;font-weight:800;color:var(--freq-m-text);margin-top:6px">נחתמו ונשמרו במכשיר (${completed.length})</div>`;
         bodyHtml += `<div class="entries-card">${completed.map(f => {
           const rec = state.savedInspections[f.id];
-          return makeEntryRow(stripHtml(f.tab), `נחתם ע״י ${rec.tech} · ${rec.date}`, 'check-circle-2', `closeSheet();openInspectionForm('${f.id}')`);
+          return makeEntryRow(stripHtml(f.tab), `נחתם ע״י ${rec.tech} · ${rec.date}`, 'circle-check', `closeSheet();openInspectionForm('${f.id}')`);
         }).join('')}</div>`;
       }
       if (!bodyHtml) {
@@ -1641,7 +1641,7 @@ function esc(v) {
             <p>${esc(txt)}</p>
           </details>
         `).join('') +
-        `<div class="entries-card">${makeEntryRow('מפרט אוטוקלב 11', 'צפייה בכרטיס הציוד המלא', 'book-open', "openEquipmentCardByBarcode('17120550')")}</div>`,
+        `<div class="entries-card">${makeEntryRow('מפרט אוטוקלב 11', 'צפייה בכרטיס הציוד המלא', 'book-open-text', "openEquipmentCardByBarcode('17120550')")}</div>`,
         recordHistory
       );
     }
@@ -1684,7 +1684,7 @@ function esc(v) {
         <div class="entries-card">
           ${makeEntryRow('העתקת מספר סידורי', card.serial, 'copy', `navigator.clipboard?.writeText('${card.serial}').then(()=>showToast('המספר הועתק')).catch(()=>showToast('העתקה אינה זמינה'))`)}
           ${makeEntryRow('ביקורת חודשית', 'טופס אוטוקלבים', 'clipboard-check', "closeSheet();openInspectionForm('autoclave-m')")}
-          ${makeEntryRow('היסטוריית טפסים', 'כל האוטוקלבים', 'history', "openRecordsSheet('autoclave')")}
+          ${makeEntryRow('היסטוריית טפסים', 'כל האוטוקלבים', 'file-clock', "openRecordsSheet('autoclave')")}
           ${makeEntryRow('פרטי ספק', card.vendor, 'phone', `searchContactByName('${esc(card.vendor)}')`)}
         </div>
       `;
@@ -1916,7 +1916,7 @@ function esc(v) {
               <button type="button" class="text-link-btn" id="clear-q-hist">ניקוי</button>
             </div>
             <div class="entries-card">
-              ${state.searchQueries.map((q, i) => makeEntryRow(q, '', 'history', `applySavedQuery(${i})`)).join('')}
+              ${state.searchQueries.map((q, i) => makeEntryRow(q, '', 'clock', `applySavedQuery(${i})`)).join('')}
             </div>
           `;
           $('#home-main-content').prepend(box);

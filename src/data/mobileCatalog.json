@@ -557,7 +557,7 @@
       "id": "steril",
       "title": "עיקור ושטיפה",
       "count": "21 יחידות",
-      "icon": "sparkles",
+      "icon": "shield-check",
       "items": [
         {
           "name": "אוטוקלבים 11, 12, 13 (1,000 ליטר)",
@@ -621,7 +621,7 @@
       "id": "elevators",
       "title": "מעליות ומעלונים",
       "count": "31 יחידות",
-      "icon": "arrow-up-down",
+      "icon": "elevator",
       "items": [
         {
           "name": "מעליות אלקטרה (×18)",
@@ -647,7 +647,7 @@
       "id": "wards",
       "title": "ציוד במחלקות",
       "count": "38 יחידות",
-      "icon": "building-2",
+      "icon": "hospital",
       "items": [
         {
           "name": "שוטפי סירים SABRA JT-50 / LY-50 (×20)",
@@ -687,7 +687,7 @@
       "id": "kitchen",
       "title": "מטבח מרכזי",
       "count": "31 יחידות",
-      "icon": "utensils",
+      "icon": "chef-hat",
       "items": [
         {
           "name": "סירי קיטור רגילים (×5) וחשמליים (×2)",
@@ -721,42 +721,42 @@
         {
           "id": "autoclaves",
           "label": "אוטוקלבים",
-          "icon": "flame",
+          "icon": "thermometer-sun",
           "bg": "var(--primary-soft)",
           "color": "var(--primary)"
         },
         {
           "id": "washers",
           "label": "מכונות שטיפה",
-          "icon": "sparkles",
+          "icon": "washing-machine",
           "bg": "var(--freq-q-bg)",
           "color": "var(--freq-q-text)"
         },
         {
           "id": "dryers",
           "label": "ארונות ייבוש",
-          "icon": "wind",
+          "icon": "air-vent",
           "bg": "var(--freq-y-bg)",
           "color": "var(--freq-y-text)"
         },
         {
           "id": "cart_washer",
           "label": "שוטף עגלות",
-          "icon": "spray-can",
+          "icon": "shower-head",
           "bg": "var(--freq-m-bg)",
           "color": "var(--freq-m-text)"
         },
         {
           "id": "ultrasonic",
           "label": "אמבטיות אולטרסוניק",
-          "icon": "waves",
+          "icon": "audio-waveform",
           "bg": "var(--freq-x-bg)",
           "color": "var(--freq-x-text)"
         },
         {
           "id": "sealers",
           "label": "אוטמי שקיות",
-          "icon": "package-check",
+          "icon": "stamp",
           "bg": "var(--primary-soft)",
           "color": "var(--primary)"
         }
@@ -765,7 +765,7 @@
     {
       "id": "infra",
       "label": "תשתיות",
-      "icon": "cog",
+      "icon": "settings-2",
       "bg": "var(--freq-m-bg)",
       "color": "var(--freq-m-text)",
       "items": [
@@ -786,14 +786,14 @@
         {
           "id": "elevators",
           "label": "מעליות",
-          "icon": "arrow-up-down",
+          "icon": "elevator",
           "bg": "var(--freq-x-bg)",
           "color": "var(--freq-x-text)"
         },
         {
           "id": "lifts",
           "label": "מעלונים",
-          "icon": "chevrons-up",
+          "icon": "arrow-up-to-line",
           "bg": "var(--freq-y-bg)",
           "color": "var(--freq-y-text)"
         }
@@ -802,63 +802,63 @@
     {
       "id": "kitchen",
       "label": "מטבח",
-      "icon": "utensils",
+      "icon": "chef-hat",
       "bg": "var(--freq-q-bg)",
       "color": "var(--freq-q-text)",
       "items": [
         {
           "id": "steam_pots",
           "label": "סירי קיטור",
-          "icon": "soup",
+          "icon": "cooking-pot",
           "bg": "var(--freq-q-bg)",
           "color": "var(--freq-q-text)"
         },
         {
           "id": "ovens",
           "label": "תנורים",
-          "icon": "flame",
+          "icon": "microwave",
           "bg": "var(--freq-q-bg)",
           "color": "var(--freq-q-text)"
         },
         {
           "id": "choppers",
           "label": "קוצצים",
-          "icon": "scissors",
+          "icon": "slice",
           "bg": "var(--freq-q-bg)",
           "color": "var(--freq-q-text)"
         },
         {
           "id": "peelers",
           "label": "קולפים",
-          "icon": "refresh-cw",
+          "icon": "disc-3",
           "bg": "var(--freq-q-bg)",
           "color": "var(--freq-q-text)"
         },
         {
           "id": "tray_wash",
           "label": "שוטפי תבניות",
-          "icon": "layout-grid",
+          "icon": "droplets",
           "bg": "var(--primary-soft)",
           "color": "var(--primary)"
         },
         {
           "id": "veg_wash",
           "label": "שוטף ירקות",
-          "icon": "leaf",
+          "icon": "salad",
           "bg": "var(--freq-m-bg)",
           "color": "var(--freq-m-text)"
         },
         {
           "id": "mixers",
           "label": "מיקסרים",
-          "icon": "fan",
+          "icon": "blend",
           "bg": "var(--freq-y-bg)",
           "color": "var(--freq-y-text)"
         },
         {
           "id": "conveyors",
           "label": "מסועים",
-          "icon": "move-horizontal",
+          "icon": "arrow-right-left",
           "bg": "var(--freq-x-bg)",
           "color": "var(--freq-x-text)"
         }
@@ -867,7 +867,7 @@
     {
       "id": "wards",
       "label": "מחלקות",
-      "icon": "building-2",
+      "icon": "hospital",
       "bg": "var(--freq-y-bg)",
       "color": "var(--freq-y-text)",
       "items": [
@@ -889,14 +889,14 @@
         {
           "id": "terminals",
           "label": "טרמינלים ועגלות",
-          "icon": "shopping-cart",
+          "icon": "heater",
           "bg": "var(--freq-q-bg)",
           "color": "var(--freq-q-text)"
         },
         {
           "id": "bedpan",
           "label": "שוטפי סירים",
-          "icon": "droplet",
+          "icon": "shower-head",
           "bg": "var(--primary-soft)",
           "color": "var(--primary)"
         }

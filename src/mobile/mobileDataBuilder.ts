@@ -183,12 +183,12 @@ export interface MobileDatasetInput {
 }
 
 const CONTACT_DOMAIN_ORDER: Array<{ domain: string; icon: string }> = [
-  { domain: 'צוות אלקטרו-מכניקה', icon: 'shield-check' },
-  { domain: 'מעליות ומעלונים', icon: 'arrow-up-down' },
-  { domain: 'עיקור וחיטוי', icon: 'flame' },
-  { domain: 'תשתיות', icon: 'wind' },
-  { domain: 'מחלקות', icon: 'bed-double' },
-  { domain: 'מטבח', icon: 'utensils' },
+  { domain: 'צוות אלקטרו-מכניקה', icon: 'hard-hat' },
+  { domain: 'מעליות ומעלונים', icon: 'elevator' },
+  { domain: 'עיקור וחיטוי', icon: 'thermometer-sun' },
+  { domain: 'תשתיות', icon: 'settings-2' },
+  { domain: 'מחלקות', icon: 'hospital' },
+  { domain: 'מטבח', icon: 'chef-hat' },
 ];
 
 function mapContactCategoryToDomain(entry: ContactEntry): string {
