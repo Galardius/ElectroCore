@@ -7,13 +7,12 @@
 
 ## 2. Architecture & File Ownership
 - **Core:** Single adaptive React + TypeScript + Vite codebase (zero-CDN, self-hosted `public/fonts/`, bundled `lucide`, semantic tokens in `src/styles/tokens.css`, isolated A4 print styles in `src/styles/print-a4.css`).
-- `src/styles/` — `tokens.css` (palette, dark/light tokens, typography scale), `primitives.css` (`.u-card`, `.u-concave`, `.u-convex`, `.u-inset`, `.btn-primary`, `.btn-neu`, `.ltr-val`), `layout.css` (desktop/tablet shell header), `print-a4.css` (unified `#a4-sheet` print isolation for desktop and mobile).
+- `src/styles/` — `tokens.css` (palette, dark/light tokens, typography scale), `fonts.css`, `primitives.css` (base resets and typography helpers), `print-a4.css` (unified `#a4-sheet` print isolation for desktop and mobile).
 - `src/content/ui.he.json` — Hebrew UI copy.
 - `src/data/*.json` — Single-source-of-truth operational data (`checklists.json`, `contacts.json`, `equipment.json`, `schedules.json`, `troubleshooting.json`, plus non-overlapping mobile metadata in `mobileCatalog.json`).
-- `src/domain/` — Shared TS types (`types.ts`), navigation, domain/group mapping (`domains.ts`), and runtime JSON validation (`validateData.ts`).
-- `src/shared/` — Cross-feature desktop/tablet components (`AppShell.tsx`, `SignaturePad.tsx`).
-- `src/features/<feature>/` — Self-contained desktop/tablet feature modules (`home`, `maintenance`, `inspection`, `equipment`, `guides`, `contacts`).
-- `src/mobile/` — Lazy-loaded mobile workspace (`MobileApp.tsx`, `mobileController.ts`, `mobileDataBuilder.ts`, `mobileData.ts`, `mobileIcons.ts`, `mobileShell.ts`, `mobile.css`) automatically rendered on mobile viewports (`<= 768px`) or `/mobile` / `/mobile/`, backed by `src/data/*.json` with local on-device storage under `electrocore_*` keys.
+- `src/domain/` — Shared TS types (`types.ts`), contact link helpers (`contactLinks.ts`), and runtime JSON validation (`validateData.ts`).
+- `src/mobile/` — Unified responsive desktop + mobile workspace (`MobileApp.tsx`, `mobileController.ts`, `mobileDataBuilder.ts`, `mobileData.ts`, `mobileIcons.ts`, `mobileShell.ts`, `mobile.css`, `desktop.css`), backed by `src/data/*.json` with local on-device storage under `electrocore_*` keys.
+- `src/pwa/` — Offline PWA installation and service worker (`install.ts`, `worker.js`).
 
 ## 3. Workflow, Verification & Deployment
 - **Targeted Edits:** Read only relevant files and direct dependencies. Avoid unsolicited refactoring outside the requested task.

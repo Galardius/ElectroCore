@@ -12,13 +12,13 @@ npm run lint     # Run Oxlint
 
 ## Project Structure
 
-- `src/styles/` — Design tokens (`tokens.css`), shared UI primitives (`primitives.css`), shell layout (`layout.css`), and unified A4 print styles (`print-a4.css`).
+- `src/app/` — Root application entry (`App.tsx`).
+- `src/styles/` — Design tokens (`tokens.css`), fonts (`fonts.css`), shared UI primitives (`primitives.css`), and unified A4 print styles (`print-a4.css`).
 - `src/content/` — Hebrew UI copy (`ui.he.json`).
 - `src/data/` — Single-source-of-truth JSON domain data (`equipment.json`, `checklists.json`, `schedules.json`, `troubleshooting.json`, `contacts.json`, `mobileCatalog.json`).
-- `src/domain/` — TypeScript interfaces, domain mappings, and runtime JSON validators.
-- `src/shared/` — Desktop/tablet application shell and signature pad.
-- `src/features/` — Desktop/tablet feature pages (`home`, `maintenance`, `inspection`, `equipment`, `guides`, `contacts`).
-- `src/mobile/` — Zero-CDN lazy-loaded mobile workspace automatically rendered on narrow viewports (`<= 768px`) and on `/mobile` / `/mobile/`, reading directly from `src/data/*.json` with local on-device storage under `electrocore_*` keys.
+- `src/domain/` — TypeScript interfaces (`types.ts`), contact link helpers (`contactLinks.ts`), and runtime JSON validators (`validateData.ts`).
+- `src/mobile/` — Unified responsive desktop + mobile workspace (`MobileApp.tsx`, `mobileController.ts`, `mobileDataBuilder.ts`, `mobileData.ts`, `mobileIcons.ts`, `mobileShell.ts`, `mobile.css`, `desktop.css`), backed by `src/data/*.json` with local on-device storage under `electrocore_*` keys.
+- `src/pwa/` — Installable offline PWA registration and service worker (`install.ts`, `worker.js`).
 
 ## Deployment
 

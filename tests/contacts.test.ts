@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import {
   extractTelLinks,
   extractWhatsappHref,
-} from '../src/features/contacts/contactLinks.ts';
+} from '../src/domain/contactLinks.ts';
 
 describe('contactLinks', () => {
   it('splits dual phone numbers into separate tel: links and preserves star codes', () => {
