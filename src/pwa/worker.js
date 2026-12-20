@@ -6,7 +6,7 @@ const routes = new Set(['/', '/index.html', '/mobile', '/mobile/']);
 // Keep the previous worker active until all of its windows close.
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(ASSETS.map(path => new Request(path, { cache: 'reload' })))
+    cache.addAll(ASSETS.map(path => new Request(path, { cache: 'reload', redirect: 'error' })))
   ));
 });
 
@@ -25,6 +25,6 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   const navigation = request.mode === 'navigate' && routes.has(url.pathname);
   if (!navigation && !ASSETS.includes(url.pathname)) return;
-  const key = navigation ? '/index.html' : url.pathname;
+  const key = navigation ? '/' : url.pathname;
   event.respondWith(caches.match(key, { cacheName }).then(response => response || fetch(request)));
 });

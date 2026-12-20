@@ -14,7 +14,8 @@ const worker = await readFile('src/pwa/worker.js', 'utf8');
 const revision = createHash('sha256').update(worker);
 for (const file of files) revision.update(file).update(await readFile('dist/' + file));
 const version = revision.digest('hex').slice(0, 20);
-const urls = files.map(file => '/' + file);
+// Cloudflare redirects /index.html. Navigation requires a non-redirected response.
+const urls = files.map(file => file === 'index.html' ? '/' : '/' + file);
 await writeFile('dist/sw.js',
   `const VERSION = '${version}';\nconst ASSETS = ${JSON.stringify(urls)};\n${worker}`);
 console.log(`Offline cache ${version}: ${files.length} files`);
