@@ -157,106 +157,58 @@ export function ContactsPage({ initialQuery = '' }: ContactsPageProps) {
           <p className="contacts-empty-desc">{uiText.contacts.emptyDescription}</p>
         </section>
       ) : (
-        <>
-          {/* Desktop Table */}
-          <section className="u-card contacts-table-wrap">
-            <table className="contacts-table">
-              <thead>
-                <tr>
-                  <th>{uiText.contacts.columns.name}</th>
-                  <th>{uiText.contacts.columns.category}</th>
-                  <th>{uiText.contacts.columns.role}</th>
-                  <th>{uiText.contacts.columns.phone}</th>
-                  <th>{uiText.contacts.columns.notes}</th>
-                  <th>{uiText.contacts.columns.actions}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredContacts.map((entry) => {
-                  const displayName = entry.name || entry.company || entry.role;
-                  return (
-                    <tr key={entry.id}>
-                      <td className="contact-name-cell">{renderBidiText(displayName)}</td>
-                      <td>
-                        {entry.category ? (
-                          <span className="u-inset-sm contact-category-badge">
-                            {entry.category}
-                          </span>
-                        ) : (
-                          uiText.contacts.emptyValue
-                        )}
-                      </td>
-                      <td>{renderBidiText(entry.role)}</td>
-                      <td>
-                        <span className="contact-phone-text font-mono tabular ltr-val" dir="ltr">
-                          {entry.phone}
-                        </span>
-                      </td>
-                      <td>{entry.notes?.trim() ? renderBidiText(entry.notes.trim()) : uiText.contacts.emptyValue}</td>
-                      <td>
-                        <div className="contact-actions-row">{renderActions(entry)}</div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </section>
+        <section className="contacts-cards">
+          {filteredContacts.map((entry) => {
+            const displayName = entry.name || entry.company || entry.role;
+            return (
+              <article key={entry.id} className="u-card contact-mobile-card">
+                <div className="contact-mobile-top">
+                  <h2 className="contact-mobile-name">{renderBidiText(displayName)}</h2>
+                  {entry.category && (
+                    <span className="u-inset-sm contact-category-badge">
+                      {entry.category}
+                    </span>
+                  )}
+                </div>
 
-          {/* Mobile Tactile Cards */}
-          <section className="contacts-cards">
-            {filteredContacts.map((entry) => {
-              const displayName = entry.name || entry.company || entry.role;
-              return (
-                <article key={`mobile-${entry.id}`} className="u-card contact-mobile-card">
-                  <div className="contact-mobile-top">
-                    <h2 className="contact-mobile-name">{renderBidiText(displayName)}</h2>
-                    {entry.category && (
-                      <span className="u-inset-sm contact-category-badge">
-                        {entry.category}
-                      </span>
-                    )}
+                <p className="contact-mobile-role">{renderBidiText(entry.role)}</p>
+
+                <div className="contact-mobile-meta">
+                  <div className="u-inset-sm contact-meta-well">
+                    <span className="contact-meta-label">
+                      {uiText.contacts.columns.phone}
+                    </span>
+                    <span className="contact-meta-val font-mono tabular ltr-val" dir="ltr">
+                      {entry.phone}
+                    </span>
                   </div>
 
-                  <p className="contact-mobile-role">{renderBidiText(entry.role)}</p>
-
-                  <div className="contact-mobile-meta">
+                  {entry.email && (
                     <div className="u-inset-sm contact-meta-well">
                       <span className="contact-meta-label">
-                        {uiText.contacts.columns.phone}
+                        {uiText.contacts.emailLabel}
                       </span>
-                      <span className="contact-meta-val font-mono tabular ltr-val" dir="ltr">
-                        {entry.phone}
+                      <span className="contact-meta-val font-mono ltr-val" dir="ltr">
+                        {entry.email}
                       </span>
                     </div>
+                  )}
 
-                    {entry.email && (
-                      <div className="u-inset-sm contact-meta-well">
-                        <span className="contact-meta-label">
-                          {uiText.contacts.emailLabel}
-                        </span>
-                        <span className="contact-meta-val font-mono ltr-val" dir="ltr">
-                          {entry.email}
-                        </span>
-                      </div>
-                    )}
+                  {entry.notes && (
+                    <div className="u-inset-sm contact-meta-well">
+                      <span className="contact-meta-label">
+                        {uiText.contacts.columns.notes}
+                      </span>
+                      <span className="contact-meta-val">{renderBidiText(entry.notes)}</span>
+                    </div>
+                  )}
+                </div>
 
-                    {entry.notes && (
-                      <div className="u-inset-sm contact-meta-well">
-                        <span className="contact-meta-label">
-                          {uiText.contacts.columns.notes}
-                        </span>
-                        <span className="contact-meta-val">{renderBidiText(entry.notes)}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="contact-mobile-actions">{renderActions(entry)}</div>
-                </article>
-              );
-            })}
-          </section>
-        </>
+                <div className="contact-mobile-actions">{renderActions(entry)}</div>
+              </article>
+            );
+          })}
+        </section>
       )}
     </div>
   );

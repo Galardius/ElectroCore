@@ -3,18 +3,6 @@
    Files served from /public/fonts/
    ========================================================================== */
 
-/* GC Bager — Brand Display Wordmark (Drop gc-bager-bold.woff2 or .ttf in /public/fonts/) */
-@font-face {
-  font-family: 'GC Bager';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src:
-    url('/fonts/gc-bager-bold.woff2') format('woff2'),
-    url('/fonts/gc-bager-bold.ttf') format('truetype');
-  unicode-range: U+0000-00FF;
-}
-
 /* Rubik — Hebrew (Variable 400–700) */
 @font-face {
   font-family: 'Rubik';

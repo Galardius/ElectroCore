@@ -223,40 +223,6 @@
   box-shadow: var(--neu-raised-sm);
 }
 
-/* Desktop Table */
-.equipment-table-wrap {
-  overflow-x: auto;
-  padding: var(--space-sm);
-}
-
-.equipment-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-}
-
-.equipment-table th,
-.equipment-table td {
-  padding: 12px;
-  text-align: start;
-  border-bottom: 1px solid var(--border-hairline);
-  vertical-align: middle;
-}
-
-.equipment-table th {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.equipment-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.equipment-table tbody tr:hover {
-  background: var(--bg-inset);
-}
-
 .equip-code-badge {
   font-size: var(--text-xs);
   font-weight: 600;
@@ -278,15 +244,18 @@
   color: var(--accent-mint);
 }
 
-/* Mobile Cards */
+/* Unified Cards Grid (2–3 columns on desktop, single column on mobile) */
 .equipment-cards {
-  display: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: var(--space-md);
 }
 
 .equipment-mobile-card {
   padding: var(--space-lg);
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   gap: var(--space-md);
   min-width: 0;
 }
@@ -364,12 +333,8 @@
 }
 
 @media (max-width: 768px) {
-  .equipment-table-wrap {
-    display: none;
-  }
-
   .equipment-cards {
-    display: grid;
+    grid-template-columns: minmax(0, 1fr); 
   }
 
   .equipment-meta-well {

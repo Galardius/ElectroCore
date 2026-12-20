@@ -25,7 +25,7 @@
   --radius-pill: 8px;
 
   --dock-height: 60px;
-  --container-max: min(94vw, 1480px);
+  --container-max: min(94vw, 1080px);
 
   /* --- Typography Scale (crisp Hebrew readability floor) --- */
   --text-body: 15.5px;
@@ -67,6 +67,7 @@
     inset 0 1px 0 rgba(232, 237, 243, 0.32);
   --accent-glow-active: 0 3px 10px -2px color-mix(in srgb, var(--accent-orange) 36%, transparent);
   --accent-border-tint: color-mix(in srgb, var(--accent-orange) 34%, transparent);
+  --accent-orange-soft: color-mix(in srgb, var(--accent-orange) 14%, transparent);
   --accent-focus-ring: color-mix(in srgb, var(--accent-orange) 24%, transparent);
   --accent-ink-shadow: 0 1px 2px rgba(15, 23, 42, 0.34);
 
@@ -141,7 +142,8 @@
   --accent-orange: #FF5500;
   --accent-orange-text: #FF6E24;
   --accent-orange-hi: #FF7A29;
-  --accent-orange-ink: #FFFFFF;
+  --accent-orange-ink: #161210;
+  --accent-ink-shadow: none;
   --accent-orange-grad: linear-gradient(135deg, #FF7A29 0%, #FF5500 100%);
 
   /* Restrained Monochrome Secondary & Functional Status */
@@ -212,7 +214,8 @@
   --accent-orange: #FF5500;
   --accent-orange-text: #D14200;
   --accent-orange-hi: #FF7A29;
-  --accent-orange-ink: #FFFFFF;
+  --accent-orange-ink: #161210;
+  --accent-ink-shadow: none;
   --accent-orange-grad: linear-gradient(135deg, #FF7A29 0%, #FF5500 100%);
 
   --accent-cyan: #475262;

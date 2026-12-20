@@ -87,45 +87,6 @@
   box-shadow: var(--neu-raised-sm);
 }
 
-/* Desktop Table */
-.contacts-table-wrap {
-  overflow-x: auto;
-  padding: var(--space-sm);
-}
-
-.contacts-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-}
-
-.contacts-table th,
-.contacts-table td {
-  padding: 12px;
-  text-align: start;
-  border-bottom: 1px solid var(--border-hairline);
-  vertical-align: middle;
-}
-
-.contacts-table th {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.contacts-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.contacts-table tbody tr:hover {
-  background: var(--bg-inset);
-}
-
-.contact-name-cell {
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
 .contact-category-badge {
   padding: 4px 10px;
   border-radius: var(--radius-pill);
@@ -134,20 +95,6 @@
   color: var(--text-secondary);
   display: inline-block;
   white-space: nowrap;
-}
-
-.contact-phone-text {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-.contact-actions-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
 }
 
 .contact-action-link {
@@ -159,15 +106,17 @@
   opacity: 0.9;
 }
 
-/* Mobile Cards */
+/* Unified Cards Grid (2–3 columns on desktop, single column on mobile) */
 .contacts-cards {
-  display: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: var(--space-md);
 }
 
 .contact-mobile-card {
   padding: var(--space-lg);
   display: grid;
+  grid-template-rows: auto auto 1fr auto;
   gap: var(--space-md);
   min-width: 0;
 }
@@ -196,6 +145,7 @@
 
 .contact-mobile-meta {
   display: grid;
+  align-content: start;
   gap: var(--space-xs);
 }
 
@@ -256,12 +206,8 @@
 }
 
 @media (max-width: 768px) {
-  .contacts-table-wrap {
-    display: none;
-  }
-
   .contacts-cards {
-    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .contact-meta-well {

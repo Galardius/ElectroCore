@@ -116,79 +116,18 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
         </div>
       </section>
 
-      {/* Desktop Table */}
-      <section className="u-card maintenance-table-wrap">
-        <table className="maintenance-table">
-          <thead>
-            <tr>
-              <th>{uiText.maintenance.groupColumn}</th>
-              {activeQuarter.months.map((month) => (
-                <th key={month}>{month}</th>
-              ))}
-              <th>{uiText.maintenance.actionColumn}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visibleRows.map((row) => {
-              const templateId = GROUP_TO_TEMPLATE_ID[row.group];
-              return (
-                <tr key={`${activeQuarter.id}-${row.group}`}>
-                  <td className="maintenance-group-cell">{renderBidiText(row.group)}</td>
-                  {row.months.map((cell, idx) => {
-                    const kind = getTreatmentKind(cell);
-                    return (
-                      <td
-                        key={`${row.group}-m-${idx}`}
-                        className={
-                          kind === 'none'
-                            ? 'maintenance-cell-muted'
-                            : 'maintenance-cell-active'
-                        }
-                      >
-                        {kind === 'none' ? (
-                          cell
-                        ) : (
-                          <span className={`pm-badge pm-badge--${kind}`}>
-                            {renderBidiText(cell)}
-                          </span>
-                        )}
-                      </td>
-                    );
-                  })}
-                  <td>
-                    {templateId ? (
-                      <button
-                        type="button"
-                        className="btn-neu"
-                        onClick={() => onOpenInspection(templateId)}
-                      >
-                        {renderBidiText(uiText.maintenance.openInspection)}
-                      </button>
-                    ) : (
-                      <span className="maintenance-cell-muted">
-                        {uiText.maintenance.noTemplate}
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </section>
-
-      {/* Mobile Cards */}
+      {/* Unified Cards Grid */}
       <section className="maintenance-cards">
         {visibleRows.map((row) => {
           const templateId = GROUP_TO_TEMPLATE_ID[row.group];
           return (
             <article
-              key={`mobile-${activeQuarter.id}-${row.group}`}
+              key={`${activeQuarter.id}-${row.group}`}
               className="u-card maintenance-mobile-card"
             >
               <div className="maintenance-mobile-top">
                 <h2 className="maintenance-mobile-group">{renderBidiText(row.group)}</h2>
-                {templateId && (
+                {templateId ? (
                   <button
                     type="button"
                     className="btn-neu"
@@ -196,6 +135,10 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
                   >
                     {renderBidiText(uiText.maintenance.openInspection)}
                   </button>
+                ) : (
+                  <span className="maintenance-cell-muted">
+                    {uiText.maintenance.noTemplate}
+                  </span>
                 )}
               </div>
 
@@ -205,7 +148,7 @@ export function MaintenancePage({ onOpenInspection }: MaintenancePageProps) {
                   const kind = getTreatmentKind(cell);
                   return (
                     <div
-                      key={`mobile-${row.group}-${month}`}
+                      key={`${row.group}-${month}`}
                       className="u-inset-sm maintenance-month-well"
                     >
                       <span className="maintenance-month-name">{month}</span>

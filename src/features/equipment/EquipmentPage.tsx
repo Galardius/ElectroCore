@@ -252,102 +252,60 @@ export function EquipmentPage({ initialQuery = '' }: EquipmentPageProps) {
           <p className="equipment-empty-desc">{uiText.equipment.emptyDescription}</p>
         </section>
       ) : (
-        <>
-          {/* Wide Screen Compact Table */}
-          <section className="u-card equipment-table-wrap">
-            <table className="equipment-table">
-              <thead>
-                <tr>
-                  <th>{uiText.equipment.columns.id}</th>
-                  <th>{uiText.equipment.columns.name}</th>
-                  <th>{uiText.equipment.columns.domain}</th>
-                  <th>{uiText.equipment.columns.dept}</th>
-                  <th>{uiText.equipment.columns.vendor}</th>
-                  <th>{uiText.equipment.columns.qty}</th>
-                  <th>{uiText.equipment.columns.notes}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredItems.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <span className="equip-code-badge font-mono tabular ltr-val" dir="ltr">
-                        {item.id}
-                      </span>
-                    </td>
-                    <td>{renderBidiText(item.name)}</td>
-                    <td>
-                      {renderBidiText(item.domain)}
-                      {item.group ? <> · {renderBidiText(item.group)}</> : ''}
-                    </td>
-                    <td>{renderBidiText(item.dept)}</td>
-                    <td>{item.vendor.trim() ? renderBidiText(item.vendor.trim()) : uiText.equipment.emptyValue}</td>
-                    <td>
-                      <span className="font-mono tabular ltr-val" dir="ltr">{item.qty}</span>
-                    </td>
-                    <td>{item.notes.trim() ? renderBidiText(item.notes.trim()) : uiText.equipment.emptyValue}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+        <section className="equipment-cards">
+          {filteredItems.map((item) => (
+            <article key={item.id} className="u-card equipment-mobile-card">
+              <div className="equipment-mobile-top">
+                <div>
+                  <span className="equip-code-badge font-mono tabular ltr-val" dir="ltr">
+                    #{item.id}
+                  </span>
+                  <h2 className="equipment-mobile-name">{renderBidiText(item.name)}</h2>
+                </div>
+                <span className="u-inset-sm equip-status-badge active font-mono tabular ltr-val" dir="ltr">
+                  {item.qty}
+                </span>
+              </div>
 
-          {/* Mobile Tactile Cards */}
-          <section className="equipment-cards">
-            {filteredItems.map((item) => (
-              <article key={`mobile-${item.id}`} className="u-card equipment-mobile-card">
-                <div className="equipment-mobile-top">
-                  <div>
-                    <span className="equip-code-badge font-mono tabular ltr-val" dir="ltr">
-                      #{item.id}
-                    </span>
-                    <h2 className="equipment-mobile-name">{renderBidiText(item.name)}</h2>
-                  </div>
-                  <span className="u-inset-sm equip-status-badge active font-mono tabular ltr-val" dir="ltr">
-                    {item.qty}
+              <div className="equipment-mobile-meta">
+                <div className="u-inset-sm equipment-meta-well">
+                  <span className="equipment-meta-label">
+                    {uiText.equipment.columns.domain}
+                  </span>
+                  <span className="equipment-meta-val">
+                    {renderBidiText(item.domain)}
+                    {item.group ? <> · {renderBidiText(item.group)}</> : ''}
                   </span>
                 </div>
 
-                <div className="equipment-mobile-meta">
-                  <div className="u-inset-sm equipment-meta-well">
-                    <span className="equipment-meta-label">
-                      {uiText.equipment.columns.domain}
-                    </span>
-                    <span className="equipment-meta-val">
-                      {renderBidiText(item.domain)}
-                      {item.group ? <> · {renderBidiText(item.group)}</> : ''}
-                    </span>
-                  </div>
-
-                  <div className="u-inset-sm equipment-meta-well">
-                    <span className="equipment-meta-label">
-                      {uiText.equipment.columns.dept}
-                    </span>
-                    <span className="equipment-meta-val">{renderBidiText(item.dept)}</span>
-                  </div>
-
-                  <div className="u-inset-sm equipment-meta-well">
-                    <span className="equipment-meta-label">
-                      {uiText.equipment.columns.vendor}
-                    </span>
-                    <span className="equipment-meta-val">
-                      {item.vendor.trim() ? renderBidiText(item.vendor.trim()) : uiText.equipment.emptyValue}
-                    </span>
-                  </div>
-
-                  <div className="u-inset-sm equipment-meta-well">
-                    <span className="equipment-meta-label">
-                      {uiText.equipment.columns.notes}
-                    </span>
-                    <span className="equipment-meta-val">
-                      {item.notes.trim() ? renderBidiText(item.notes.trim()) : uiText.equipment.emptyValue}
-                    </span>
-                  </div>
+                <div className="u-inset-sm equipment-meta-well">
+                  <span className="equipment-meta-label">
+                    {uiText.equipment.columns.dept}
+                  </span>
+                  <span className="equipment-meta-val">{renderBidiText(item.dept)}</span>
                 </div>
-              </article>
-            ))}
-          </section>
-        </>
+
+                <div className="u-inset-sm equipment-meta-well">
+                  <span className="equipment-meta-label">
+                    {uiText.equipment.columns.vendor}
+                  </span>
+                  <span className="equipment-meta-val">
+                    {item.vendor.trim() ? renderBidiText(item.vendor.trim()) : uiText.equipment.emptyValue}
+                  </span>
+                </div>
+
+                <div className="u-inset-sm equipment-meta-well">
+                  <span className="equipment-meta-label">
+                    {uiText.equipment.columns.notes}
+                  </span>
+                  <span className="equipment-meta-val">
+                    {item.notes.trim() ? renderBidiText(item.notes.trim()) : uiText.equipment.emptyValue}
+                  </span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
       )}
     </div>
   );

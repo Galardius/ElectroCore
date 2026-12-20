@@ -94,7 +94,7 @@ export function SignaturePad({
     const uiColor =
       getComputedStyle(document.documentElement)
         .getPropertyValue('--sig-stroke-ui')
-        .trim() || '#00E5FF';
+        .trim() || '#C5CEDB';
 
     drawStrokes(ctx, rect.width, rect.height, uiColor, 2.2);
   }, [drawStrokes]);
