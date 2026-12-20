@@ -201,7 +201,7 @@ function esc(v) {
 
     function qualifyInlineCode(code) {
     let out = code;
-    for (const fn of ["openEquipmentCardByBarcode","openInspectionForm","openFaultDetailSheet","openFaultListSheet","openRecordsSheet","openTaskSheet","openDomainSheet","openGuidesSheet","jumpToContact","jumpToCurrentMonthSchedule","searchContactByName","applySavedQuery","renderFaultRowsHtml","setActiveTechnician","applyTheme","enableAutoTheme","closeSheet","showToast","refreshIcons"]) {
+    for (const fn of ["startBarcodeScanner","openNewInspection","printSavedRecord","openEquipmentCardByBarcode","openInspectionForm","openFaultDetailSheet","openFaultListSheet","openRecordsSheet","openTaskSheet","openDomainSheet","openGuidesSheet","jumpToContact","jumpToCurrentMonthSchedule","searchContactByName","applySavedQuery","renderFaultRowsHtml","setActiveTechnician","applyTheme","enableAutoTheme","closeSheet","showToast","refreshIcons"]) {
       out = out.replace(new RegExp(`(?<![a-zA-Z0-9_.])(${fn})\\(`, "g"), "window.__ecMob.$1(");
     }
     return out;
@@ -337,7 +337,7 @@ function esc(v) {
         <h2 class="section-title">פעולות מהירות</h2>
         <div class="quick-grid">
           ${quickItems.map(([cls, ic, label, fn]) => `
-            <button type="button" class="quick-btn ${cls}" onclick="${fn}">
+            <button type="button" class="quick-btn ${cls}" onclick="${qualifyInlineCode(fn)}">
               <span class="quick-icon"><i data-lucide="${ic}" style="width:20px;height:20px"></i></span>
               <span>${label}</span>
             </button>
@@ -615,6 +615,17 @@ function esc(v) {
     /* ============================================================
        INSPECTIONS VIEW (LIST, LIVE PROGRESS, DRAFTS, SIGNATURE, PRINT)
        ============================================================ */
+    function openNewInspection() {
+      state.activeInspId = null;
+      scrollPositions.inspections = 0;
+      state.inspFreqFilter = 'all';
+      state.inspSearch = '';
+      $$('[data-ifreq]').forEach(b => b.classList.toggle('active', b.dataset.ifreq === 'all'));
+      $('#insp-search-clear').classList.remove('visible');
+      $('#insp-search-input').value = '';
+      switchView('inspections');
+    }
+
     function openInspectionForm(formId) {
       if (!formById(formId)) return;
       scrollPositions.inspections = 0;
@@ -1499,10 +1510,10 @@ function esc(v) {
       openSheet('היסטוריית ביקורות', 'עותקים מקומיים · לחץ להדפסה או שמירת PDF', bodyHtml);
     }
 
-    window.printSavedRecord = function(prefix, idx) {
+    function printSavedRecord(prefix, idx) {
       const list = loadStore('records', [], ['ec-preview-records']).filter(r => String(r.id || '').startsWith(prefix));
       if (list[idx]) printInspectionForm(list[idx].id, list[idx]);
-    };
+    }
 
     function renderFaultRowsHtml(q) {
       const matched = FAULT_BOOK.filter(f =>
@@ -2046,6 +2057,9 @@ function esc(v) {
     }, 520);
 
   window.__ecMob = {
+    startBarcodeScanner,
+    openNewInspection,
+    printSavedRecord,
     openEquipmentCardByBarcode,
     openInspectionForm,
     openFaultDetailSheet,
