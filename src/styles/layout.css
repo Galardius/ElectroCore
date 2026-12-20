@@ -160,6 +160,19 @@
   flex-shrink: 0;
 }
 
+.mobile-switch-btn {
+  border-color: var(--accent-border-tint);
+  color: var(--accent-orange-text);
+  font-weight: 700;
+}
+
+html[data-force-desktop="1"],
+html[data-force-desktop="1"] body {
+  min-width: 1200px;
+  max-width: none;
+  overflow-x: auto;
+}
+
 .accent-picker-wrap {
   position: relative;
   display: inline-flex;

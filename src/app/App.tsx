@@ -19,6 +19,17 @@ const MobileApp = lazy(() => import('../mobile/MobileApp'));
 
 const MOBILE_MEDIA_QUERY = '(max-width: 768px)';
 const FORCE_DESKTOP_KEY = 'ec-force-desktop';
+const DEFAULT_VIEWPORT_CONTENT = 'width=device-width, initial-scale=1.0, viewport-fit=cover';
+const DESKTOP_VIEWPORT_CONTENT = 'width=1280';
+
+function readForcedDesktopFlag(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage.getItem(FORCE_DESKTOP_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function isMobilePath(): boolean {
   if (typeof window === 'undefined') return false;
@@ -119,6 +130,7 @@ function getNavDirection(fromRoute: RouteId, toRoute: RouteId): NavDirection {
 
 export function App() {
   const [isMobileView, setIsMobileView] = useState<boolean>(getInitialMobileMode);
+  const [isForcedDesktop, setIsForcedDesktop] = useState<boolean>(() => !isMobilePath() && readForcedDesktopFlag());
   const [initialLocation] = useState<ParsedRouteState>(parseHashLocation);
   const [routeState, setRouteState] = useState<{
     route: RouteId;
@@ -172,8 +184,42 @@ export function App() {
     if (isMobilePath()) {
       window.history.replaceState(null, '', '/');
     }
+    setIsForcedDesktop(true);
     setIsMobileView(false);
   }, []);
+
+  const handleSwitchToMobile = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem(FORCE_DESKTOP_KEY);
+    } catch {
+      /* ignored */
+    }
+    setIsForcedDesktop(false);
+    setIsMobileView(true);
+  }, []);
+
+  useEffect(() => {
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    const isSmallDevice = window.screen.width <= 1024;
+    if (isForcedDesktop && !isMobileView) {
+      document.documentElement.setAttribute('data-force-desktop', '1');
+      if (viewportMeta && isSmallDevice) {
+        viewportMeta.setAttribute('content', DESKTOP_VIEWPORT_CONTENT);
+      }
+    } else {
+      document.documentElement.removeAttribute('data-force-desktop');
+      if (viewportMeta) {
+        viewportMeta.setAttribute('content', DEFAULT_VIEWPORT_CONTENT);
+      }
+    }
+
+    return () => {
+      document.documentElement.removeAttribute('data-force-desktop');
+      if (viewportMeta) {
+        viewportMeta.setAttribute('content', DEFAULT_VIEWPORT_CONTENT);
+      }
+    };
+  }, [isForcedDesktop, isMobileView]);
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -290,6 +336,8 @@ export function App() {
       onNavigate={(route) => handleNavigate(route)}
       onPrefetchRoute={handlePrefetchRoute}
       navItems={PRIMARY_NAV_ITEMS}
+      onSwitchToMobile={handleSwitchToMobile}
+      isForcedDesktop={isForcedDesktop}
     >
       <Suspense fallback={<RouteLoadingFallback />}>
         <div
