@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MECHANIX — Soft UI & Cyber White LED UI Kit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Official 5-Color Palette & Pure Soft UI Ceramic Neumorphism */
+    :root {
+      --p-white: #F5F7FA;
+      --p-silver: #CBD3DC;
+      --p-slate: #8793A1;
+      --p-cyan: #1CC8FF;
+      --p-cobalt: #007FFF;
+
+      --accent: #007FFF;
+      --accent-cyan: #1CC8FF;
+      --accent-grad: linear-gradient(135deg, #007FFF 0%, #1CC8FF 100%);
+      --accent-grad-v: linear-gradient(180deg, #1CC8FF 0%, #007FFF 100%);
+
+      /* Unified ceramic canvas so light & shadow shape the cards cleanly */
+      --eh-bg: #e9eef4;
+      --eh-surface: #e9eef4;
+      --eh-surface-elev: #eef3f8;
+      --eh-surface-in: #e2e8f0;
+      --eh-text: #152234;
+      --eh-text-muted: #64748b;
+      --eh-hairline: rgba(135, 147, 161, 0.22);
+
+      /* Pure Soft UI Shadows */
+      --neu-out: 9px 9px 20px rgba(155, 170, 188, 0.38), -9px -9px 20px rgba(255, 255, 255, 0.92);
+      --neu-out-sm: 5px 5px 12px rgba(155, 170, 188, 0.34), -5px -5px 12px rgba(255, 255, 255, 0.95);
+      --neu-in: inset 4px 4px 9px rgba(145, 160, 180, 0.42), inset -4px -4px 9px rgba(255, 255, 255, 0.96);
+      --neu-in-sm: inset 3px 3px 7px rgba(130, 146, 168, 0.48), inset -3px -3px 7px rgba(255, 255, 255, 0.98);
+      --led-focus: 0 0 0 1.25px rgba(28, 200, 255, 0.72), 0 0 14px rgba(28, 200, 255, 0.22), 6px 6px 14px rgba(155, 170, 188, 0.28), -6px -6px 14px rgba(255, 255, 255, 0.9);
+      --bar-fill-shadow: 0 0 10px rgba(0, 127, 255, 0.32), 0 3px 6px rgba(0, 90, 190, 0.22);
+
+      /* Pure blinking dots for frequency pills */
+      --st-ok: #00c853;
+      --st-warn: #ff8f00;
+      --st-cobalt: #007FFF;
+      --st-violet: #9c27b0;
+    }
+
+    [data-theme="dark"] {
+      /* Matte Charcoal / Graphite Blacks (matching reference) — keeping blues identical */
+      --eh-bg: #1e1e21;
+      --eh-surface: #1e1e21;
+      --eh-surface-elev: #252529;
+      --eh-surface-in: #151518;
+      --eh-text: #f3f4f6;
+      --eh-text-muted: #9ca3af;
+      --eh-hairline: rgba(255, 255, 255, 0.08);
+
+      --neu-out: 10px 10px 22px rgba(0, 0, 0, 0.62), -7px -7px 16px rgba(255, 255, 255, 0.04);
+      --neu-out-sm: 5px 5px 12px rgba(0, 0, 0, 0.56), -4px -4px 10px rgba(255, 255, 255, 0.04);
+      --neu-in: inset 5px 5px 11px rgba(0, 0, 0, 0.68), inset -3px -3px 8px rgba(255, 255, 255, 0.045);
+      --neu-in-sm: inset 3px 3px 7px rgba(0, 0, 0, 0.66), inset -2px -2px 6px rgba(255, 255, 255, 0.045);
+      --led-focus: 0 0 0 1.25px rgba(28, 200, 255, 0.78), 0 0 16px rgba(28, 200, 255, 0.28), 6px 6px 16px rgba(0, 0, 0, 0.58);
+      --bar-fill-shadow: 0 0 12px rgba(28, 200, 255, 0.42), 0 0 4px rgba(0, 127, 255, 0.5);
+
+      --st-ok: #00e676;
+      --st-warn: #ff9100;
+      --st-cobalt: #1CC8FF;
+      --st-violet: #b366ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Rubik', 'Assistant', sans-serif;
+      background-color: var(--eh-bg);
+      color: var(--eh-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Soft UI Card Surfaces (Zero harsh borders) */
+    .soft-card {
+      background: var(--eh-surface);
+      border-radius: 26px;
+      box-shadow: var(--neu-out);
+      transition: box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+    .soft-card-sm {
+      background: var(--eh-surface);
+      border-radius: 18px;
+      box-shadow: var(--neu-out-sm);
+    }
+    .soft-inset {
+      background: var(--eh-surface);
+      border-radius: 16px;
+      box-shadow: var(--neu-in);
+    }
+    .soft-inset-sm {
+      background: var(--eh-surface-in);
+      border-radius: 12px;
+      box-shadow: var(--neu-in-sm);
+    }
+
+    /* Recessed chart track + glowing gradient bar fill */
+    .bar-track {
+      background: var(--eh-surface-in);
+      box-shadow: var(--neu-in-sm);
+    }
+    .bar-fill {
+      background: var(--accent-grad-v);
+      box-shadow: var(--bar-fill-shadow);
+    }
+
+    /* Soft UI Buttons */
+    .btn-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border-radius: 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.7rem 1.35rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+    .btn-ceramic {
+      background: var(--eh-surface);
+      color: var(--eh-text);
+      box-shadow: var(--neu-out-sm);
+    }
+    .btn-ceramic:hover {
+      box-shadow: var(--led-focus);
+      color: var(--accent);
+    }
+    .btn-ceramic:active {
+      box-shadow: var(--neu-in-sm);
+      transform: translateY(1px);
+    }
+    .btn-primary {
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 4px 6px 16px rgba(0, 127, 255, 0.3), -2px -2px 10px rgba(255, 255, 255, 0.55);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .btn-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--eh-surface);
+      color: var(--eh-text);
+      box-shadow: var(--neu-out-sm);
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+    .btn-circle:hover, .btn-circle.active {
+      box-shadow: var(--led-focus);
+      color: var(--accent);
+    }
+
+    /* Monochrome Frequency Pills (Pure solid blinking dot only) */
+    .freq-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.5rem 1.05rem;
+      border-radius: 9999px;
+      background: var(--eh-surface);
+      color: var(--eh-text);
+      box-shadow: var(--neu-out-sm);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+    .freq-pill:hover {
+      box-shadow: var(--led-focus);
+    }
+    .freq-pill.selected {
+      box-shadow: var(--neu-in-sm);
+      color: var(--accent);
+    }
+    .freq-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .freq-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      background: inherit;
+      opacity: 0.45;
+      animation: dotPulse 1.8s ease-out infinite;
+    }
+    @keyframes dotPulse {
+      0% { transform: scale(0.8); opacity: 0.65; }
+      70% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    /* Toggle Switch */
+    .soft-switch {
+      width: 54px;
+      height: 30px;
+      border-radius: 9999px;
+      background: var(--eh-surface);
+      box-shadow: var(--neu-in-sm);
+      position: relative;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+    }
+    .soft-switch-thumb {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: var(--eh-surface-elev);
+      box-shadow: var(--neu-out-sm);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+    .soft-switch.on .soft-switch-thumb {
+      transform: translateX(-24px);
+      background: var(--accent-grad);
+      box-shadow: 0 0 10px rgba(28, 200, 255, 0.45);
+    }
+
+    /* Ceramic Soft Slider */
+    .soft-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 9999px;
+      background: var(--eh-surface);
+      box-shadow: var(--neu-in-sm);
+      outline: none;
+    }
+    .soft-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: var(--eh-surface-elev);
+      box-shadow: 3px 3px 8px rgba(155, 170, 188, 0.45), -3px -3px 8px rgba(255, 255, 255, 0.95), inset 0 0 0 4px var(--p-cyan);
+      cursor: pointer;
+    }
+
+    /* Recessed Checkbox */
+    .soft-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--neu-in-sm);
+      background: var(--eh-surface);
+      color: transparent;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .soft-check.checked {
+      background: var(--accent-grad);
+      box-shadow: 0 4px 10px rgba(0, 127, 255, 0.28);
+      color: #fff;
+    }
+
+    /* Soft Radial Gauge Ring */
+    .gauge-outer {
+      width: 156px;
+      height: 156px;
+      border-radius: 9999px;
+      background: var(--eh-surface);
+      box-shadow: var(--neu-out);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .gauge-inner {
+      width: 106px;
+      height: 106px;
+      border-radius: 9999px;
+      background: var(--eh-surface);
+      box-shadow: var(--neu-out-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    /* Dividers */
+    .div-neu {
+      height: 4px;
+      border-radius: 9999px;
+      box-shadow: var(--neu-in-sm);
+    }
+    .div-led {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--accent-cyan) 50%, transparent 100%);
+      opacity: 0.7;
+    }
+
+    .paused * { animation-play-state: paused !important; }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 50;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-7">
+    <!-- Top Floating Ceramic Header -->
+    <header class="soft-card px-5 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="text-xl font-bold tracking-wider mono" dir="ltr">
+          MECHANI<span style="color: var(--accent);">X</span>
+        </div>
+        <span class="h-5 w-px" style="background: var(--eh-hairline);"></span>
+        <span class="text-xs sm:text-sm font-medium" style="color: var(--eh-text-muted);">
+          Soft UI &amp; Cyber White LED Kit
+        </span>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-6 text-xs font-medium" style="color: var(--eh-text-muted);">
+        <a href="#palette" class="hover:text-sky-500 transition">פלטה</a>
+        <a href="#gauges" class="hover:text-sky-500 transition">מדים וגרפים</a>
+        <a href="#controls" class="hover:text-sky-500 transition">כפתורים ותדירויות</a>
+        <a href="#forms" class="hover:text-sky-500 transition">טוגלים וטפסים</a>
+        <a href="#icons" class="hover:text-sky-500 transition">אייקונים</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button id="pauseBtn" type="button" class="btn-soft btn-ceramic text-xs px-3.5 py-2 rounded-full">
+          השהה אנימציות
+        </button>
+        <button id="themeToggle" type="button" class="btn-circle" aria-label="החלף מצב בהיר/כהה">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 00: Official 5-Color Palette -->
+    <section id="palette" class="soft-card p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-semibold">00 • פלטת 5 הצבעים הרשמית</h2>
+        <span class="text-xs mono" style="color: var(--eh-text-muted);" dir="ltr">CLICK TO COPY</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+        <button type="button" data-hex="#F5F7FA" class="swatch soft-card-sm p-3 text-right hover:scale-[1.02] transition">
+          <div class="h-12 rounded-xl mb-2" style="background: #F5F7FA; border: 1px solid var(--eh-hairline);"></div>
+          <div class="text-xs font-semibold">לבן קרמי</div>
+          <div class="text-[11px] mono" style="color: var(--eh-text-muted);" dir="ltr">#F5F7FA</div>
+        </button>
+        <button type="button" data-hex="#CBD3DC" class="swatch soft-card-sm p-3 text-right hover:scale-[1.02] transition">
+          <div class="h-12 rounded-xl mb-2" style="background: #CBD3DC;"></div>
+          <div class="text-xs font-semibold">כסף פלדה</div>
+          <div class="text-[11px] mono" style="color: var(--eh-text-muted);" dir="ltr">#CBD3DC</div>
+        </button>
+        <button type="button" data-hex="#8793A1" class="swatch soft-card-sm p-3 text-right hover:scale-[1.02] transition">
+          <div class="h-12 rounded-xl mb-2" style="background: #8793A1;"></div>
+          <div class="text-xs font-semibold">צפחה</div>
+          <div class="text-[11px] mono" style="color: var(--eh-text-muted);" dir="ltr">#8793A1</div>
+        </button>
+        <button type="button" data-hex="#1CC8FF" class="swatch soft-card-sm p-3 text-right hover:scale-[1.02] transition">
+          <div class="h-12 rounded-xl mb-2" style="background: #1CC8FF;"></div>
+          <div class="text-xs font-semibold">ציאן LED</div>
+          <div class="text-[11px] mono" style="color: var(--eh-text-muted);" dir="ltr">#1CC8FF</div>
+        </button>
+        <button type="button" data-hex="#007FFF" class="swatch soft-card-sm p-3 text-right hover:scale-[1.02] transition">
+          <div class="h-12 rounded-xl mb-2" style="background: #007FFF;"></div>
+          <div class="text-xs font-semibold">כחול חשמלי</div>
+          <div class="text-[11px] mono" style="color: var(--eh-text-muted);" dir="ltr">#007FFF</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 01: Soft UI Gauges, Weekly Bar Chart & Sliders -->
+    <section id="gauges" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Radial Gauge -->
+      <div class="soft-card p-6 flex flex-col items-center justify-between gap-5">
+        <div class="w-full flex items-center justify-between">
+          <h2 class="text-base font-semibold">ביקורות החודש</h2>
+          <span class="text-xs" style="color: var(--eh-text-muted);">דצמבר 2026</span>
+        </div>
+        <div class="gauge-outer">
+          <svg class="absolute inset-0 -rotate-90" viewBox="0 0 156 156" style="filter: drop-shadow(0 0 6px rgba(0, 127, 255, 0.28));">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1CC8FF"/>
+                <stop offset="100%" stop-color="#007FFF"/>
+              </linearGradient>
+            </defs>
+            <circle cx="78" cy="78" r="64" fill="none" stroke="rgba(135,147,161,0.22)" stroke-width="11"/>
+            <circle id="gaugeArc" cx="78" cy="78" r="64" fill="none" stroke="url(#gaugeGrad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="96"/>
+          </svg>
+          <div class="gauge-inner">
+            <span id="gaugeVal" class="text-3xl font-bold mono" dir="ltr">76%</span>
+            <span class="text-[11px]" style="color: var(--eh-text-muted);">הושלמו</span>
+          </div>
+        </div>
+        <div class="w-full space-y-2">
+          <div class="flex justify-between text-xs" style="color: var(--eh-text-muted);">
+            <span>התאמת אחוז יעד</span>
+            <span id="sliderLabel" class="mono" dir="ltr">76%</span>
+          </div>
+          <input id="gaugeSlider" type="range" min="10" max="100" value="76" class="soft-range" />
+        </div>
+      </div>
+
+      <!-- Weekly Soft Bar Chart -->
+      <div class="soft-card p-6 lg:col-span-2 flex flex-col justify-between gap-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-semibold">טיפולים לפי ימי השבוע</h2>
+            <p class="text-xs" style="color: var(--eh-text-muted);">חריצים שקועים עם עמודות מלאות בגרדיאנט</p>
+          </div>
+          <span class="soft-inset-sm px-3 py-1.5 text-xs mono" dir="ltr">32 TASKS</span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-3 sm:gap-5 items-end h-44 px-1">
+          <div class="flex flex-col items-center gap-2 h-full">
+            <div class="w-4 sm:w-5 flex-1 rounded-full bar-track relative overflow-hidden flex items-end p-[2px]">
+              <div class="w-full rounded-full bar-fill" style="height: 38%;"></div>
+            </div>
+            <span class="text-xs" style="color: var(--eh-text-muted);">א׳</span>
+          </div>
+          <div class="flex flex-col items-center gap-2 h-full">
+            <div class="w-4 sm:w-5 flex-1 rounded-full bar-track relative overflow-hidden flex items-end p-[2px]">
+              <div class="w-full rounded-full bar-fill" style="height: 78%;"></div>
+            </div>
+            <span class="text-xs" style="color: var(--eh-text-muted);">ב׳</span>
+          </div>
+          <div class="flex flex-col items-center gap-2 h-full">
+            <div class="w-4 sm:w-5 flex-1 rounded-full bar-track relative overflow-hidden flex items-end p-[2px]">
+              <div class="w-full rounded-full bar-fill" style="height: 62%;"></div>
+            </div>
+            <span class="text-xs" style="color: var(--eh-text-muted);">ג׳</span>
+          </div>
+          <div class="flex flex-col items-center gap-2 h-full">
+            <div class="w-4 sm:w-5 flex-1 rounded-full bar-track relative overflow-hidden flex items-end p-[2px]">
+              <div class="w-full rounded-full bar-fill" style="height: 45%;"></div>
+            </div>
+            <span class="text-xs" style="color: var(--eh-text-muted);">ד׳</span>
+          </div>
+          <div class="flex flex-col items-center gap-2 h-full">
+            <div class="w-4 sm:w-5 flex-1 rounded-full bar-track relative overflow-hidden flex items-end p-[2px]">
+              <div class="w-full rounded-full bar-fill" style="height: 92%;"></div>
+            </div>
+            <span class="text-xs font-semibold" style="color: var(--accent);">ה׳</span>
+          </div>
+          <div class="flex flex-col items-center gap-2 h-full">
+            <div class="w-4 sm:w-5 flex-1 rounded-full bar-track relative overflow-hidden flex items-end p-[2px]">
+              <div class="w-full rounded-full bar-fill" style="height: 55%;"></div>
+            </div>
+            <span class="text-xs" style="color: var(--eh-text-muted);">ו׳</span>
+          </div>
+          <div class="flex flex-col items-center gap-2 h-full">
+            <div class="w-4 sm:w-5 flex-1 rounded-full bar-track relative overflow-hidden flex items-end p-[2px]">
+              <div class="w-full rounded-full bar-fill" style="height: 28%;"></div>
+            </div>
+            <span class="text-xs" style="color: var(--eh-text-muted);">ש׳</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02: Buttons, Frequency Pills & Circular Icons -->
+    <section id="controls" class="soft-card p-6 space-y-6">
+      <h2 class="text-base sm:text-lg font-semibold">02 • כפתורים, תדירויות טיפול וכפתורים עגולים</h2>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="button" class="btn-soft btn-primary">ללוח הטיפולים</button>
+        <button type="button" class="btn-soft btn-ceramic">כפתור קרמי רך</button>
+        <button type="button" class="btn-circle active" aria-label="סריקת ציוד">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+        </button>
+        <button type="button" class="btn-circle" aria-label="התראות">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <button type="button" class="btn-circle" aria-label="הוספה">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <div class="div-neu"></div>
+
+      <div class="space-y-2.5">
+        <div class="text-xs font-medium" style="color: var(--eh-text-muted);">כפתורי תדירות מונוכרומטיים (לחיצה מסמנת כבחור)</div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" class="freq-pill selected" onclick="this.classList.toggle('selected')">
+            <span class="freq-dot" style="background: var(--st-ok);"></span>
+            <span>חודשי</span>
+          </button>
+          <button type="button" class="freq-pill" onclick="this.classList.toggle('selected')">
+            <span class="freq-dot" style="background: var(--st-warn);"></span>
+            <span>רבעוני</span>
+          </button>
+          <button type="button" class="freq-pill" onclick="this.classList.toggle('selected')">
+            <span class="freq-dot" style="background: var(--st-cobalt);"></span>
+            <span>שנתי</span>
+          </button>
+          <button type="button" class="freq-pill" onclick="this.classList.toggle('selected')">
+            <span class="freq-dot" style="background: var(--st-violet);"></span>
+            <span>חיצוני</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03: Toggles, Dropdown, Search & Recessed Checkboxes -->
+    <section id="forms" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="soft-card p-6 space-y-5">
+        <h2 class="text-base font-semibold">03 • שדה חיפוש, תפריט נפתח וצ׳קבוקסים</h2>
+
+        <!-- Recessed Search -->
+        <div class="soft-inset px-4 py-3 flex items-center gap-3">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="color: var(--eh-text-muted);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="חיפוש ציוד, תקלות, טפסים..." class="bg-transparent border-none outline-none w-full text-sm" />
+        </div>
+
+        <!-- Soft Dropdown -->
+        <div class="soft-card-sm overflow-hidden">
+          <button id="dropBtn" type="button" class="w-full px-4 py-3 flex items-center justify-between text-sm font-medium">
+            <span id="dropLabel">אוטוקלב Tuttnauer מס' 11</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="dropMenu" class="hidden px-2 pb-2 space-y-1 text-sm" style="border-top: 1px solid var(--eh-hairline);">
+            <button type="button" class="drop-item w-full text-right px-3 py-2 rounded-xl hover:bg-sky-500/10">אוטוקלב Tuttnauer מס' 11</button>
+            <button type="button" class="drop-item w-full text-right px-3 py-2 rounded-xl hover:bg-sky-500/10">מדיח Miele — מחלקה א׳</button>
+            <button type="button" class="drop-item w-full text-right px-3 py-2 rounded-xl hover:bg-sky-500/10">סירים ועגלות חימום</button>
+          </div>
+        </div>
+
+        <!-- Checkboxes -->
+        <div class="space-y-3 pt-1">
+          <label class="flex items-center gap-3 cursor-pointer text-sm" onclick="toggleCheck(this)">
+            <span class="soft-check checked">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span>בדיקת לחץ קיטור תקנית</span>
+          </label>
+          <label class="flex items-center gap-3 cursor-pointer text-sm" onclick="toggleCheck(this)">
+            <span class="soft-check">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span>ניקוי מסנן מים ראשי</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="soft-card p-6 space-y-5 flex flex-col justify-between">
+        <div class="space-y-4">
+          <h2 class="text-base font-semibold">04 • מתגי טוגל ופירורי לחם נקיים</h2>
+          <div class="soft-inset-sm p-4 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-medium">סנכרון טלמטריה חי</div>
+              <div class="text-xs" style="color: var(--eh-text-muted);">עדכון בזמן אמת מהמכשיר</div>
+            </div>
+            <button type="button" class="soft-switch on" onclick="this.classList.toggle('on')" aria-label="סנכרון">
+              <span class="soft-switch-thumb"></span>
+            </button>
+          </div>
+          <div class="soft-inset-sm p-4 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-medium">מצב תחזוקה שקט</div>
+              <div class="text-xs" style="color: var(--eh-text-muted);">השתקת התראות שאינן קריטיות</div>
+            </div>
+            <button type="button" class="soft-switch" onclick="this.classList.toggle('on')" aria-label="מצב שקט">
+              <span class="soft-switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-2">
+          <div class="div-led"></div>
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+            <span style="color: var(--eh-text-muted);">בית</span>
+            <span style="color: var(--p-silver);">‹</span>
+            <span style="color: var(--eh-text-muted);">ציוד</span>
+            <span style="color: var(--p-silver);">‹</span>
+            <span class="font-medium" style="color: var(--accent);">Tuttnauer 11</span>
+            <span style="color: var(--p-silver);">‹</span>
+            <span class="opacity-45">חתימה</span>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05: Technical Icons -->
+    <section id="icons" class="soft-card p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-semibold">05 • אייקונים טכניים (<span class="mono" dir="ltr">1.5px</span>)</h2>
+        <span class="text-xs mono" style="color: var(--eh-text-muted);" dir="ltr">16 ICONS</span>
+      </div>
+      <div id="iconGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3.5"></div>
+    </section>
+
+    <!-- 06: Extra Soft UI Elements (Segmented, KPIs, Alerts & Progress) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="soft-card p-6 space-y-5">
+        <h2 class="text-base font-semibold">06 • בורר מקטעים, התראה ופס התקדמות</h2>
+
+        <!-- Segmented Control -->
+        <div class="soft-inset p-1.5 rounded-2xl grid grid-cols-3 gap-1.5 text-xs font-medium">
+          <button type="button" class="seg-btn btn-soft btn-primary py-2 rounded-xl" onclick="selectSeg(this)">הכל</button>
+          <button type="button" class="seg-btn btn-soft py-2 rounded-xl" style="color: var(--eh-text-muted);" onclick="selectSeg(this)">ממתינים</button>
+          <button type="button" class="seg-btn btn-soft py-2 rounded-xl" style="color: var(--eh-text-muted);" onclick="selectSeg(this)">הושלמו</button>
+        </div>
+
+        <!-- Recessed Horizontal Progress Bar with Glow -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs">
+            <span style="color: var(--eh-text-muted);">סנכרון טפסים במכשיר</span>
+            <span class="mono font-semibold" style="color: var(--accent);" dir="ltr">84%</span>
+          </div>
+          <div class="h-3.5 w-full rounded-full bar-track p-[2px]">
+            <div class="h-full rounded-full" style="width: 84%; background: var(--accent-grad); box-shadow: var(--bar-fill-shadow);"></div>
+          </div>
+        </div>
+
+        <!-- Soft Alert Banner -->
+        <div class="soft-card-sm p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="freq-dot" style="background: #ff5252;"></span>
+            <div>
+              <div class="text-sm font-medium">תקלה קריטית / השבתת מכשיר</div>
+              <div class="text-xs" style="color: var(--eh-text-muted);">נדרש אישור טכנאי מוסמך • <span class="mono" dir="ltr">17120550</span></div>
+            </div>
+          </div>
+          <button type="button" class="btn-soft btn-ceramic text-xs px-3 py-1.5 rounded-xl">בדיקה</button>
+        </div>
+      </div>
+
+      <!-- Mini Telemetry KPIs & Stepper -->
+      <div class="soft-card p-6 space-y-5 flex flex-col justify-between">
+        <div class="space-y-4">
+          <h2 class="text-base font-semibold">07 • מדדי טלמטריה וציר שלבים</h2>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="soft-inset-sm p-3.5 text-center">
+              <div class="text-lg font-bold mono" style="color: var(--accent);" dir="ltr">2.1</div>
+              <div class="text-[11px]" style="color: var(--eh-text-muted);">בר לחץ</div>
+            </div>
+            <div class="soft-inset-sm p-3.5 text-center">
+              <div class="text-lg font-bold mono" dir="ltr">134°</div>
+              <div class="text-[11px]" style="color: var(--eh-text-muted);">טמפרטורה</div>
+            </div>
+            <div class="soft-inset-sm p-3.5 text-center">
+              <div class="text-lg font-bold mono" style="color: var(--st-ok);" dir="ltr">100%</div>
+              <div class="text-[11px]" style="color: var(--eh-text-muted);">תקינות</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Soft Stepper -->
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background: var(--accent-grad); box-shadow: var(--bar-fill-shadow);">1</span>
+            <span class="text-[11px] font-medium">פתיחה</span>
+          </div>
+          <div class="flex-1 h-1 rounded-full bar-track"><div class="h-full w-full rounded-full" style="background: var(--accent-grad);"></div></div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background: var(--accent-grad); box-shadow: var(--bar-fill-shadow);">2</span>
+            <span class="text-[11px] font-medium" style="color: var(--accent);">בדיקה</span>
+          </div>
+          <div class="flex-1 h-1 rounded-full bar-track"></div>
+          <div class="flex flex-col items-center gap-1.5 opacity-55">
+            <span class="w-8 h-8 rounded-full soft-inset-sm flex items-center justify-center text-xs font-semibold">3</span>
+            <span class="text-[11px]">חתימה</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="soft-card-sm px-4 py-2.5 text-xs font-medium"></div>
+
+  <script>
+    const icons = [
+      { label: 'אוטוקלב', path: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="4"/>' },
+      { label: 'ביקורת', path: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/>' },
+      { label: 'ברקוד', path: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>' },
+      { label: 'לחץ', path: '<circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/><circle cx="12" cy="12" r="1"/>' },
+      { label: 'מסנן מים', path: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>' },
+      { label: 'מדריך', path: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>' },
+      { label: 'לוח שנה', path: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' },
+      { label: 'תחזוקה', path: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>' },
+      { label: 'טמפרטורה', path: '<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>' },
+      { label: 'הגנה', path: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>' },
+      { label: 'חשמל', path: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>' },
+      { label: 'שעון', path: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' },
+      { label: 'הורדה', path: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>' },
+      { label: 'קישור', path: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>' },
+      { label: 'התראה', path: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>' },
+      { label: 'חתימה', path: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>' }
+    ];
+
+    function selectSeg(btn) {
+      document.querySelectorAll('.seg-btn').forEach(b => {
+        b.classList.remove('btn-primary');
+        b.style.color = 'var(--eh-text-muted)';
+      });
+      btn.classList.add('btn-primary');
+      btn.style.color = '#fff';
+    }
+
+    function toggleCheck(labelEl) {
+      const box = labelEl.querySelector('.soft-check');
+      if (box) box.classList.toggle('checked');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    // Gauge slider live update
+    const slider = document.getElementById('gaugeSlider');
+    const arc = document.getElementById('gaugeArc');
+    const gVal = document.getElementById('gaugeVal');
+    const sLbl = document.getElementById('sliderLabel');
+    const CIRC = 402;
+    if (slider && arc) {
+      slider.addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        arc.style.strokeDashoffset = String(CIRC - (CIRC * v) / 100);
+        if (gVal) gVal.textContent = `${v}%`;
+        if (sLbl) sLbl.textContent = `${v}%`;
+      });
+    }
+
+    // Dropdown
+    const dropBtn = document.getElementById('dropBtn');
+    const dropMenu = document.getElementById('dropMenu');
+    const dropLabel = document.getElementById('dropLabel');
+    if (dropBtn && dropMenu) {
+      dropBtn.addEventListener('click', () => dropMenu.classList.toggle('hidden'));
+      document.querySelectorAll('.drop-item').forEach(item => {
+        item.addEventListener('click', () => {
+          if (dropLabel) dropLabel.textContent = item.textContent;
+          dropMenu.classList.add('hidden');
+        });
+      });
+    }
+
+    // Palette copy
+    document.querySelectorAll('.swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const hex = btn.dataset.hex;
+        const tmp = document.createElement('textarea');
+        tmp.value = hex;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        showToast(`הועתק: ${hex}`);
+      });
+    });
+
+    // Theme toggle
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      const icon = document.getElementById('themeIcon');
+      if (icon) {
+        icon.innerHTML = isDark
+          ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+          : '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+      }
+    });
+
+    // Pause animations
+    document.getElementById('pauseBtn').addEventListener('click', (e) => {
+      document.body.classList.toggle('paused');
+      const isPaused = document.body.classList.contains('paused');
+      e.currentTarget.textContent = isPaused ? 'הפעל אנימציות' : 'השהה אנימציות';
+      e.currentTarget.style.color = isPaused ? 'var(--accent)' : '';
+    });
+
+    function renderIcons() {
+      const grid = document.getElementById('iconGrid');
+      if (!grid) return;
+      grid.innerHTML = icons.map(({ label, path }) => `
+        <button type="button" class="soft-card-sm p-3.5 flex flex-col items-center justify-center gap-2 hover:scale-[1.03] transition cursor-pointer" onclick="showToast('אייקון: ${label}')">
+          <span class="w-10 h-10 rounded-xl soft-inset-sm flex items-center justify-center" style="color: var(--accent);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              ${path}
+            </svg>
+          </span>
+          <span class="text-[11px] font-medium" style="color: var(--eh-text-muted);">${label}</span>
+        </button>
+      `).join('');
+    }
+
+    try {
+      renderIcons();
+    } catch (err) {
+      console.error('Failed to render icons:', err);
+    }
+  </script>
+</body>
+</html>

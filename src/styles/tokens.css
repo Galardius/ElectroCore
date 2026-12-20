@@ -1,11 +1,49 @@
 /* ==========================================================================
-   ElectroCore — Minimal Monochrome Spacecraft Design Tokens
-   Zero pure black (#000) / zero pure white (#FFF).
-   Essential accent only, derived dynamically via color-mix().
+   MECHANIX / ElectroCore — Matte Graphite (Dark) & Ceramic Soft UI (Light)
+   Official 5-Swatch Palette:
+     --pal-white:  #f5f7fa  (Ceramic White)
+     --pal-silver: #cbd3dc  (Cool Silver)
+     --pal-slate:  #8793a1  (Aerospace Slate)
+     --pal-cyan:   #1cc8ff  (Cyan LED)
+     --pal-blue:   #007fff  (Electric Blue)
+   Pure Absolute Frequency Dots (identical in Light & Dark):
+     --freq-m: #00c83c (חודשי) | --freq-q: #ff6d00 (רבעוני)
+     --freq-y: #007fff (שנתי)  | --freq-x: #8f00ff (חיצוני)
    ========================================================================== */
 
-:root {
-  /* --- Typography --- */
+:root,
+[data-theme="light"] {
+  /* --- Canonical 5-Color Palette --- */
+  --pal-white: #f5f7fa;
+  --pal-silver: #cbd3dc;
+  --pal-slate: #8793a1;
+  --pal-cyan: #1cc8ff;
+  --pal-blue: #007fff;
+
+  /* UI Kit Swatch Aliases */
+  --swatch-white: var(--pal-white);
+  --swatch-silver: var(--pal-silver);
+  --swatch-slate: var(--pal-slate);
+  --swatch-cyan: var(--pal-cyan);
+  --swatch-blue: var(--pal-blue);
+  --p-white: var(--pal-white);
+  --p-silver: var(--pal-silver);
+  --p-slate: var(--pal-slate);
+  --p-cyan: var(--pal-cyan);
+  --p-cobalt: var(--pal-blue);
+
+  /* --- Accents (strictly for active fills, indicators, progress & focus) --- */
+  --accent: var(--pal-blue);
+  --accent-bright: var(--pal-cyan);
+  --accent-cyan: var(--pal-cyan);
+  --accent-blue: var(--pal-blue);
+  --accent-slate: var(--pal-slate);
+  --accent-text: var(--pal-blue);
+  --accent-text-strong: var(--pal-blue);
+  --accent-grad: linear-gradient(135deg, #007fff 0%, #1cc8ff 100%);
+  --accent-grad-v: linear-gradient(180deg, #1cc8ff 0%, #007fff 100%);
+
+  /* --- Typography (Zero-CDN self-hosted Rubik + JetBrains Mono) --- */
   --font-sans: 'Rubik', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-tech: 'GC Bager', 'Chakra Petch', var(--font-sans);
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -19,66 +57,363 @@
   --space-2xl: 32px;
 
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-pill: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --radius-pill: 9999px;
 
   --dock-height: 60px;
   --container-max: min(94vw, 1080px);
 
-  /* --- Typography Scale (crisp Hebrew readability floor) --- */
+  /* --- Typography Scale --- */
   --text-body: 15.5px;
   --text-sm: 14px;
-  --text-xs: 13px; /* Readability floor for badges, meta labels, footer */
+  --text-xs: 13px;
   --leading-body: 1.6;
 
-  /* --- Touch & Rhythm (8pt grid, 4px half-step) --- */
+  /* --- Touch & Rhythm --- */
   --tap-min: 44px;
   --gutter: 16px;
   --stack-gap: 12px;
 
-  /* --- Motion Durations (target 150-250ms) --- */
-  --dur-fast: 150ms;
-  --dur-base: 220ms;
-
   /* --- Motion --- */
+  --dur-fast: 160ms;
+  --dur-base: 200ms;
   --duration-press: var(--dur-fast);
   --duration-surface: var(--dur-base);
-  --duration-telemetry: 380ms;
+  --duration-telemetry: 340ms;
   --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-press: var(--duration-press) ease-out;
-  --ease-surface: var(--duration-surface) ease-out;
+  --ease-press: var(--duration-press) ease;
+  --ease-surface: var(--duration-surface) ease;
   --ease-telemetry: var(--duration-telemetry) var(--ease-tactile);
+  --ease: ease;
   --transition-tactile:
-    transform var(--dur-base) var(--ease-tactile),
-    box-shadow var(--dur-base) var(--ease-tactile),
-    background var(--dur-base) ease,
-    color var(--dur-fast) ease,
-    border-color var(--dur-base) ease,
-    filter var(--dur-base) ease;
+    transform 0.18s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    filter 0.2s ease;
 
-  /* --- Derived Accent Effects (Single Source of Truth) --- */
-  --accent-orange-glow:
-    0 6px 18px -4px color-mix(in srgb, var(--accent-orange) 42%, transparent),
-    inset 0 1px 0 rgba(232, 237, 243, 0.24);
-  --accent-orange-glow-hover:
-    0 8px 22px -3px color-mix(in srgb, var(--accent-orange) 52%, transparent),
-    inset 0 1px 0 rgba(232, 237, 243, 0.32);
-  --accent-glow-active: 0 3px 10px -2px color-mix(in srgb, var(--accent-orange) 36%, transparent);
-  --accent-border-tint: color-mix(in srgb, var(--accent-orange) 34%, transparent);
-  --accent-orange-soft: color-mix(in srgb, var(--accent-orange) 14%, transparent);
-  --accent-focus-ring: color-mix(in srgb, var(--accent-orange) 24%, transparent);
-  --accent-ink-shadow: 0 1px 2px rgba(15, 23, 42, 0.34);
+  /* ==========================================================================
+     LIGHT MODE ("Ceramic Soft UI" — UI Kit 2 Exact Unified Canvas & Shadows)
+     ========================================================================== */
+  color-scheme: light;
+
+  --eh-bg: #e9eef4;
+  --eh-bg-grid: transparent;
+  --eh-canvas: var(--eh-bg);
+  --eh-surface: #e9eef4;
+  --eh-surface-elevated: #eef3f8;
+  --eh-surface-elev: var(--eh-surface-elevated);
+  --eh-surface-in: #e2e8f0;
+  --eh-surface-inset: var(--eh-surface-in);
+  --eh-surface-hover: #eef3f8;
+  --eh-surface-active: #eef3f8;
+  --eh-button-bg: #e9eef4;
+  --eh-button-hover: #eef3f8;
+  --eh-button-active: #e2e8f0;
+
+  --eh-text: #152234;
+  --eh-text-muted: #64748b;
+  --eh-text-subtle: #8793a1;
+
+  --eh-hairline: rgba(135, 147, 161, 0.22);
+  --eh-border: transparent;
+  --eh-border-strong: rgba(135, 147, 161, 0.32);
+  --eh-border-rim: rgba(255, 255, 255, 0.92);
+  --eh-frosted: rgba(233, 238, 244, 0.88);
+  --eh-frosted-nav: rgba(233, 238, 244, 0.94);
+  --eh-backdrop: rgba(21, 34, 52, 0.42);
+
+  --accent-soft: rgba(28, 200, 255, 0.12);
+  --eh-grid-line: transparent;
+  --eh-ambient-glow: transparent;
+
+  /* Pure Soft UI Double Neumorphic Shadows (UI Kit 2 Exact) */
+  --eh-neu-out:
+     9px  9px 20px rgba(155, 170, 188, 0.38),
+    -9px -9px 20px rgba(255, 255, 255, 0.92);
+  --eh-neu-out-sm:
+     5px  5px 12px rgba(155, 170, 188, 0.34),
+    -5px -5px 12px rgba(255, 255, 255, 0.95);
+  --eh-neu-in:
+    inset  4px  4px  9px rgba(145, 160, 180, 0.42),
+    inset -4px -4px  9px rgba(255, 255, 255, 0.96);
+  --eh-neu-in-sm:
+    inset  3px  3px  7px rgba(130, 146, 168, 0.48),
+    inset -3px -3px  7px rgba(255, 255, 255, 0.98);
+  --led-focus:
+    0 0 0 1.25px rgba(28, 200, 255, 0.72),
+    0 0 14px rgba(28, 200, 255, 0.22),
+    6px 6px 14px rgba(155, 170, 188, 0.28),
+    -6px -6px 14px rgba(255, 255, 255, 0.9);
+  --eh-neu-hover: var(--led-focus);
+  --accent-led-rim: var(--led-focus);
+  --bar-fill-shadow:
+    0 0 10px rgba(0, 127, 255, 0.32),
+    0 3px 6px rgba(0, 90, 190, 0.22);
+  --eh-float:
+    0 18px 42px rgba(135, 147, 161, 0.38),
+    -6px -6px 18px rgba(255, 255, 255, 0.85);
+
+  /* Input Focus */
+  --eh-input-focus-border: rgba(28, 200, 255, 0.72);
+  --eh-input-focus-shadow: var(--eh-neu-in), 0 0 0 1.25px rgba(28, 200, 255, 0.55), 0 0 12px rgba(28, 200, 255, 0.18);
+
+  /* Subtle Indicator Layer (no heavy neon halos at rest) */
+  --eh-ind-ring: none;
+  --eh-ind-shadow: 0 0 8px rgba(0, 127, 255, 0.24);
+  --eh-ind-dot-shadow: 0 0 6px rgba(28, 200, 255, 0.45);
+  --eh-ind-text-shadow: none;
+  --eh-ind-icon-filter: none;
+
+  /* Reserved LED Edges (:hover / :focus-visible / selected week only) */
+  --eh-led-border: 1px solid rgba(28, 200, 255, 0.72);
+  --eh-led-bloom: 0 0 14px rgba(28, 200, 255, 0.22);
+  --eh-led-bloom-sm: 0 0 8px rgba(28, 200, 255, 0.38);
+  --eh-led-hairline: rgba(28, 200, 255, 0.24);
+  --eh-led-line-grad: var(--accent-grad);
+  --eh-led-line-soft: linear-gradient(90deg, transparent 0%, #1cc8ff 50%, transparent 100%);
+  --eh-led-flow-grad: var(--accent-grad);
+  --eh-brand-wordmark: #152234;
+
+  /* Component Utility Tokens */
+  --eh-on-accent: #ffffff;
+  --eh-danger: #ff5252;
+  --eh-danger-soft: rgba(255, 82, 82, 0.12);
+  --eh-danger-ring: rgba(255, 82, 82, 0.35);
+  --eh-star-fill: var(--pal-cyan);
+  --eh-star-stroke: var(--pal-blue);
+  --eh-sig-paper: #fafcff;
+  --eh-sig-hint: var(--pal-slate);
+  --eh-scanner-bg: #151518;
+  --eh-scanner-viewport: #1e1e21;
+  --eh-scanner-ink: #f5f7fa;
+  --eh-scanner-muted: #1cc8ff;
+  --eh-scanner-border: rgba(255, 255, 255, 0.12);
+  --eh-scanner-panel: rgba(255, 255, 255, 0.06);
+  --eh-scanner-pill-bg: #151518;
+  --eh-scanner-mask: rgba(0, 0, 0, 0.58);
+  --eh-scanner-btn-bg: var(--accent-grad);
+  --eh-bulb-mint-hi: var(--pal-white);
+  --eh-bulb-accent-hi: var(--pal-cyan);
+  --eh-bulb-red-hi: var(--pal-white);
+
+  /* Canonical Legacy Token Aliases */
+  --bg-page: var(--eh-canvas);
+  --bg-card: var(--eh-surface);
+  --bg-elevated: var(--eh-surface-elevated);
+  --bg-base: var(--eh-canvas);
+  --bg-surface: var(--eh-surface-elevated);
+  --bg-surface-flat: var(--eh-surface);
+  --bg-surface-concave: var(--eh-surface);
+  --bg-surface-convex: var(--eh-button-bg);
+  --bg-telemetry-tint: var(--eh-surface);
+  --bg-inset: var(--eh-surface-inset);
+  --bg-frosted: var(--eh-frosted);
+  --bg-frosted-nav: var(--eh-frosted-nav);
+  --grid-line: var(--eh-grid-line);
+  --bg-ambient-glow: var(--eh-ambient-glow);
+
+  --border-silver: var(--eh-hairline);
+  --border-bevel: var(--eh-border-strong);
+  --border-hairline: var(--eh-hairline);
+  --border-strong: var(--eh-border-strong);
+
+  --text-primary: var(--eh-text);
+  --text-secondary: var(--eh-text-muted);
+  --text-muted: var(--eh-text-muted);
+
+  --led-border: var(--eh-led-border);
+  --led-glow: var(--eh-led-bloom);
+  --led-line-grad: var(--eh-led-line-grad);
+  --led-line-soft: var(--eh-led-line-soft);
+
+  --shadow-bevel: var(--eh-neu-out);
+  --shadow-bevel-inset: var(--eh-neu-in);
+  --shadow-float: var(--eh-float);
+  --neu-raised: var(--eh-neu-out);
+  --neu-raised-sm: var(--eh-neu-out-sm);
+  --neu-inset: var(--eh-neu-in);
+  --neu-inset-sm: var(--eh-neu-in-sm);
+
+  --accent-surface-soft: var(--accent-soft);
+  --accent-surface-active: var(--eh-surface-active);
+  --button-bevel-bg: var(--eh-button-bg);
+  --button-bevel-hover: var(--eh-button-hover);
+  --button-bevel-active: var(--eh-button-active);
+
+  --accent-orange: var(--pal-blue);
+  --accent-orange-text: var(--pal-blue);
+  --accent-orange-hi: var(--pal-cyan);
+  --accent-orange-ink: var(--eh-text);
+  --accent-ink-shadow: none;
+  --accent-orange-grad: var(--accent-grad);
+  --accent-orange-glow: var(--eh-led-bloom);
+  --accent-orange-glow-hover: var(--led-focus);
+  --accent-glow-active: var(--led-focus);
+  --accent-border-tint: var(--pal-blue);
+  --accent-orange-soft: var(--accent-soft);
+  --accent-focus-ring: rgba(28, 200, 255, 0.36);
+
+  --accent-cyan-soft: var(--accent-soft);
+  --accent-mint: var(--pal-cyan);
+  --accent-mint-glow: var(--eh-ind-dot-shadow);
+  --accent-red: var(--pal-blue);
+  --sig-stroke-ui: var(--eh-text);
+
+  /* ==========================================================================
+     Monochrome Frequency Badges & Neutral Weekly Overview Pills
+     ========================================================================== */
+  --eh-freq-pill-bg: var(--eh-surface);
+  --eh-freq-pill-border: transparent;
+  --eh-freq-pill-hover-border: transparent;
+  --eh-freq-pill-text: var(--eh-text);
+  --eh-freq-pill-shadow: var(--eh-neu-out-sm);
+  --eh-freq-pill-hover-shadow: var(--led-focus);
+
+  /* Neutral Monochrome Weekly Grid Equipment Pills (no dots) */
+  --eh-week-pill-bg: #f5f7fa;
+  --eh-week-pill-border: #cbd3dc;
+  --eh-week-pill-text: #152234;
+  --eh-week-pill-hover-bg: #eef3f8;
+
+  /* Pure Absolute Frequency Hue Definitions (IDENTICAL in Light & Dark) */
+  --freq-m: #00c83c; /* חודשי — ירוק מוחלט */
+  --freq-q: #ff6d00; /* רבעוני — כתום מוחלט */
+  --freq-y: #007fff; /* שנתי — כחול מוחלט */
+  --freq-x: #8f00ff; /* חיצוני — סגול מוחלט */
+
+  /* Neutral pill aliases */
+  --pm-monthly-fg: var(--eh-freq-pill-text);
+  --pm-monthly-bg: var(--eh-freq-pill-bg);
+  --pm-monthly-border: var(--eh-hairline);
+
+  --pm-quarterly-fg: var(--eh-freq-pill-text);
+  --pm-quarterly-bg: var(--eh-freq-pill-bg);
+  --pm-quarterly-border: var(--eh-hairline);
+
+  --pm-annual-fg: var(--eh-freq-pill-text);
+  --pm-annual-bg: var(--eh-freq-pill-bg);
+  --pm-annual-border: var(--eh-hairline);
+
+  --pm-external-fg: var(--eh-freq-pill-text);
+  --pm-external-bg: var(--eh-freq-pill-bg);
+  --pm-external-border: var(--eh-hairline);
 
   /* --- A4 Paper Preview Surface & Ink Tokens (Theme-Invariant Document Sheet) --- */
-  --raw-stone-50: #F8F9FA;
-  --raw-stone-200: #ECEFF3;
-  --raw-stone-300: #CBD2DC;
-  --raw-ink-dark: #0F172A;
-  --raw-orange-600: #EA580C;
+  --raw-stone-50: #f8f9fa;
+  --raw-stone-200: #eceff3;
+  --raw-stone-300: #cbd2dc;
+  --raw-ink-dark: #0f172a;
+  --raw-orange-600: #007fff;
   --raw-mint-700: #047857;
-  --raw-red-600: #DC2626;
+  --raw-red-600: #dc2626;
+}
+
+/* --------------------------------------------------------------------------
+   Dark Mode ("True Matte Graphite" — #1e1e21 / #252529 / #151518)
+   Zero blue/navy tint on surfaces; official blue/cyan accents reserved strictly
+   for active fills, indicators, progress bars, and hover/focus/selected states.
+   -------------------------------------------------------------------------- */
+[data-theme="dark"],
+.ec-mobile-root[data-mobile-theme="dark"] {
+  color-scheme: dark;
+
+  --eh-bg: #1e1e21;
+  --eh-bg-grid: transparent;
+  --eh-canvas: var(--eh-bg);
+  --eh-surface: #252529;
+  --eh-surface-elevated: #252529;
+  --eh-surface-elev: #252529;
+  --eh-surface-in: #151518;
+  --eh-surface-inset: #151518;
+  --eh-surface-hover: #2b2b30;
+  --eh-surface-active: #252529;
+  --eh-button-bg: #252529;
+  --eh-button-hover: #2b2b30;
+  --eh-button-active: #151518;
+
+  --eh-text: #f3f4f6;
+  --eh-text-muted: #9ca3af;
+  --eh-text-subtle: #8793a1;
+
+  --eh-hairline: rgba(255, 255, 255, 0.08);
+  --eh-border: transparent;
+  --eh-border-strong: rgba(255, 255, 255, 0.14);
+  --eh-border-rim: rgba(255, 255, 255, 0.05);
+  --eh-frosted: rgba(30, 30, 33, 0.90);
+  --eh-frosted-nav: rgba(37, 37, 41, 0.94);
+  --eh-backdrop: rgba(0, 0, 0, 0.68);
+
+  --accent-soft: rgba(28, 200, 255, 0.12);
+  --eh-grid-line: transparent;
+  --eh-ambient-glow: transparent;
+
+  /* True Matte Graphite Soft UI Shadows (UI Kit 2 Exact) */
+  --eh-neu-out:
+     10px  10px 22px rgba(0, 0, 0, 0.62),
+     -7px  -7px 16px rgba(255, 255, 255, 0.04);
+  --eh-neu-out-sm:
+      5px   5px 12px rgba(0, 0, 0, 0.56),
+     -4px  -4px 10px rgba(255, 255, 255, 0.04);
+  --eh-neu-in:
+    inset  5px  5px 11px rgba(0, 0, 0, 0.68),
+    inset -3px -3px  8px rgba(255, 255, 255, 0.045);
+  --eh-neu-in-sm:
+    inset  3px  3px  7px rgba(0, 0, 0, 0.66),
+    inset -2px -2px  6px rgba(255, 255, 255, 0.045);
+  --led-focus:
+    0 0 0 1.25px rgba(28, 200, 255, 0.78),
+    0 0 16px rgba(28, 200, 255, 0.28),
+    6px 6px 16px rgba(0, 0, 0, 0.58);
+  --eh-neu-hover: var(--led-focus);
+  --accent-led-rim: var(--led-focus);
+  --bar-fill-shadow:
+    0 0 12px rgba(28, 200, 255, 0.42),
+    0 0 4px rgba(0, 127, 255, 0.5);
+  --eh-float:
+    0 20px 44px rgba(0, 0, 0, 0.72),
+    -4px -4px 12px rgba(255, 255, 255, 0.03);
+
+  /* Subtle Indicator Layer */
+  --eh-ind-ring: none;
+  --eh-ind-shadow: 0 0 10px rgba(28, 200, 255, 0.36);
+  --eh-ind-dot-shadow: 0 0 8px rgba(28, 200, 255, 0.62);
+  --eh-ind-text-shadow: none;
+  --eh-ind-icon-filter: none;
+
+  --eh-led-border: 1px solid rgba(28, 200, 255, 0.78);
+  --eh-led-bloom: 0 0 16px rgba(28, 200, 255, 0.28);
+  --eh-led-bloom-sm: 0 0 10px rgba(28, 200, 255, 0.48);
+  --eh-led-hairline: rgba(28, 200, 255, 0.24);
+  --eh-brand-wordmark: #f5f7fa;
+
+  --eh-input-focus-border: rgba(28, 200, 255, 0.78);
+  --eh-input-focus-shadow: var(--eh-neu-in), 0 0 0 1.25px rgba(28, 200, 255, 0.62), 0 0 14px rgba(28, 200, 255, 0.22);
+
+  --eh-danger: #ff5252;
+  --eh-danger-soft: rgba(255, 82, 82, 0.14);
+  --eh-danger-ring: rgba(255, 82, 82, 0.42);
+  --eh-star-fill: var(--pal-cyan);
+  --eh-star-stroke: var(--pal-blue);
+
+  --accent-mint: var(--pal-cyan);
+  --accent-mint-glow: var(--eh-ind-dot-shadow);
+
+  /* Neutral Monochrome Frequency Badges & Weekly Pills — Dark Mode */
+  --eh-freq-pill-bg: #252529;
+  --eh-freq-pill-border: transparent;
+  --eh-freq-pill-hover-border: transparent;
+  --eh-freq-pill-text: #f3f4f6;
+  --eh-freq-pill-shadow: var(--eh-neu-out-sm);
+  --eh-freq-pill-hover-shadow: var(--led-focus);
+
+  --eh-week-pill-bg: #252529;
+  --eh-week-pill-border: rgba(255, 255, 255, 0.08);
+  --eh-week-pill-text: #f3f4f6;
+  --eh-week-pill-hover-bg: #2d2d33;
 }
 
 /* See RESPONSIVE.md. Top navigation starts at 769px. */
@@ -96,309 +431,51 @@
 }
 
 /* --------------------------------------------------------------------------
-   Dark Mode (Default — Matte Brushed Titanium / Spacecraft Cockpit)
+   Unified Workspace Scoped Tokens (.ec-mobile-root)
    -------------------------------------------------------------------------- */
-:root,
-[data-theme="dark"] {
-  --bg-base: #17191D;
-  --bg-surface: #1E2127;
-  --bg-surface-flat: #1E2127;
-  --bg-surface-concave: linear-gradient(145deg, #171A1F, #272B33);
-  --bg-surface-convex: linear-gradient(145deg, #272B33, #171A1F);
-  --bg-telemetry-tint: linear-gradient(145deg, #21252C, #191C22);
-  --bg-inset: #121418;
-  --bg-frosted: rgba(23, 25, 29, 0.88);
-  --bg-frosted-nav: rgba(23, 25, 29, 0.94);
-
-  --grid-line: rgba(216, 224, 234, 0.036);
-  --bg-ambient-glow: rgba(180, 192, 210, 0.045);
-
-  --neu-raised:
-    9px 9px 20px rgba(5, 6, 9, 0.72),
-    -7px -7px 16px rgba(64, 72, 86, 0.24),
-    inset 0 1px 0 rgba(230, 236, 245, 0.06);
-  --neu-raised-sm:
-    4px 4px 10px rgba(5, 6, 9, 0.68),
-    -3px -3px 8px rgba(64, 72, 86, 0.22),
-    inset 0 1px 0 rgba(230, 236, 245, 0.05);
-  --neu-inset:
-    inset 4px 4px 10px rgba(4, 5, 8, 0.78),
-    inset -3px -3px 8px rgba(58, 66, 78, 0.20);
-  --neu-inset-sm:
-    inset 3px 3px 6px rgba(4, 5, 8, 0.72),
-    inset -2px -2px 5px rgba(58, 66, 78, 0.18);
-
-  --border-hairline: rgba(220, 226, 236, 0.075);
-  --border-strong: rgba(220, 226, 236, 0.14);
-
-  --text-primary: #ECEFF4;
-  --text-secondary: #9AA3B0;
-  --text-muted: #8B95A5;
-
-  /* Primary Essential Accent (Default: Vivid Signal Orange) */
-  --accent-orange: #FF5500;
-  --accent-orange-text: #FF6E24;
-  --accent-orange-hi: #FF7A29;
-  --accent-orange-ink: #161210;
-  --accent-ink-shadow: none;
-  --accent-orange-grad: linear-gradient(135deg, #FF7A29 0%, #FF5500 100%);
-
-  /* Restrained Monochrome Secondary & Functional Status */
-  --accent-cyan: #B4BECB;
-  --accent-cyan-soft: rgba(212, 220, 230, 0.07);
-  --accent-mint: #38B28B;
-  --accent-mint-glow: 0 0 8px rgba(56, 178, 139, 0.35);
-  --accent-red: #D95B5B;
-  --sig-stroke-ui: #C5CEDB;
-
-  /* Monochrome Industrial PM Badges (Minimal Color Noise) */
-  --pm-monthly-fg: #AEB7C4;
-  --pm-monthly-bg: rgba(212, 220, 230, 0.06);
-  --pm-monthly-border: rgba(212, 220, 230, 0.14);
-
-  --pm-quarterly-fg: var(--accent-orange-hi);
-  --pm-quarterly-bg: color-mix(in srgb, var(--accent-orange) 11%, transparent);
-  --pm-quarterly-border: color-mix(in srgb, var(--accent-orange) 28%, transparent);
-
-  --pm-annual-fg: #C6CFD9;
-  --pm-annual-bg: rgba(212, 220, 230, 0.09);
-  --pm-annual-border: rgba(212, 220, 230, 0.2);
-
-  --pm-external-fg: #D2DAE4;
-  --pm-external-bg: rgba(212, 220, 230, 0.12);
-  --pm-external-border: rgba(212, 220, 230, 0.26);
-}
-
-/* --------------------------------------------------------------------------
-   Light Mode (Matte Pressurized Hull / Architectural Fog)
-   -------------------------------------------------------------------------- */
-[data-theme="light"] {
-  --bg-base: #E4E7EC;
-  --bg-surface: #E9ECF0;
-  --bg-surface-flat: #E9ECF0;
-  --bg-surface-concave: linear-gradient(145deg, #D9DEE6, #F3F5F8);
-  --bg-surface-convex: linear-gradient(145deg, #F3F5F8, #D9DEE6);
-  --bg-telemetry-tint: linear-gradient(145deg, #ECEFF3, #DFE4EB);
-  --bg-inset: #D6DBE2;
-  --bg-frosted: rgba(228, 231, 236, 0.88);
-  --bg-frosted-nav: rgba(228, 231, 236, 0.94);
-
-  --grid-line: rgba(30, 38, 50, 0.042);
-  --bg-ambient-glow: rgba(255, 255, 255, 0.52);
-
-  --neu-raised:
-    8px 8px 18px rgba(134, 145, 160, 0.38),
-    -8px -8px 18px rgba(255, 255, 255, 0.88),
-    inset 0 1px 0 rgba(255, 255, 255, 0.80);
-  --neu-raised-sm:
-    4px 4px 10px rgba(134, 145, 160, 0.36),
-    -4px -4px 10px rgba(255, 255, 255, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  --neu-inset:
-    inset 4px 4px 9px rgba(134, 145, 160, 0.42),
-    inset -4px -4px 9px rgba(255, 255, 255, 0.84);
-  --neu-inset-sm:
-    inset 3px 3px 6px rgba(134, 145, 160, 0.38),
-    inset -3px -3px 6px rgba(255, 255, 255, 0.80);
-
-  --border-hairline: rgba(22, 25, 31, 0.085);
-  --border-strong: rgba(22, 25, 31, 0.16);
-
-  --text-primary: #16191F;
-  --text-secondary: #47505E;
-  --text-muted: #525C6B;
-
-  --accent-orange: #FF5500;
-  --accent-orange-text: #D14200;
-  --accent-orange-hi: #FF7A29;
-  --accent-orange-ink: #161210;
-  --accent-ink-shadow: none;
-  --accent-orange-grad: linear-gradient(135deg, #FF7A29 0%, #FF5500 100%);
-
-  --accent-cyan: #475262;
-  --accent-cyan-soft: rgba(22, 25, 31, 0.055);
-  --accent-mint: #0D9668;
-  --accent-mint-glow: 0 0 8px rgba(13, 150, 104, 0.32);
-  --accent-red: #D9383D;
-  --sig-stroke-ui: #1E242E;
-
-  --pm-monthly-fg: #47505E;
-  --pm-monthly-bg: rgba(22, 25, 31, 0.05);
-  --pm-monthly-border: rgba(22, 25, 31, 0.12);
-
-  --pm-quarterly-fg: var(--accent-orange-text);
-  --pm-quarterly-bg: color-mix(in srgb, var(--accent-orange) 10%, transparent);
-  --pm-quarterly-border: color-mix(in srgb, var(--accent-orange) 26%, transparent);
-
-  --pm-annual-fg: #343D4A;
-  --pm-annual-bg: rgba(34, 39, 48, 0.08);
-  --pm-annual-border: rgba(34, 39, 48, 0.18);
-
-  --pm-external-fg: #262D38;
-  --pm-external-bg: rgba(34, 39, 48, 0.11);
-  --pm-external-border: rgba(34, 39, 48, 0.24);
-}
-
-/* --------------------------------------------------------------------------
-   Accent Presets (Minimal Overrides — All Glows/Borders Auto-Derived)
-   -------------------------------------------------------------------------- */
-[data-accent="cyan"] {
-  --accent-orange: #22A7C2;
-  --accent-orange-text: #3AC0DC;
-  --accent-orange-hi: #42C0D9;
-  --accent-orange-ink: #161B20;
-  --accent-ink-shadow: none;
-  --accent-orange-grad: linear-gradient(135deg, #42C0D9 0%, #198EA8 100%);
-}
-[data-theme="light"][data-accent="cyan"] {
-  --accent-orange: #06A8C4;
-  --accent-orange-text: #047892;
-  --accent-orange-hi: #22C4DF;
-  --accent-orange-ink: #F8FAFC;
-  --accent-ink-shadow: 0 1px 2px rgba(15, 23, 42, 0.3);
-  --accent-orange-grad: linear-gradient(135deg, #22C4DF 0%, #06A8C4 100%);
-}
-
-[data-accent="emerald"] {
-  --accent-orange: #2AA67D;
-  --accent-orange-text: #3CC094;
-  --accent-orange-hi: #45BE96;
-  --accent-orange-ink: #161D1A;
-  --accent-ink-shadow: none;
-  --accent-orange-grad: linear-gradient(135deg, #45BE96 0%, #1F8C68 100%);
-}
-[data-theme="light"][data-accent="emerald"] {
-  --accent-orange: #10B981;
-  --accent-orange-text: #047857;
-  --accent-orange-hi: #2DD49A;
-  --accent-orange-ink: #F8FAFC;
-  --accent-ink-shadow: 0 1px 2px rgba(15, 23, 42, 0.28);
-  --accent-orange-grad: linear-gradient(135deg, #2DD49A 0%, #10B981 100%);
-}
-
-[data-accent="cobalt"] {
-  --accent-orange: #4B82DB;
-  --accent-orange-text: #6A9BE8;
-  --accent-orange-hi: #6A9BE8;
-  --accent-orange-ink: #EEF1F5;
-  --accent-orange-grad: linear-gradient(135deg, #6A9BE8 0%, #396CC4 100%);
-}
-[data-theme="light"][data-accent="cobalt"] {
-  --accent-orange: #3B82F6;
-  --accent-orange-text: #1D4ED8;
-  --accent-orange-hi: #60A5FA;
-  --accent-orange-ink: #F8FAFC;
-  --accent-orange-grad: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%);
-}
-
-[data-accent="amber"] {
-  --accent-orange: #D99526;
-  --accent-orange-text: #E5A73D;
-  --accent-orange-hi: #E8AC46;
-  --accent-orange-ink: #1C1812;
-  --accent-ink-shadow: none;
-  --accent-orange-grad: linear-gradient(135deg, #E8AC46 0%, #BF7F19 100%);
-}
-[data-theme="light"][data-accent="amber"] {
-  --accent-orange: #E5940A;
-  --accent-orange-text: #9A5B00;
-  --accent-orange-hi: #F5AC27;
-  --accent-orange-ink: #1C1812;
-  --accent-ink-shadow: none;
-  --accent-orange-grad: linear-gradient(135deg, #F5AC27 0%, #E5940A 100%);
-}
-
-[data-accent="crimson"] {
-  --accent-orange: #D64B66;
-  --accent-orange-text: #EB6D85;
-  --accent-orange-hi: #E66A82;
-  --accent-orange-ink: #EEF1F5;
-  --accent-orange-grad: linear-gradient(135deg, #E66A82 0%, #BF3752 100%);
-}
-[data-theme="light"][data-accent="crimson"] {
-  --accent-orange: #F43F5E;
-  --accent-orange-text: #BE123C;
-  --accent-orange-hi: #FB637E;
-  --accent-orange-ink: #F8FAFC;
-  --accent-orange-grad: linear-gradient(135deg, #FB637E 0%, #F43F5E 100%);
-}
-
-/* Unified workspace theme and responsive scale */
 .ec-mobile-root {
-  /* App Light Surfaces */
-  --app-bg: #f2f5f8;
-  --surface: #ffffff;
-  --surface-soft: #e9eff4;
-  --surface-hover: #f7fafc;
-  --text: #0f1d2c;
-  --text-secondary: #425466;
-  --text-muted: #56697b;
-  --border: rgba(15, 29, 44, 0.08);
-  --border-strong: rgba(15, 29, 44, 0.15);
+  --app-bg: var(--eh-canvas);
+  --surface: var(--eh-surface-elevated);
+  --surface-card: var(--eh-surface);
+  --surface-soft: var(--eh-surface-inset);
+  --surface-hover: var(--eh-surface-hover);
+  --text: var(--eh-text);
+  --text-secondary: var(--eh-text-muted);
+  --text-muted: var(--eh-text-muted);
+  --border: var(--eh-hairline);
+  --border-strong: var(--eh-border-strong);
 
   /* Brand & Accents */
-  --primary: #086d86;
+  --primary: var(--pal-blue);
   --on-primary: #ffffff;
-  --primary-dark: #085f75;
-  --primary-soft: #e4f4f8;
+  --primary-dark: var(--pal-blue);
+  --primary-soft: var(--accent-soft);
 
-  /* Quick Action Semantic Tints */
-  --qa-1-bg: #e4f4f8; --qa-1-fg: #0b7b96;
-  --qa-2-bg: #e8f1ff; --qa-2-fg: #1d4ed8;
-  --qa-3-bg: #fff1e5; --qa-3-fg: #c2410c;
-  --qa-4-bg: #f1ebff; --qa-4-fg: #6d28d9;
+  /* Quick Action Icon Colors */
+  --qa-1-bg: rgba(0, 127, 255, 0.12); --qa-1-fg: var(--pal-blue);
+  --qa-2-bg: rgba(28, 200, 255, 0.12); --qa-2-fg: var(--pal-cyan);
+  --qa-3-bg: rgba(0, 127, 255, 0.12); --qa-3-fg: var(--pal-blue);
+  --qa-4-bg: rgba(135, 147, 161, 0.14); --qa-4-fg: var(--pal-slate);
 
-  /* Maintenance Frequencies */
-  --freq-m: #16a34a; --freq-m-bg: #eaf9f0; --freq-m-text: #15803d;
-  --freq-q: #ea580c; --freq-q-bg: #fff2e8; --freq-q-text: #c2410c;
-  --freq-y: #2563eb; --freq-y-bg: #ebf3ff; --freq-y-text: #1d4ed8;
-  --freq-x: #7c3aed; --freq-x-bg: #f3ecff; --freq-x-text: #6d28d9;
+  /* Monochrome Frequency Pill Aliases */
+  --freq-m-bg: var(--eh-freq-pill-bg); --freq-m-text: var(--eh-freq-pill-text);
+  --freq-q-bg: var(--eh-freq-pill-bg); --freq-q-text: var(--eh-freq-pill-text);
+  --freq-y-bg: var(--eh-freq-pill-bg); --freq-y-text: var(--eh-freq-pill-text);
+  --freq-x-bg: var(--eh-freq-pill-bg); --freq-x-text: var(--eh-freq-pill-text);
 
   /* Elevation, Radius & Timing */
-  --shadow-card: 0 2px 10px rgba(15, 29, 44, 0.04), 0 1px 2px rgba(15, 29, 44, 0.03);
-  --shadow-float: 0 10px 28px rgba(15, 29, 44, 0.14);
-  --radius-xl: 22px;
-  --radius-pill: 999px;
-  --dur-base: 240ms;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: var(--eh-neu-out);
+  --radius-xl: 26px;
+  --radius-pill: 9999px;
+  --dur-base: 200ms;
+  --ease: ease;
   --nav-height: 70px;
   --text-page: clamp(1.25rem, 1rem + 1vw, 1.5625rem);
-  --text-greeting: clamp(1.3125rem, 0.75rem + 3vw, 1.5rem);
-  --text-hero: 1.3125rem;
+  --text-greeting: clamp(1.25rem, 0.75rem + 2.4vw, 1.45rem);
+  --text-hero: 1.375rem;
   --text-label: clamp(0.75rem, 0.7rem + 0.2vw, 0.8125rem);
   --text-nav: clamp(0.6875rem, 0.4rem + 1.4vw, 0.8125rem);
   --text-entry: clamp(0.9375rem, 0.9rem + 0.1vw, 1rem);
-}
-
-.ec-mobile-root[data-mobile-theme="dark"] {
-  /* Neutral Graphite App Surfaces */
-  --app-bg: #111315;
-  --surface: #191c1f;
-  --surface-soft: #22262a;
-  --surface-hover: #2a2f35;
-  --text: #f1f3f5;
-  --text-secondary: #c2c9d1;
-  --text-muted: #8b949e;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
-
-  --primary: #29b8dc;
-  --on-primary: #071f29;
-  --primary-dark: #1d9ec0;
-  --primary-soft: rgba(41, 184, 220, 0.15);
-
-  --qa-1-bg: rgba(41, 184, 220, 0.16); --qa-1-fg: #53d3f3;
-  --qa-2-bg: rgba(96, 165, 250, 0.16); --qa-2-fg: #93c5fd;
-  --qa-3-bg: rgba(251, 146, 60, 0.16); --qa-3-fg: #fdba74;
-  --qa-4-bg: rgba(167, 139, 250, 0.16); --qa-4-fg: #c4b5fd;
-
-  --freq-m: #22c55e; --freq-m-bg: rgba(34, 197, 94, 0.15); --freq-m-text: #4ade80;
-  --freq-q: #fb923c; --freq-q-bg: rgba(251, 146, 60, 0.16); --freq-q-text: #fdba74;
-  --freq-y: #60a5fa; --freq-y-bg: rgba(96, 165, 250, 0.16); --freq-y-text: #93c5fd;
-  --freq-x: #a78bfa; --freq-x-bg: rgba(167, 139, 250, 0.16); --freq-x-text: #c4b5fd;
-
-  --shadow-card: none;
-  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
 @media screen and (max-width: 365px) {
@@ -407,13 +484,13 @@
 
 @media screen and (min-width: 769px) {
   .ec-mobile-root {
-    --gutter: clamp(20px, 2.6vw, 64px);
+    --gutter: clamp(18px, 2.4vw, 48px);
     --nav-height: 0px;
-    --text-greeting: clamp(1.5rem, 1rem + 1.25vw, 1.875rem);
-    --text-hero: clamp(1.5rem, 2.3vw, 2rem);
+    --text-greeting: clamp(1rem, 0.85rem + 0.3vw, 1.125rem);
+    --text-hero: clamp(1.5rem, 2.1vw, 2rem);
   }
 }
 
 @media screen and (min-width: 1250px) {
-  .ec-mobile-root { --text-hero: clamp(1.875rem, 2.3vw, 2.625rem); }
+  .ec-mobile-root { --text-hero: clamp(1.75rem, 2.1vw, 2.25rem); }
 }

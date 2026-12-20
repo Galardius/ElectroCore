@@ -255,14 +255,29 @@ function esc(v) {
     return out;
   }
 
+  function escBidi(raw) {
+    const str = String(raw ?? '');
+    const re = /[A-Za-z][A-Za-z0-9._/-]*(?:-[A-Za-z0-9]+)*|\d+(?:[/:.,-]\d+)*/g;
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(str)) !== null) {
+      if (m.index > last) out += esc(str.slice(last, m.index));
+      out += `<span class="ltr-val font-mono tabular">${esc(m[0])}</span>`;
+      last = re.lastIndex;
+    }
+    if (last < str.length) out += esc(str.slice(last));
+    return out;
+  }
+
   function makeEntryRow(title, sub, iconName, onClickCode, extraClass = '') {
     onClickCode = qualifyInlineCode(onClickCode);
       return `
         <button type="button" class="entry-row ${extraClass}" onclick="${onClickCode}">
           <span class="entry-icon"><i data-lucide="${iconName}" style="width:19px;height:19px"></i></span>
           <span class="entry-text">
-            <span class="entry-title">${esc(title)}</span>
-            ${sub ? `<span class="entry-sub">${esc(sub)}</span>` : ''}
+            <span class="entry-title">${escBidi(title)}</span>
+            ${sub ? `<span class="entry-sub">${escBidi(sub)}</span>` : ''}
           </span>
           <i data-lucide="chevron-left" class="entry-chev" style="width:18px;height:18px"></i>
         </button>
@@ -281,10 +296,19 @@ function esc(v) {
         saveStore('theme_auto', false);
       }
       if (persist) saveStore('theme', state.theme);
+      root.setAttribute('data-theme', state.theme);
       root.setAttribute('data-mobile-theme', state.theme);
-    document.documentElement.setAttribute('data-mobile-theme', state.theme);
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.documentElement.setAttribute('data-mobile-theme', state.theme);
+      const themeBtn = $('#btn-theme-toggle');
+      if (themeBtn) {
+        const isDark = state.theme === 'dark';
+        themeBtn.setAttribute('aria-pressed', String(isDark));
+        themeBtn.setAttribute('aria-label', isDark ? 'מעבר למצב בהיר' : 'מעבר למצב כהה');
+        themeBtn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" style="width:18px;height:18px"></i>`;
+      }
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#111315' : '#f2f5f8');
+      if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#1e1e21' : '#e9eef4');
       refreshIcons();
     }
 
@@ -335,7 +359,7 @@ function esc(v) {
 
       wrap.innerHTML = `
         <div class="home-section-head">
-          <h2 class="section-title">טיפולי שבוע ${homeSelectedWeek} · ${MONTHS_ALL[month].name}${isNow ? ' <span class="home-now-tag">השבוע</span>' : ''}</h2>
+          <h2 class="section-title">טיפולי שבוע ${escBidi(homeSelectedWeek)} · ${MONTHS_ALL[month].name}${isNow ? ' <span class="home-now-tag">השבוע</span>' : ''}</h2>
           <button type="button" class="home-link-btn" onclick="window.__ecMob.jumpToCurrentMonthSchedule()">
             ללוח המלא <i data-lucide="arrow-left" style="width:14px;height:14px"></i>
           </button>
@@ -345,10 +369,12 @@ function esc(v) {
             const fq = FREQ_LABELS[it.freq] || { label: 'תחזוקה', cls: 'm' };
             return `
               <button type="button" class="home-week-task-row" data-home-task="${it.id}">
-                <span class="home-task-badge chip-${it.freq}">${esc(fq.label)}</span>
                 <span class="home-task-text">
-                  <span class="home-task-title">${esc(SHORT_GROUP_LABEL[it.group] || it.group)}</span>
-                  <span class="home-task-sub">${esc(it.title)}${it.assignee ? ` · ${esc(it.assignee)}` : ''}</span>
+                  <span class="home-task-head-line">
+                    <span class="home-task-title">${escBidi(SHORT_GROUP_LABEL[it.group] || it.group)}</span>
+                    <span class="home-task-badge chip-${it.freq}">${esc(fq.label)}</span>
+                  </span>
+                  <span class="home-task-sub">${escBidi(it.title)}${it.assignee ? ` · ${escBidi(it.assignee)}` : ''}</span>
                 </span>
                 <i data-lucide="chevron-left" class="entry-chev" style="width:18px;height:18px"></i>
               </button>
@@ -366,7 +392,8 @@ function esc(v) {
     function renderHomeView() {
       const now = new Date();
       const monthIdx = now.getMonth();
-      $('#home-date').textContent = now.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+      const dateStr = now.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+      $('#home-date').innerHTML = escBidi(dateStr);
       updateAlertBellDot();
 
       const due = getDueFormIdsForCurrentMonth();
@@ -389,10 +416,10 @@ function esc(v) {
       }).filter(Boolean);
 
       const quickItems = [
-        ['qa-1', 'scan-barcode', 'סריקת ציוד', 'ברקוד או חיפוש', 'startBarcodeScanner()'],
-        ['qa-2', 'clipboard-pen', 'ביקורת חדשה', `${MASTER_FORMS.length} טפסי ביקורת`, 'openNewInspection()'],
         ['qa-3', 'book-open-text', 'ספר תקלות', `${FAULT_BOOK.length} פתרונות`, 'openFaultListSheet()'],
-        ['qa-4', 'book-marked', 'מדריכים', `${HELP_GUIDES.length} מדריכי עבודה`, 'openGuidesSheet()']
+        ['qa-4', 'book-marked', 'מדריכים', `${HELP_GUIDES.length} מדריכי עבודה`, 'openGuidesSheet()'],
+        ['qa-1', 'scan-barcode', 'סריקת ציוד', 'ברקוד או חיפוש', 'startBarcodeScanner()'],
+        ['qa-2', 'clipboard-pen', 'ביקורת חדשה', `${MASTER_FORMS.length} טפסי ביקורת`, 'openNewInspection()']
       ];
 
       $('#home-main-content').innerHTML = `
@@ -410,28 +437,33 @@ function esc(v) {
 
         <div class="home-overview">
         <button type="button" class="hero-banner" onclick="window.__ecMob.jumpToCurrentMonthSchedule()">
-          <span class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>${MONTHS_ALL[monthIdx].name} ${now.getFullYear()}</span>
+          <span class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>${MONTHS_ALL[monthIdx].name} ${escBidi(now.getFullYear())}</span>
           <strong class="hero-title">ביקורות החודש</strong>
-          <span class="hero-count">${done} מתוך ${due.length} טפסים נחתמו במכשיר</span>
+          <span class="hero-count">${escBidi(done)} מתוך ${escBidi(due.length)} טפסים נחתמו במכשיר</span>
           <span class="hero-progress" aria-hidden="true"><span style="width:${pct}%"></span></span>
           <span class="hero-cta">ללוח הטיפולים <i data-lucide="arrow-left" style="width:16px;height:16px"></i></span>
           <svg viewBox="0 0 160 145" fill="none" aria-hidden="true">
             <defs>
-              <pattern id="ec-grid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M13 0H0V13" stroke="#adf7ff" stroke-opacity=".18"/></pattern>
-              <linearGradient id="ec-glass" x2=".8" y2="1"><stop stop-color="#e3ffff"/><stop offset="1" stop-color="#77d9e4"/></linearGradient>
+              <pattern id="ec-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" stroke="currentColor" stroke-opacity=".08"/></pattern>
+              <radialGradient id="ec-mask-grad" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="white" stop-opacity="1"/><stop offset="100%" stop-color="white" stop-opacity="0"/></radialGradient>
+              <mask id="ec-grid-mask"><rect width="160" height="145" fill="url(#ec-mask-grad)"/></mask>
+              <linearGradient id="ec-led" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--accent-cyan)"/><stop offset="1" stop-color="var(--accent-blue)"/></linearGradient>
+              <linearGradient id="ec-plate" x1="0" y1="0" x2="1" y2="1"><stop stop-color="currentColor" stop-opacity=".12"/><stop offset="1" stop-color="currentColor" stop-opacity=".03"/></linearGradient>
             </defs>
-            <rect width="160" height="145" fill="url(#ec-grid)"/>
-            <circle cx="78" cy="73" r="64" stroke="#88f1f4" opacity=".28" stroke-dasharray="3 5"/>
-            <g transform="rotate(-11 76 75)">
-              <rect x="37" y="24" width="80" height="100" rx="13" fill="#063952" opacity=".45"/>
-              <rect x="33" y="19" width="80" height="100" rx="13" fill="url(#ec-glass)" stroke="#ffffff"/>
-              <rect x="42" y="29" width="62" height="80" rx="7" fill="#f3ffff"/>
-              <rect x="55" y="13" width="36" height="17" rx="6" fill="#16b5bf" stroke="#c2ffff" stroke-width="2"/>
-              <path d="M52 48l3 3 6-7M52 69l3 3 6-7M52 90l3 3 6-7" stroke="#0b7b96" stroke-width="3" stroke-linecap="round"/>
-              <path d="M69 48h24M69 69h24M69 90h24" stroke="#96ced5" stroke-width="4.5" stroke-linecap="round"/>
+            <rect width="160" height="145" fill="url(#ec-grid)" mask="url(#ec-grid-mask)"/>
+            <circle cx="80" cy="72" r="58" stroke="url(#ec-led)" stroke-opacity=".28" stroke-width="0.9" stroke-dasharray="3 6"/>
+            <path d="M18 44h24l8-8h18M14 96h30l10 10h24" stroke="url(#ec-led)" stroke-opacity=".42" stroke-width="1"/>
+            <circle cx="18" cy="44" r="2" fill="var(--accent)" opacity=".8"/>
+            <circle cx="14" cy="96" r="2" fill="var(--accent-blue)" opacity=".8"/>
+            <g transform="rotate(-8 78 73)">
+              <rect x="38" y="22" width="76" height="96" rx="10" fill="url(#ec-plate)" stroke="url(#ec-led)" stroke-opacity=".6" stroke-width="1"/>
+              <rect x="47" y="34" width="58" height="72" rx="6" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1"/>
+              <rect x="57" y="15" width="38" height="14" rx="4" fill="currentColor" fill-opacity=".09" stroke="var(--accent)" stroke-opacity=".68" stroke-width="1"/>
+              <path d="M55 51l3 3 6-7M55 71l3 3 6-7M55 91l3 3 6-7" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M71 51h24M71 71h24M71 91h24" stroke="currentColor" stroke-opacity=".34" stroke-width="2" stroke-linecap="round"/>
             </g>
-            <circle cx="110" cy="102" r="22" fill="#0e7189" stroke="#a5ffeb" stroke-width="2"/>
-            <path d="M99 102l7 7 14-14" stroke="#adffea" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="114" cy="100" r="19" fill="var(--eh-surface-elevated)" stroke="url(#ec-led)" stroke-width="1.25"/>
+            <path d="M105 100l6 6 12-12" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
 
@@ -443,7 +475,7 @@ function esc(v) {
               <span class="quick-icon"><i data-lucide="${ic}" style="width:20px;height:20px"></i></span>
               <span class="quick-text">
                 <span class="quick-label">${label}</span>
-                <span class="quick-sub">${sub}</span>
+                <span class="quick-sub">${escBidi(sub)}</span>
               </span>
             </button>
           `).join('')}
@@ -1792,7 +1824,7 @@ function esc(v) {
 
       openSheet(
         'הגדרות תצוגה וטכנאי',
-        'ElectroCore · ברזילי',
+        'MECHANIX · אלקטרו-מכניקה ברזילי',
         `<div class="sheet-block">
            <div class="sheet-block-title"><span>בחירת טכנאי פעיל (מקומי במכשיר)</span></div>
            <div class="profile-tech-grid">${techsHtml}</div>
@@ -2072,7 +2104,13 @@ function esc(v) {
         window.removeEventListener('pagehide', suspend);
         window.removeEventListener('pageshow', resume);
       });
-      // Profile & Alerts
+      // Theme toggle, Profile & Alerts
+      const headerThemeBtn = $('#btn-theme-toggle');
+      if (headerThemeBtn) {
+        headerThemeBtn.addEventListener('click', () => {
+          applyTheme(state.theme === 'light' ? 'dark' : 'light');
+        });
+      }
       $('#home-avatar').addEventListener('click', openProfileSheet);
       $('#btn-alerts').addEventListener('click', openAlertsSheet);
 
@@ -2104,7 +2142,10 @@ function esc(v) {
 
       // Home Search & History
       const globalSearch = $('#global-search');
-      globalSearch.addEventListener('input', e => handleSearch(e.target.value));
+      globalSearch.addEventListener('input', e => {
+        if (state.activeView !== 'home' && e.target.value.trim().length > 0) switchView('home');
+        handleSearch(e.target.value);
+      });
       globalSearch.addEventListener('focus', () => {
         if (!globalSearch.value.trim() && state.searchQueries.length) {
           $('#search-history-box')?.remove();
@@ -2347,13 +2388,25 @@ function esc(v) {
     // Move the existing controls so resizing keeps the active view and its inputs.
     const wideScreen = window.matchMedia('(min-width: 769px)');
     const bar = $('.home-top-bar');
+    const brandGroup = bar.querySelector('.header-brand-group');
+    const greetingRow = $('.home-greeting-row');
+    const homeSearchBar = $('#home-search-bar');
     const navigation = $('#bottom-nav');
+    const headerActions = bar.querySelector('.header-actions');
+    const viewHome = $('#view-home');
+    const searchResWrap = $('#search-results-wrap');
     function positionNavigation() {
       if (wideScreen.matches) {
         scroller.before(bar);
-        bar.querySelector('.header-actions').before(navigation);
+        brandGroup.after(greetingRow);
+        greetingRow.after(homeSearchBar);
+        homeSearchBar.after(navigation);
+        navigation.after(headerActions);
       } else {
-        $('#view-home').prepend(bar);
+        viewHome.prepend(bar);
+        bar.after(greetingRow);
+        greetingRow.after(homeSearchBar);
+        homeSearchBar.after(searchResWrap);
         scroller.after(navigation);
       }
     }
@@ -2446,6 +2499,7 @@ function esc(v) {
       try { fn(); } catch { /* ignored */ }
     }
     delete window.__ecMob;
+    document.documentElement.removeAttribute('data-theme');
     document.documentElement.removeAttribute('data-mobile-theme');
   };
 }
