@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { mountPwa } from '../pwa/install';
+import { workspace as copy } from '../content/ui.he.json';
 import { MOBILE_DATA } from './mobileData';
 import { renderMobileIcons } from './mobileIcons';
 
@@ -136,6 +138,8 @@ function esc(v) {
        APPLICATION STATE
        ============================================================ */
     
+    const pwa = mountPwa(root);
+    cleanups.push(pwa.dispose);
     const scroller = $('#app-scroll');
     const scrollPositions = {};
 
@@ -343,6 +347,10 @@ function esc(v) {
         </div>
         </div>
 
+        <section class="home-schedule">
+          <h2 class="section-title">${copy.monthOverview} · ${MONTHS_ALL[now.getMonth()].name}</h2>
+          <div id="home-weeks"></div>
+        </section>
         <h2 class="section-title">${recentRows.length ? 'נפתחו לאחרונה' : 'גישה ישירה'}</h2>
         <div class="entries-card">
           ${recentRows.length ? recentRows.join('') : (
@@ -351,6 +359,7 @@ function esc(v) {
           )}
         </div>
       `;
+      renderWeeks($('#home-weeks'), now.getMonth(), false);
     }
 
     /* ============================================================
@@ -483,7 +492,6 @@ function esc(v) {
       const monthlyCard = $('#mw-monthly-card');
       const now = new Date();
       const currMonth = now.getMonth();
-      const currWeek = Math.min(4, Math.ceil(now.getDate() / 7));
 
       renderFilterStrip();
 
@@ -572,16 +580,23 @@ function esc(v) {
       });
 
       const mBody = $('#mw-monthly-body');
-      mBody.innerHTML = [1, 2, 3, 4].map(w => {
-        const wTasks = SCHEDULE_ITEMS.filter(x => x.month === state.schedMonth && x.weeks.includes(w) && isTaskVisible(x));
-        const isNowWeek = state.schedMonth === currMonth && w === currWeek;
+      renderWeeks(mBody, state.schedMonth, true);
+    }
+
+    function renderWeeks(container, month, filtered) {
+      const now = new Date();
+      const currMonth = now.getMonth();
+      const currWeek = Math.min(4, Math.ceil(now.getDate() / 7));
+      container.innerHTML = [1, 2, 3, 4].map(w => {
+        const wTasks = SCHEDULE_ITEMS.filter(x => x.month === month && x.weeks.includes(w) && (!filtered || isTaskVisible(x)));
+        const isNowWeek = month === currMonth && w === currWeek;
         const itemsHtml = wTasks.length
           ? wTasks.map(it => `
               <button type="button" class="m-treat-chip chip-${it.freq}" data-open-task="${it.id}" title="${esc(it.group)} · ${esc(it.title)}">
                 ${esc(SHORT_GROUP_LABEL[it.group] || it.group)}
               </button>
             `).join('')
-          : `<span class="m-week-empty">${state.schedSearch || state.schedFreqFilter !== 'all' ? 'אין תוצאות התואמות לסינון' : 'אין טיפולים מתוכננים'}</span>`;
+          : `<span class="m-week-empty">${filtered && (state.schedSearch || state.schedFreqFilter !== 'all') ? 'אין תוצאות התואמות לסינון' : 'אין טיפולים מתוכננים'}</span>`;
 
         return `
           <div class="m-week-row ${isNowWeek ? 'mw-current-week' : ''}">
@@ -595,7 +610,7 @@ function esc(v) {
         `;
       }).join('');
 
-      mBody.querySelectorAll('[data-open-task]').forEach(btn => {
+      container.querySelectorAll('[data-open-task]').forEach(btn => {
         btn.addEventListener('click', () => openTaskSheet(btn.dataset.openTask));
       });
     }
@@ -693,7 +708,10 @@ function esc(v) {
       const getPos = e => {
         const r = canvas.getBoundingClientRect();
         const pt = e.touches ? e.touches[0] : e;
-        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+        return {
+          x: (pt.clientX - r.left) * canvas.width / (r.width * dpr),
+          y: (pt.clientY - r.top) * canvas.height / (r.height * dpr),
+        };
       };
 
       const start = e => {
@@ -1288,6 +1306,7 @@ function esc(v) {
       wrap.innerHTML = `
         <div class="contacts-list-card">
           ${filteredGroups.map((g, gi) => `
+            <div class="contact-group">
             ${gi > 0 ? '<div class="contacts-group-divider"></div>' : ''}
             <div class="contacts-group-head">${esc(g.domain)}</div>
             ${g.items.map((c, idx) => {
@@ -1318,6 +1337,7 @@ function esc(v) {
                 </div>
               `;
             }).join('')}
+            </div>
           `).join('')}
         </div>
       `;
@@ -1424,7 +1444,7 @@ function esc(v) {
       const bodyHtml = `
         ${linkedForm ? `<div class="entries-card">${makeEntryRow('פתיחת טופס ביקורת', stripHtml(linkedForm.tab), 'clipboard-list', `closeSheet();openInspectionForm('${linkedForm.id}')`)}</div>` : ''}
         <div style="display:flex;flex-wrap:wrap;gap:6px">
-          <span class="pill pill-${task.freq}">${FREQ_LABELS[task.freq]}</span>
+          <span class="pill pill-${task.freq}">${esc(FREQ_LABELS[task.freq]?.label || task.title)}</span>
           <span class="pill pill-neutral">${MONTHS_ALL[task.month].name} · ${task.weekLabel}</span>
         </div>
 
@@ -1582,6 +1602,7 @@ function esc(v) {
            <span>התאמה אוטומטית למכשיר ${state.autoTheme ? '(פעיל)' : ''}</span>
          </button>`
       );
+      pwa.addSettings($('#sheet-body'));
     }
 
     function openEquipmentCardByBarcode(rawCode) {
@@ -2020,7 +2041,15 @@ function esc(v) {
       };
 
       document.addEventListener('keydown', onKeyDown);
-    const onPopState = () => {
+      let lastHash = window.location.hash;
+      const onPopState = () => {
+        if (window.location.hash !== lastHash) {
+          lastHash = window.location.hash;
+          if ($('#scanner-overlay').classList.contains('open')) stopBarcodeScanner(true);
+          closeSheet(true);
+          openLinkedView();
+          return;
+        }
         if (suppressPop) {
           suppressPop = false;
           return;
@@ -2053,25 +2082,29 @@ function esc(v) {
     wideScreen.addEventListener('change', positionNavigation);
     cleanups.push(() => wideScreen.removeEventListener('change', positionNavigation));
 
-    // Accept links saved from the previous desktop interface.
-    function openInitialView() {
+    // Handle PWA shortcuts and saved links in both new and existing windows.
+    function openLinkedView() {
       const [route, query] = window.location.hash.replace(/^#\/?/, '').split('?');
       const params = new URLSearchParams(query);
       const search = params.get('q') || '';
       if (route === 'inspection') {
         const id = params.get('tpl');
-        if (id && formById(id)) state.activeInspId = id;
+        state.activeInspId = id && formById(id) ? id : null;
         switchView('inspections', true);
       } else if (route === 'maintenance') {
         switchView('schedule', true);
       } else if (route === 'equipment' || route === 'contacts') {
         const equipment = route === 'equipment';
+        if (equipment) {
+          state.selectedTopCat = null;
+          state.selectedEquipGroup = null;
+        }
         state[equipment ? 'eqSearch' : 'ctSearch'] = search;
         $(equipment ? '#eq-search-input' : '#ct-search-input').value = search;
         $(equipment ? '#eq-search-clear' : '#ct-search-clear').classList.toggle('visible', !!search);
         switchView(equipment ? 'equipment' : 'team', true);
       } else {
-        renderAll();
+        switchView('home', true);
         if (route === 'guides') {
           if (search) {
             $('#global-search').value = search;
@@ -2086,7 +2119,7 @@ function esc(v) {
     else applyTheme(state.theme, true);
 
     initEvents();
-    openInitialView();
+    openLinkedView();
 
     // Dismiss splash smoothly
     const splashTimer = setTimeout(() => {

@@ -1,16 +1,20 @@
 {
+  "id": "/",
+  "scope": "/",
+  "lang": "he",
+  "dir": "rtl",
   "short_name": "ElectroCore",
   "name": "ElectroCore — אלקטרו-מכניקה ברזילי",
   "description": "פורטל תפעול, אחזקה וטפסי בדיקה A4 — יחידת אלקטרו-מכניקה, מרכז רפואי ברזילי",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/electrocore-192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any maskable"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/electrocore-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any maskable"
@@ -20,5 +24,10 @@
   "background_color": "#111315",
   "theme_color": "#0b7b96",
   "display": "standalone",
-  "orientation": "portrait"
+  "orientation": "any",
+  "shortcuts": [
+    { "name": "ביקורות", "url": "/#/inspection" },
+    { "name": "לוח טיפולים", "url": "/#/maintenance" },
+    { "name": "ציוד", "url": "/#/equipment" }
+  ]
 }

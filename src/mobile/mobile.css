@@ -2298,3 +2298,18 @@
       color: var(--text-secondary);
       margin: 4px 0 0;
     }
+
+.ec-mobile-root [hidden] { display: none !important; }
+.pwa-notice:not(:empty) {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 6px 16px;
+  font-size: 14px;
+  text-align: center;
+}
+.pwa-settings { display: grid; gap: 10px; text-align: center; }
+.pwa-settings p { font-size: 14px; color: var(--text-secondary); }
+@media (max-width: 1199px) {
+  .ec-mobile-root .pwa-install { display: none; }
+}
+.home-schedule { display: none; }
