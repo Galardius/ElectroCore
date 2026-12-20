@@ -23,7 +23,9 @@
     "inspection": "ביקורות ותיעוד",
     "equipment": "ציוד ומערכות",
     "guides": "תקלות ופתרונות",
-    "contacts": "ספקים ואנשי קשר"
+    "contacts": "ספקים ואנשי קשר",
+    "switchToMobile": "תצוגת מובייל",
+    "backToMobile": "חזרה למובייל"
   },
   "navShort": {
     "home": "ראשי",
@@ -148,7 +150,7 @@
           "secondaryVal": "134.2",
           "secondaryUnit": "°C",
           "nominal": "2.05–2.25 BAR | 134–137 °C",
-          "templateId": "autoclave-11",
+          "templateId": "autoclave-m",
           "guideQuery": "אוטוקלב"
         },
         "hotWater": {
@@ -163,7 +165,7 @@
           "secondaryVal": "4.60",
           "secondaryUnit": "BAR",
           "nominal": "60–65 °C | 4.20–5.00 BAR",
-          "templateId": "hotwater-p1-p2",
+          "templateId": "pumps",
           "guideQuery": "משאבות"
         },
         "washer": {
@@ -178,7 +180,7 @@
           "secondaryVal": "3.10",
           "secondaryUnit": "BAR",
           "nominal": "90–93 °C | 2.50–4.00 BAR",
-          "templateId": "washer-pg85",
+          "templateId": "miele-q",
           "guideQuery": "Miele"
         }
       }

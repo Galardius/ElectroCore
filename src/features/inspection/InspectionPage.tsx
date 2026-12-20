@@ -6,7 +6,6 @@ import { LedIndicator, TelemetryBar } from '../../shared/ElectroElements';
 import { renderBidiText } from '../../shared/renderBidiText';
 import { SignaturePad } from '../../shared/SignaturePad';
 import { Toast } from '../../shared/Toast';
-import { useSlidingPill } from '../../shared/useSlidingPill';
 import { A4SheetPreview, type CheckStatus } from './A4SheetPreview';
 import './InspectionPage.css';
 
@@ -59,13 +58,9 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
 
   const formSectionRef = useRef<HTMLDivElement | null>(null);
   const previewSectionRef = useRef<HTMLDivElement | null>(null);
-  const equipSegRef = useRef<HTMLDivElement | null>(null);
 
   const activeTemplate =
     TEMPLATES.find((tpl) => tpl.id === selectedTemplateId) ?? TEMPLATES[0];
-
-  const equipPillStyle = useSlidingPill(equipSegRef, activeTemplate?.id ?? '');
-  const shortLabels = uiText.inspection.equipmentShortLabels as Record<string, string>;
 
   const currentStatuses = activeTemplate
     ? (statusesByTemplate[activeTemplate.id] ?? {})
@@ -178,32 +173,25 @@ export function InspectionPage({ initialTemplateId }: InspectionPageProps) {
           </div>
 
           <div className="equip-tabs-group">
-            <span className="f-label">{uiText.inspection.equipmentSelectorLabel}</span>
-            <div
-              ref={equipSegRef}
-              className="equip-seg seg-control u-inset-sm"
-              role="tablist"
-              aria-label={uiText.inspection.equipmentSelectorLabel}
+            <label className="f-label" htmlFor="ec-template-select">
+              {uiText.inspection.equipmentSelectorLabel}
+            </label>
+            <select
+              id="ec-template-select"
+              className="f-input u-inset equip-template-select"
+              value={activeTemplate.id}
+              onChange={(e) => handleSelectTemplate(e.target.value)}
             >
-              <span className="seg-pill" aria-hidden="true" style={equipPillStyle} />
               {TEMPLATES.map((tpl) => {
-                const isSelected = tpl.id === activeTemplate.id;
-                const displayLabel = shortLabels[tpl.id] ?? tpl.title;
+                const label = tpl.tab ?? tpl.title;
+                const freqPart = tpl.freq ? ` (${tpl.freq})` : '';
                 return (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    data-seg-active={isSelected ? 'true' : undefined}
-                    className={`equip-seg-tab seg-tab ${isSelected ? 'active' : ''}`}
-                    onClick={() => handleSelectTemplate(tpl.id)}
-                  >
-                    {renderBidiText(displayLabel)}
-                  </button>
+                  <option key={tpl.id} value={tpl.id}>
+                    {`${label}${freqPart} — ${tpl.formCode}`}
+                  </option>
                 );
               })}
-            </div>
+            </select>
           </div>
 
           <div className="tech-fields-grid">

@@ -1,9 +1,13 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
-
-import { cloudflare } from "@cloudflare/vite-plugin";
+import { cloudflare } from '@cloudflare/vite-plugin';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), cloudflare()],
-})
+export default defineConfig(({ command }) => ({
+  plugins: [react(), ...(command === 'build' ? [cloudflare()] : [])],
+  server: {
+    host: '0.0.0.0',
+    port: 3000,
+    hmr: false,
+  },
+}));

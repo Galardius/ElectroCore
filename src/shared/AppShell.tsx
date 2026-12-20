@@ -6,7 +6,6 @@ import type {
   RouteId,
   ThemeMode,
 } from '../domain/types';
-import { MobileBottomNav } from './MobileBottomNav';
 import { useSlidingPill } from './useSlidingPill';
 
 const THEME_STORAGE_KEY = 'ec-theme';
@@ -40,6 +39,8 @@ export interface AppShellProps {
   onNavigate?: (route: RouteId) => void;
   onPrefetchRoute?: (route: RouteId) => void;
   navItems?: NavItem[];
+  onSwitchToMobile?: () => void;
+  isForcedDesktop?: boolean;
   children: ReactNode;
 }
 
@@ -48,6 +49,8 @@ export function AppShell({
   onNavigate,
   onPrefetchRoute,
   navItems = [],
+  onSwitchToMobile,
+  isForcedDesktop = false,
   children,
 }: AppShellProps) {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
@@ -164,6 +167,33 @@ export function AppShell({
           )}
 
           <div className="header-actions">
+            {onSwitchToMobile && (
+              <button
+                type="button"
+                className={
+                  isForcedDesktop
+                    ? 'btn-neu btn-neu-sm mobile-switch-btn'
+                    : 'btn-neu icon-toggle'
+                }
+                onClick={onSwitchToMobile}
+                aria-label={
+                  isForcedDesktop
+                    ? uiText.nav.backToMobile
+                    : uiText.nav.switchToMobile
+                }
+                title={
+                  isForcedDesktop
+                    ? uiText.nav.backToMobile
+                    : uiText.nav.switchToMobile
+                }
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                  <path d="M12 18h.01" />
+                </svg>
+                {isForcedDesktop && <span>{uiText.nav.backToMobile}</span>}
+              </button>
+            )}
 
             <div ref={pickerRef} className="accent-picker-wrap">
               <button
@@ -246,14 +276,6 @@ export function AppShell({
           uiText.brand.footer
         )}
       </footer>
-
-      {navItems.length > 0 && (
-        <MobileBottomNav
-          items={navItems}
-          activeRoute={activeRoute}
-          onNavigate={onNavigate}
-        />
-      )}
     </>
   );
 }

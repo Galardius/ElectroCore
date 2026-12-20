@@ -35,6 +35,13 @@ export interface ChecklistTemplate {
   title: string;
   location: string;
   items: string[];
+  tab?: string;
+  freq?: string;
+  week?: string;
+  colHeader?: string;
+  params?: string[];
+  split?: boolean;
+  compact?: boolean;
 }
 
 export interface ContactEntry {

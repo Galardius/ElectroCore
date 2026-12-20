@@ -114,6 +114,17 @@
   border-radius: 10px;
 }
 
+.top-nav .seg-pill::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  inset-inline: 24%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent-orange);
+  box-shadow: 0 0 8px var(--accent-border-tint);
+}
+
 .nav-link {
   height: 36px;
   padding: 0 15px;
@@ -147,6 +158,19 @@
   align-items: center;
   gap: var(--space-sm);
   flex-shrink: 0;
+}
+
+.mobile-switch-btn {
+  border-color: var(--accent-border-tint);
+  color: var(--accent-orange-text);
+  font-weight: 700;
+}
+
+html[data-force-desktop="1"],
+html[data-force-desktop="1"] body {
+  min-width: 1200px;
+  max-width: none;
+  overflow-x: auto;
 }
 
 .accent-picker-wrap {
@@ -243,16 +267,24 @@
   color: var(--text-muted);
 }
 
-/* Mobile-Only Bottom Navigation */
-.mobile-bottom-nav {
-  display: none;
-}
-
-/* Touch navigation (<=1100px): bottom dock replaces the top nav (tablet + landscape).
-   1100px is the measured width below which the header + 6 top-nav links no longer fit. */
+/* Tablet & compact desktop (<=1100px): keep top-nav visible with compact spacing */
 @media (max-width: 1100px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    padding: 10px 14px;
+  }
+
   .top-nav {
-    display: none;
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+  }
+
+  .nav-link {
+    padding: 0 11px;
+    font-size: var(--text-sm);
   }
 
   .accent-swatch-btn {
@@ -282,102 +314,9 @@
   .app-main {
     padding-block-end: var(--space-lg);
   }
-
-  .app-footer {
-    padding-block-end: calc(var(--dock-height) + 32px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .mobile-bottom-nav {
-    display: block;
-    position: fixed;
-    inset-block-end: calc(10px + env(safe-area-inset-bottom, 0px));
-    inset-inline: 12px;
-    max-inline-size: 560px;
-    margin-inline: auto;
-    z-index: 50;
-    border-radius: var(--radius-lg);
-    background: var(--bg-frosted-nav);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--border-hairline);
-    box-shadow: var(--neu-raised);
-  }
-
-  .mobile-bottom-nav__list {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    list-style: none;
-    padding: 4px;
-    gap: 2px;
-  }
-
-  .mobile-bottom-nav__item {
-    display: flex;
-    min-width: 0;
-  }
-
-  .mobile-bottom-nav__btn {
-    position: relative;
-    width: 100%;
-    min-inline-size: 0;
-    min-block-size: 48px;
-    padding: 5px 2px;
-    border-radius: 11px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--text-muted);
-    font-family: var(--font-sans);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    cursor: pointer;
-    transition: var(--transition-tactile);
-  }
-
-  .mobile-bottom-nav__btn:active {
-    transform: scale(0.96);
-  }
-
-  .mobile-bottom-nav__btn:focus-visible {
-    outline: 2px solid var(--accent-orange);
-    outline-offset: -2px;
-  }
-
-  .mobile-bottom-nav__btn.active,
-  .mobile-bottom-nav__btn[aria-current="page"] {
-    color: var(--accent-orange-text);
-    background: var(--bg-surface);
-    border-color: var(--border-hairline);
-    box-shadow: var(--neu-raised-sm);
-  }
-
-  .mobile-bottom-nav__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .mobile-bottom-nav__label {
-    font-size: var(--text-xs);
-    font-weight: 500;
-    line-height: 1.2;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-  }
-
-  .mobile-bottom-nav__btn.active .mobile-bottom-nav__label,
-  .mobile-bottom-nav__btn[aria-current="page"] .mobile-bottom-nav__label {
-    font-weight: 700;
-  }
 }
 
-/* Phone & compact tablet portrait (<=768px): compact header and full-width content */
+/* Compact viewport override (when user forces desktop view on <=768px) */
 @media (max-width: 768px) {
   body {
     background-size: 100% 100%, 24px 24px, 24px 24px;
@@ -465,17 +404,8 @@
   }
 }
 
-/* Narrow phone (<=420px): hide subtitle to guarantee header-actions fit at 320px/360px */
 @media (max-width: 420px) {
   .brand-sub {
     display: none;
-  }
-
-  .mobile-bottom-nav {
-    inset-inline: 8px;
-  }
-
-  .mobile-bottom-nav__btn {
-    padding: 5px 1px;
   }
 }

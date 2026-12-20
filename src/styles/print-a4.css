@@ -31,10 +31,22 @@
   /* Hide application chrome and interactive controls */
   .app-header-bar,
   .app-footer,
-  .mobile-bottom-nav,
   .toast,
-  .no-print {
+  .no-print,
+  .ec-mobile-root .app-shell {
     display: none !important;
+  }
+
+  .ec-mobile-root {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+
+  .ec-mobile-root .mobile-print-sheet {
+    display: block !important;
   }
 
   .app-main {
@@ -60,6 +72,25 @@
     background: #FFFFFF !important;
     color: #0F172A !important;
     break-inside: avoid;
+  }
+
+  #a4-sheet.mobile-print-sheet {
+    border-top: none !important;
+    padding: 6mm !important;
+    font-size: 12px !important;
+  }
+
+  #a4-sheet.mobile-print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+  }
+
+  #a4-sheet.mobile-print-sheet th,
+  #a4-sheet.mobile-print-sheet td {
+    border: 1px solid #222222;
+    padding: 6px 8px;
+    text-align: right;
   }
 
   #a4-sheet table,

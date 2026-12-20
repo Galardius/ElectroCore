@@ -91,44 +91,12 @@
 
 .equip-tabs-group {
   display: grid;
-  gap: var(--space-sm);
-}
-
-.equip-seg {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-xs);
-  padding: var(--space-xs);
-  border-radius: 10px;
 }
 
-.equip-seg-tab {
-  height: 38px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: 1;
+.equip-template-select {
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.equip-seg-tab:hover {
-  color: var(--text-primary);
-}
-
-.equip-seg-tab.active {
-  color: var(--accent-orange-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tech-fields-grid {
