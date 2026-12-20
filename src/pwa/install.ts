@@ -13,6 +13,12 @@ export function mountPwa(root: HTMLElement) {
   let registration: ServiceWorkerRegistration | undefined;
   let waiting = false;
   let ready = false;
+  let checking = false;
+  let downloading = false;
+  let failure = '';
+  let current = false;
+  const bundle = document.querySelector<HTMLScriptElement>('script[type="module"][src*="/assets/index-"]');
+  let version = bundle?.src.match(/\/index-([\w-]+)\.js/)?.[1] ?? copy.development;
   let offline = !navigator.onLine;
   let probe = 0;
   let retry: number | undefined;
@@ -29,12 +35,18 @@ export function mountPwa(root: HTMLElement) {
   root.querySelector('.header-actions')!.prepend(installButton);
 
   function refresh() {
-    notice.textContent = offline ? copy.offline : waiting ? copy.update : '';
+    const progress = waiting ? copy.update : downloading ? copy.downloading :
+      checking ? copy.checking : failure;
+    notice.textContent = offline ? copy.offline : progress;
     installButton.hidden = installed || !install;
     const status = root.querySelector('#pwa-status');
-    if (status) status.textContent = waiting ? copy.update : ready ? copy.ready : copy.unavailable;
+    if (status) status.textContent = progress || (offline ? copy.offline : current ? copy.current : ready ? copy.ready : copy.unavailable);
     root.querySelector('#pwa-install')?.toggleAttribute('hidden', installed);
-    root.querySelector('#pwa-update')?.toggleAttribute('hidden', !registration || waiting);
+    const check = root.querySelector<HTMLButtonElement>('#pwa-update');
+    if (check) {
+      check.hidden = !registration || waiting;
+      check.disabled = checking || downloading;
+    }
   }
 
   async function promptInstall() {
@@ -91,14 +103,35 @@ export function mountPwa(root: HTMLElement) {
   refresh();
 
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    const readVersion = () => navigator.serviceWorker.controller?.postMessage('electrocore:version');
+    navigator.serviceWorker.addEventListener('message', event => {
+      if (event.source !== navigator.serviceWorker.controller || event.data?.type !== 'electrocore:version') return;
+      if (typeof event.data.version !== 'string' || !/^[a-f0-9]{20}$/.test(event.data.version)) return;
+      version = event.data.version.slice(0, 10);
+      const label = root.querySelector('#pwa-version bdi');
+      if (label) label.textContent = version;
+    }, { signal });
+    navigator.serviceWorker.addEventListener('controllerchange', readVersion, { signal });
+    readVersion();
     void checkConnection();
     navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(reg => {
       if (signal.aborted) return;
       registration = reg;
+      let watched: ServiceWorker | null = null;
       function watch() {
         const worker = reg.installing;
-        worker?.addEventListener('statechange', () => {
-          if (worker.state === 'installed' && navigator.serviceWorker.controller) waiting = true;
+        if (!worker || worker === watched) return;
+        watched = worker;
+        current = false;
+        failure = '';
+        downloading = !!reg.active;
+        refresh();
+        worker.addEventListener('statechange', () => {
+          if (worker !== watched) return;
+          downloading = worker.state === 'installing' && !!reg.active;
+          waiting = worker.state === 'installed' && !!reg.active && worker !== reg.active;
+          if (worker.state === 'redundant') failure = reg.active ? copy.installFailed : copy.failed;
+          if (worker.state === 'activated') ready = true;
           refresh();
         }, { signal });
       }
@@ -110,12 +143,16 @@ export function mountPwa(root: HTMLElement) {
         ready = true;
         refresh();
       });
-    }).catch(() => refresh());
+    }).catch(() => {
+      failure = copy.failed;
+      refresh();
+    });
   }
 
   function addSettings(panel: HTMLElement) {
     panel.insertAdjacentHTML('beforeend', `
       <div class="sheet-block pwa-settings">
+        <p id="pwa-version">${copy.version} <bdi>${version}</bdi></p>
         <button type="button" class="profile-theme-btn" id="pwa-install">${copy.install}</button>
         <p id="pwa-help" hidden>${copy.installHelp}</p>
         <p role="status" id="pwa-status"></p>
@@ -125,15 +162,19 @@ export function mountPwa(root: HTMLElement) {
     const check = panel.querySelector<HTMLButtonElement>('#pwa-update')!;
     check.addEventListener('click', async () => {
       if (!registration) return;
-      check.disabled = true;
+      checking = true;
+      current = false;
+      failure = '';
+      refresh();
       void checkConnection();
       try {
         await registration.update();
-        if (!registration.installing && !registration.waiting) check.textContent = copy.current;
+        current = !registration.installing && !registration.waiting && !failure;
       } catch {
-        check.textContent = copy.failed;
+        failure = copy.failed;
       } finally {
-        check.disabled = false;
+        checking = false;
+        refresh();
       }
     });
     refresh();

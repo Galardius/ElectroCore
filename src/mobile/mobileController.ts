@@ -3,6 +3,7 @@ import { mountPwa } from '../pwa/install';
 import { workspace as copy } from '../content/ui.he.json';
 import { MOBILE_DATA } from './mobileData';
 import { clearDraftSignatures, clearSignature, currentSignature, signDraft } from './draftSignature';
+import { createEditor, withDraft, writeWorkspace } from './workspaceSync';
 import { renderMobileIcons } from './mobileIcons';
 
 const FREQ_LABELS = {
@@ -170,6 +171,49 @@ function esc(v) {
       searchQuery: ''
     };
 
+    const readDrafts = () => loadStore('drafts', {}, ['ec-preview-drafts']);
+    // Never replace unreadable drafts or history with an empty fallback during a write.
+    function readForWrite(key, legacyKey, fallback) {
+      const raw = localStorage.getItem('electrocore_' + key) ?? localStorage.getItem(legacyKey);
+      if (raw === null) return fallback;
+      const value = JSON.parse(raw);
+      if (!value || typeof value !== 'object' || Array.isArray(value) !== Array.isArray(fallback)) {
+        throw new Error('Invalid workspace collection');
+      }
+      return value;
+    }
+    const draftsForWrite = () => readForWrite('drafts', 'ec-preview-drafts', {});
+    const readTech = () => loadStore('active_tech', state.activeTech, ['mobile_v3_active_tech']);
+    const editor = createEditor(() => {
+      state.inspDrafts = readDrafts();
+      state.savedInspections = getLatestRecordsForCurrentMonth();
+      renderInspectionsView();
+      refreshIcons();
+    });
+    let pendingWrites = 0;
+    async function commitLocal(write) {
+      pendingWrites++;
+      try {
+        return await writeWorkspace(write);
+      } catch {
+        showToast(copy.storageFailed);
+        return false;
+      } finally {
+        pendingWrites--;
+      }
+    }
+    const warnPending = (event) => {
+      if (pendingWrites) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    };
+    window.addEventListener('beforeunload', warnPending);
+    cleanups.push(() => {
+      editor.select(null);
+      window.removeEventListener('beforeunload', warnPending);
+    });
+
     // Clean history management without dead entries
     let suppressPop = false;
     let activeHistoryOverlays = 0;
@@ -179,8 +223,12 @@ function esc(v) {
     }
 
     function addRecent(kind, id) {
-      state.recentItems = [{ kind, id }, ...state.recentItems.filter(r => !(r.kind === kind && r.id === id))].slice(0, 4);
-      saveStore('recent', state.recentItems);
+      const add = items => [{ kind, id }, ...items.filter(r => !(r.kind === kind && r.id === id))].slice(0, 4);
+      state.recentItems = add(state.recentItems);
+      void commitLocal(() => {
+        state.recentItems = add(loadStore('recent', [], ['ec-preview-recent']));
+        return saveStore('recent', state.recentItems);
+      });
     }
 
     function getDueFormIdsForCurrentMonth() {
@@ -226,13 +274,13 @@ function esc(v) {
        ============================================================ */
     const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-    function applyTheme(nextTheme, isAuto = false) {
+    function applyTheme(nextTheme, isAuto = false, persist = true) {
       state.theme = nextTheme === 'dark' ? 'dark' : 'light';
       if (!isAuto) {
         state.autoTheme = false;
         saveStore('theme_auto', false);
       }
-      saveStore('theme', state.theme);
+      if (persist) saveStore('theme', state.theme);
       root.setAttribute('data-mobile-theme', state.theme);
     document.documentElement.setAttribute('data-mobile-theme', state.theme);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -250,16 +298,17 @@ function esc(v) {
     const onSystemThemeChange = () => { if (state.autoTheme) applyTheme(systemDarkQuery.matches ? 'dark' : 'light', true); };
   systemDarkQuery.addEventListener('change', onSystemThemeChange);
 
-    function setActiveTechnician(techId) {
-      const cleared = techId !== state.activeTech && clearDraftSignatures(state.inspDrafts);
-      if (cleared && !saveStore('drafts', state.inspDrafts)) {
-        renderAll();
-        return;
-      }
-      if (!saveStore('active_tech', techId)) {
-        renderAll();
-        return;
-      }
+    async function setActiveTechnician(techId) {
+      let cleared = false;
+      const ok = await commitLocal(() => {
+        const drafts = draftsForWrite();
+        cleared = techId !== readTech() && clearDraftSignatures(drafts);
+        if (cleared && !saveStore('drafts', drafts)) return false;
+        if (!saveStore('active_tech', techId)) return false;
+        state.inspDrafts = drafts;
+        return true;
+      });
+      if (!ok) return;
       state.activeTech = techId;
       renderAll();
       showToast(cleared ? copy.technicianChanged : `טכנאי פעיל: ${techId}`);
@@ -750,12 +799,21 @@ function esc(v) {
       if (summary) summary.textContent = `${done} מתוך ${total} סעיפים הושלמו (${pct}%)`;
     }
 
-    function persistDraft(form, draft) {
+    async function persistDraft(form, draft) {
+      if (!editor.owns(form.id)) return;
       draft.time = Date.now();
-      const ok = saveStore('drafts', state.inspDrafts);
+      const snapshot = structuredClone(draft);
+      const technician = state.activeTech;
       const lbl = $('#draft-state');
-      if (lbl) lbl.textContent = ok ? 'טיוטה נשמרה במכשיר' : 'שמירה נכשלה';
+      if (lbl) lbl.textContent = copy.draftSaving;
       updateInspProgressBar();
+      const ok = await commitLocal(() => {
+        if (technician !== readTech()) clearSignature(snapshot);
+        return saveStore('drafts', withDraft(draftsForWrite(), form.id, snapshot));
+      });
+      if (lbl && editor.owns(form.id) && draft === state.inspDrafts[form.id]) {
+        lbl.textContent = ok ? copy.draftSaved : copy.storageFailed;
+      }
     }
 
     function initSignaturePad(canvas, existingDataUrl) {
@@ -924,6 +982,7 @@ function esc(v) {
       const progTrack = $('#insp-progress-track');
       const draftBar = $('#insp-draft-bar');
       if (!listStage || !execStage) return;
+      editor.select(state.activeView === 'inspections' ? state.activeInspId : null);
 
       const dueIds = getDueFormIdsForCurrentMonth();
       const pendingCount = dueIds.filter(id => !state.savedInspections[id]).length;
@@ -951,7 +1010,11 @@ function esc(v) {
             clearSignature(draft);
             showToast(copy.signatureUnverified);
           }
-          $('#draft-state').textContent = draft.time ? 'טיוטה שמורה במכשיר' : 'טופס חדש';
+          const writable = editor.owns(form.id);
+          $('#draft-state').setAttribute('role', 'status');
+          $('#draft-state').textContent = writable ? (draft.time ? copy.draftSaved : 'טופס חדש') :
+            (editor.failed ? copy.draftUnavailable : copy.draftBusy);
+          $('#btn-next-unchecked').hidden = !writable;
 
           execStage.innerHTML = `
             ${savedRec ? `
@@ -1025,6 +1088,16 @@ function esc(v) {
 
           const sigCanvas = $('#insp-sig-canvas');
           const sigPad = initSignaturePad(sigCanvas, draft.sig);
+          if (!writable) {
+            execStage.querySelectorAll('button, textarea').forEach(el => { el.disabled = true; });
+            execStage.querySelectorAll('[data-ichk]').forEach(el => {
+              el.tabIndex = -1;
+              el.setAttribute('aria-disabled', 'true');
+            });
+            sigCanvas.inert = true;
+            updateInspProgressBar();
+            return;
+          }
           const saveEdit = () => {
             if (draft.sig && !currentSignature(form, draft, state.activeTech)) {
               sigPad.clear();
@@ -1084,7 +1157,7 @@ function esc(v) {
             nextEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
           };
 
-          $('#insp-save-btn').addEventListener('click', () => {
+          $('#insp-save-btn').addEventListener('click', async () => {
             const sigData = currentSignature(form, draft, state.activeTech);
             if (!sigData) {
               showToast('יש להוסיף חתימה לפני השמירה');
@@ -1102,13 +1175,23 @@ function esc(v) {
               date: formatTodayHe(),
               savedAt: Date.now()
             };
-            const prevRecords = loadStore('records', [], ['ec-preview-records']);
-            if (!saveStore('records', [rec, ...prevRecords])) return;
+            execStage.inert = true;
+            let removed = false;
+            const stored = await commitLocal(() => {
+              if (!editor.owns(form.id) || rec.tech !== readTech() ||
+                  currentSignature(form, draft, state.activeTech) !== rec.sig) return false;
+              const prevRecords = readForWrite('records', 'ec-preview-records', []);
+              const remaining = withDraft(draftsForWrite(), form.id);
+              if (!saveStore('records', [rec, ...prevRecords])) return false;
+              removed = saveStore('drafts', remaining);
+              return true;
+            });
+            execStage.inert = false;
+            if (!stored) return;
             state.savedInspections[form.id] = rec;
-            delete state.inspDrafts[form.id];
-            saveStore('drafts', state.inspDrafts);
+            if (removed) delete state.inspDrafts[form.id];
             updateAlertBellDot();
-            showToast(`ביקורת ${stripHtml(form.tab)} נשמרה במכשיר בלבד`);
+            showToast(removed ? `ביקורת ${stripHtml(form.tab)} נשמרה במכשיר בלבד` : copy.draftCleanupFailed);
             state.activeInspId = null;
             renderInspectionsView();
             renderHomeView();
@@ -1120,7 +1203,7 @@ function esc(v) {
             printInspectionForm(form.id, {
               checked: draft.checked,
               notes: draft.notes,
-              sig: currentSignature(form, draft, state.activeTech),
+              sig: state.activeTech === readTech() ? currentSignature(form, draft, state.activeTech) : '',
               tech: state.activeTech,
               date: formatTodayHe()
             });
@@ -1448,12 +1531,16 @@ function esc(v) {
       `;
 
       wrap.querySelectorAll('[data-fav-key]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const k = btn.dataset.favKey;
-          const i = state.favorites.indexOf(k);
-          if (i < 0) state.favorites.push(k);
-          else state.favorites.splice(i, 1);
-          saveStore('favorites', state.favorites);
+          const selected = btn.getAttribute('aria-pressed') !== 'true';
+          await commitLocal(() => {
+            const favorites = new Set(loadStore('favorites', [], ['ec-preview-favorites']));
+            if (selected) favorites.add(k);
+            else favorites.delete(k);
+            state.favorites = [...favorites];
+            return saveStore('favorites', state.favorites);
+          });
           renderTeamView();
           refreshIcons();
         });
@@ -1531,6 +1618,7 @@ function esc(v) {
     function closeSheet(fromPop = false) {
       const sheet = $('#bottom-sheet');
       if (!sheet.classList.contains('open')) return;
+      displayedRecords = [];
       $('#sheet-backdrop').classList.remove('open');
       sheet.classList.remove('open');
       $$('.app-scroll, .home-top-bar, .bottom-nav').forEach(el => { el.inert = false; });
@@ -1627,25 +1715,27 @@ function esc(v) {
       openSheet('התראות ומעקב ביקורות', 'מעקב מקומי בזמן אמת לפי טפסי החודש', bodyHtml);
     }
 
+    let displayedRecords = [];
     function openRecordsSheet(prefix = '') {
       const allRecs = loadStore('records', [], ['ec-preview-records']);
       const list = allRecs.filter(r => String(r.id || '').startsWith(prefix));
+      displayedRecords = list;
       const bodyHtml = list.length
         ? `<div class="entries-card">${list.map((r, i) =>
             makeEntryRow(
               stripHtml(formById(r.id)?.tab || r.id),
               `${r.tech} · ${new Date(r.savedAt).toLocaleString('he-IL')}`,
               'printer',
-              `printSavedRecord('${esc(prefix)}', ${i})`
+              `printSavedRecord(${i})`
             )
           ).join('')}</div>`
         : `<div class="empty-state">אין טפסים חתומים שמורים במכשיר</div>`;
       openSheet('היסטוריית ביקורות', 'עותקים מקומיים · לחץ להדפסה או שמירת PDF', bodyHtml);
     }
 
-    function printSavedRecord(prefix, idx) {
-      const list = loadStore('records', [], ['ec-preview-records']).filter(r => String(r.id || '').startsWith(prefix));
-      if (list[idx]) printInspectionForm(list[idx].id, list[idx]);
+    function printSavedRecord(idx) {
+      const record = displayedRecords[idx];
+      if (record) printInspectionForm(record.id, record);
     }
 
     function renderFaultRowsHtml(q) {
@@ -1918,7 +2008,70 @@ function esc(v) {
       refreshIcons();
     }
 
+    function syncWorkspace(key = null) {
+      const changed = name => !key || key === 'electrocore_' + name;
+      const active = state.activeView === 'inspections' && state.activeInspId;
+      const techChanged = changed('active_tech') && state.activeTech !== readTech();
+      if (changed('theme') || changed('theme_auto')) {
+        state.autoTheme = loadStore('theme_auto', true, ['ec-preview-auto']);
+        applyTheme(state.autoTheme ? (systemDarkQuery.matches ? 'dark' : 'light') :
+          loadStore('theme', 'light', ['mobile_v3_theme']), true, false);
+      }
+      if (techChanged) {
+        if ($('#large-sign')) closeSheet();
+        state.activeTech = readTech();
+        renderTechSwitcher();
+        showToast(copy.techSynced);
+      }
+      if (changed('favorites')) {
+        state.favorites = loadStore('favorites', [], ['ec-preview-favorites']);
+        if (state.activeView === 'team') renderTeamView();
+      }
+      if (changed('queries')) state.searchQueries = loadStore('queries', [], ['ec-preview-queries']);
+      if (changed('recent')) state.recentItems = loadStore('recent', [], ['ec-preview-recent']);
+      if (changed('records')) state.savedInspections = getLatestRecordsForCurrentMonth();
+      if (changed('drafts') || techChanged) {
+        const drafts = readDrafts();
+        // Remote writes for other forms must never replace the editor's live object.
+        if (active && editor.owns(active) && state.inspDrafts[active]) {
+          drafts[active] = state.inspDrafts[active];
+          if (techChanged) clearSignature(drafts[active]);
+        }
+        state.inspDrafts = drafts;
+      }
+      if (changed('drafts') || changed('records') || techChanged) {
+        updateAlertBellDot();
+        if (state.activeView === 'inspections' && (!active || !editor.owns(active) || techChanged)) {
+          renderInspectionsView();
+        }
+      }
+      if (state.activeView === 'home' && (changed('drafts') || changed('records') || changed('recent') || techChanged)) {
+        renderHomeView();
+      }
+      if ($('#bottom-sheet.open #pwa-status') && (techChanged || changed('theme') || changed('theme_auto'))) {
+        openProfileSheet();
+      }
+      refreshIcons();
+    }
+
     function initEvents() {
+      const storageChanged = event => {
+        if (event.storageArea === localStorage && (!event.key || event.key.startsWith('electrocore_'))) {
+          syncWorkspace(event.key);
+        }
+      };
+      const suspend = () => editor.select(null);
+      const resume = event => {
+        if (event.persisted) syncWorkspace();
+      };
+      window.addEventListener('storage', storageChanged);
+      window.addEventListener('pagehide', suspend);
+      window.addEventListener('pageshow', resume);
+      cleanups.push(() => {
+        window.removeEventListener('storage', storageChanged);
+        window.removeEventListener('pagehide', suspend);
+        window.removeEventListener('pageshow', resume);
+      });
       // Profile & Alerts
       $('#home-avatar').addEventListener('click', openProfileSheet);
       $('#btn-alerts').addEventListener('click', openAlertsSheet);
@@ -1970,7 +2123,7 @@ function esc(v) {
           $('#home-main-content').prepend(box);
           $('#clear-q-hist').addEventListener('click', () => {
             state.searchQueries = [];
-            saveStore('queries', []);
+            void commitLocal(() => saveStore('queries', []));
             box.remove();
           });
           refreshIcons();
@@ -1979,8 +2132,11 @@ function esc(v) {
       globalSearch.addEventListener('blur', () => {
         const q = globalSearch.value.trim();
         if (q) {
-          state.searchQueries = [q, ...state.searchQueries.filter(x => x !== q)].slice(0, 3);
-          saveStore('queries', state.searchQueries);
+          void commitLocal(() => {
+            const previous = loadStore('queries', [], ['ec-preview-queries']);
+            state.searchQueries = [q, ...previous.filter(x => x !== q)].slice(0, 3);
+            return saveStore('queries', state.searchQueries);
+          });
         }
       });
       applySavedQuery = idx => {
@@ -2238,8 +2394,8 @@ function esc(v) {
     }
 
     // Boot
-    if (state.autoTheme) applyTheme(systemDarkQuery.matches ? 'dark' : 'light', true);
-    else applyTheme(state.theme, true);
+    if (state.autoTheme) applyTheme(systemDarkQuery.matches ? 'dark' : 'light', true, false);
+    else applyTheme(state.theme, true, false);
 
     initEvents();
     openLinkedView();

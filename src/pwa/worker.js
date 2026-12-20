@@ -3,6 +3,12 @@ const prefix = 'electrocore-app-';
 const cacheName = prefix + VERSION;
 const routes = new Set(['/', '/index.html', '/mobile', '/mobile/']);
 
+self.addEventListener('message', event => {
+  if (event.data === 'electrocore:version') {
+    event.source?.postMessage({ type: 'electrocore:version', version: VERSION });
+  }
+});
+
 // Keep the previous worker active until all of its windows close.
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>

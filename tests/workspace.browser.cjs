@@ -43,9 +43,10 @@ async function check() {
       const box = await canvas.boundingBox();
       await page.mouse.move(box.x + 20, box.y + 20, { steps: 5 });
       await page.mouse.up();
-      assert.ok(await page.evaluate(() => Object.values(JSON.parse(localStorage.electrocore_drafts)).some(d => d.sig)));
+      await page.waitForFunction(() => Object.values(JSON.parse(localStorage.electrocore_drafts || '{}')).some(d => d.sig));
     };
     const verifyUnsigned = async () => {
+      await page.waitForFunction(() => Object.values(JSON.parse(localStorage.electrocore_drafts)).every(d => !d.sig));
       assert.equal(await canvas.evaluate(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(Boolean)), false);
       await click('#insp-print-btn');
       assert.equal(await page.locator('#a4-sheet img').count(), 0);
@@ -73,6 +74,7 @@ async function check() {
     await page.locator('.check-item[aria-checked=false]').evaluateAll(rows => rows.forEach(row => row.click()));
     await sign();
     await click('#insp-save-btn');
+    await page.waitForFunction(() => !!localStorage.electrocore_records);
     assert.ok(await page.evaluate(() => {
       const record = JSON.parse(localStorage.electrocore_records)[0];
       return record.sig && record.tech === JSON.parse(localStorage.electrocore_active_tech);
