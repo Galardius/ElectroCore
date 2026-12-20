@@ -15,6 +15,35 @@ const loadInspection = () =>
   import('../features/inspection/InspectionPage').then((m) => ({ default: m.InspectionPage }));
 const loadMaintenance = () =>
   import('../features/maintenance/MaintenancePage').then((m) => ({ default: m.MaintenancePage }));
+const MobileApp = lazy(() => import('../mobile/MobileApp'));
+
+const MOBILE_MEDIA_QUERY = '(max-width: 768px)';
+const FORCE_DESKTOP_KEY = 'ec-force-desktop';
+
+function isMobilePath(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.pathname === '/mobile' || window.location.pathname.startsWith('/mobile/');
+}
+
+function getInitialMobileMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (isMobilePath()) {
+    try {
+      window.sessionStorage.removeItem(FORCE_DESKTOP_KEY);
+    } catch {
+      /* ignored */
+    }
+    return true;
+  }
+  try {
+    if (window.sessionStorage.getItem(FORCE_DESKTOP_KEY) === '1') {
+      return false;
+    }
+  } catch {
+    /* ignored */
+  }
+  return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+}
 
 const ContactsPage = lazy(loadContacts);
 const EquipmentPage = lazy(loadEquipment);
@@ -75,9 +104,30 @@ function buildHash(route: RouteId, params?: { q?: string; tpl?: string }): strin
   return `#/${route}${qs ? `?${qs}` : ''}`;
 }
 
+type NavDirection = 'none' | 'forward' | 'backward';
+
+const ROUTE_INDEX_MAP = new Map<RouteId, number>(
+  PRIMARY_NAV_ITEMS.map((item, index) => [item.id, index]),
+);
+
+function getNavDirection(fromRoute: RouteId, toRoute: RouteId): NavDirection {
+  if (fromRoute === toRoute) return 'none';
+  const fromIdx = ROUTE_INDEX_MAP.get(fromRoute) ?? 0;
+  const toIdx = ROUTE_INDEX_MAP.get(toRoute) ?? 0;
+  return toIdx > fromIdx ? 'forward' : 'backward';
+}
+
 export function App() {
+  const [isMobileView, setIsMobileView] = useState<boolean>(getInitialMobileMode);
   const [initialLocation] = useState<ParsedRouteState>(parseHashLocation);
-  const [activeRoute, setActiveRoute] = useState<RouteId>(initialLocation.route);
+  const [routeState, setRouteState] = useState<{
+    route: RouteId;
+    direction: NavDirection;
+  }>(() => ({
+    route: initialLocation.route,
+    direction: 'none',
+  }));
+  const activeRoute = routeState.route;
   const [inspectionTemplateId, setInspectionTemplateId] = useState<string | undefined>(
     initialLocation.route === 'inspection' ? initialLocation.templateId : undefined,
   );
@@ -93,9 +143,45 @@ export function App() {
   );
 
   useEffect(() => {
+    const mq = window.matchMedia(MOBILE_MEDIA_QUERY);
+    const handleViewportChange = (e: MediaQueryListEvent) => {
+      if (isMobilePath()) {
+        setIsMobileView(true);
+        return;
+      }
+      try {
+        if (window.sessionStorage.getItem(FORCE_DESKTOP_KEY) === '1') {
+          return;
+        }
+      } catch {
+        /* ignored */
+      }
+      setIsMobileView(e.matches);
+    };
+
+    mq.addEventListener('change', handleViewportChange);
+    return () => mq.removeEventListener('change', handleViewportChange);
+  }, []);
+
+  const handleSwitchToDesktop = useCallback(() => {
+    try {
+      window.sessionStorage.setItem(FORCE_DESKTOP_KEY, '1');
+    } catch {
+      /* ignored */
+    }
+    if (isMobilePath()) {
+      window.history.replaceState(null, '', '/');
+    }
+    setIsMobileView(false);
+  }, []);
+
+  useEffect(() => {
     const syncFromHash = () => {
       const next = parseHashLocation();
-      setActiveRoute(next.route);
+      setRouteState((prev) => ({
+        route: next.route,
+        direction: getNavDirection(prev.route, next.route),
+      }));
       if (next.route === 'equipment') {
         setEquipmentQuery(next.query);
       } else if (next.route === 'guides') {
@@ -113,8 +199,10 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [activeRoute]);
+    if (!isMobileView) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [activeRoute, isMobileView]);
 
   const handlePrefetchRoute = useCallback((route: RouteId) => {
     ROUTE_PREFETCHERS[route]?.();
@@ -129,7 +217,10 @@ export function App() {
     } else if (route === 'contacts') {
       setContactsQuery(normalizedQuery);
     }
-    setActiveRoute(route);
+    setRouteState((prev) => ({
+      route,
+      direction: getNavDirection(prev.route, route),
+    }));
 
     const nextHash = buildHash(route, { q: normalizedQuery });
     if (window.location.hash !== nextHash) {
@@ -140,13 +231,24 @@ export function App() {
   const handleOpenInspection = useCallback((templateId: string) => {
     setInspectionTemplateId(templateId);
     setInspectionKey((prev) => prev + 1);
-    setActiveRoute('inspection');
+    setRouteState((prev) => ({
+      route: 'inspection',
+      direction: getNavDirection(prev.route, 'inspection'),
+    }));
 
     const nextHash = buildHash('inspection', { tpl: templateId });
     if (window.location.hash !== nextHash) {
       window.location.hash = nextHash;
     }
   }, []);
+
+  if (isMobileView) {
+    return (
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <MobileApp onSwitchToDesktop={handleSwitchToDesktop} />
+      </Suspense>
+    );
+  }
 
   const renderContent = () => {
     switch (activeRoute) {
@@ -190,7 +292,11 @@ export function App() {
       navItems={PRIMARY_NAV_ITEMS}
     >
       <Suspense fallback={<RouteLoadingFallback />}>
-        <div key={activeRoute} className="route-stage">
+        <div
+          key={activeRoute}
+          className="route-stage"
+          data-nav-dir={routeState.direction}
+        >
           {renderContent()}
         </div>
       </Suspense>

@@ -204,8 +204,9 @@ body {
   box-shadow: var(--neu-raised-sm);
   pointer-events: none;
   transition:
-    transform 220ms var(--ease-tactile),
-    width 220ms var(--ease-tactile),
+    transform 280ms var(--ease-tactile),
+    width 280ms var(--ease-tactile),
+    height 280ms var(--ease-tactile),
     opacity var(--dur-fast) ease;
 }
 
@@ -487,14 +488,14 @@ body {
   transform: translateY(0);
 }
 
-/* Touch layout (<=1100px): 16px inputs prevent iOS zoom; 44px tap targets; toast clears dock */
+/* Touch layout (<=1100px): 16px inputs prevent iOS zoom; 44px tap targets */
 @media (max-width: 1100px) {
   .f-input,
   input,
   select,
   textarea {
     font-size: 16px;
-    scroll-margin-bottom: calc(var(--dock-height) + 32px + env(safe-area-inset-bottom, 0px));
+    scroll-margin-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
   }
 
   .sig-well {
@@ -525,7 +526,7 @@ body {
   }
 
   .toast {
-    bottom: calc(var(--dock-height) + 22px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     inset-inline: 14px;
   }
 }
@@ -549,11 +550,33 @@ a:focus-visible,
 @keyframes route-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+  }
+}
+
+@keyframes route-enter-forward {
+  from {
+    opacity: 0;
+    transform: translate3d(-22px, 4px, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes route-enter-backward {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 4px, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -564,7 +587,7 @@ a:focus-visible,
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -589,7 +612,15 @@ a:focus-visible,
 }
 
 .route-stage {
-  animation: route-enter var(--dur-base) var(--ease-tactile) both;
+  animation: route-enter 260ms var(--ease-tactile) backwards;
+}
+
+.route-stage[data-nav-dir="forward"] {
+  animation-name: route-enter-forward;
+}
+
+.route-stage[data-nav-dir="backward"] {
+  animation-name: route-enter-backward;
 }
 
 .route-skeleton {

@@ -6,7 +6,6 @@ import type {
   RouteId,
   ThemeMode,
 } from '../domain/types';
-import { MobileBottomNav } from './MobileBottomNav';
 import { useSlidingPill } from './useSlidingPill';
 
 const THEME_STORAGE_KEY = 'ec-theme';
@@ -164,7 +163,6 @@ export function AppShell({
           )}
 
           <div className="header-actions">
-
             <div ref={pickerRef} className="accent-picker-wrap">
               <button
                 type="button"
@@ -246,14 +244,6 @@ export function AppShell({
           uiText.brand.footer
         )}
       </footer>
-
-      {navItems.length > 0 && (
-        <MobileBottomNav
-          items={navItems}
-          activeRoute={activeRoute}
-          onNavigate={onNavigate}
-        />
-      )}
     </>
   );
 }

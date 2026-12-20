@@ -18,23 +18,31 @@ export const DOMAIN_FILTER_OPTIONS: DomainFilterOption[] = [
 
 const SCHEDULE_GROUP_TO_DOMAIN: Record<string, Exclude<DomainFilterId, 'all'>> = {
   'אוטוקלבים': 'sterilization',
-  MIELE: 'sterilization',
+  'מכונות שטיפה MIELE': 'sterilization',
   'ארונות ייבוש': 'sterilization',
   'שוטפי סירים': 'kitchen',
   'ציוד מטבח': 'kitchen',
   'עגלות חימום': 'kitchen',
-  'משאבות מים': 'infrastructure',
+  'משאבות מים חמים': 'infrastructure',
   'מדחסי אוויר': 'infrastructure',
   'מעליות': 'infrastructure',
   'מיטות חשמליות': 'departments',
-  'מנופים': 'departments',
+  'מנופי הרמת אדם': 'departments',
   'טרמינלים': 'departments',
 };
 
 export const GROUP_TO_TEMPLATE_ID: Record<string, string> = {
-  'אוטוקלבים': 'autoclave-11',
-  'משאבות מים': 'hotwater-p1-p2',
-  MIELE: 'washer-pg85',
+  'אוטוקלבים': 'autoclave-m',
+  'מכונות שטיפה MIELE': 'miele-q',
+  'ארונות ייבוש': 'dryers',
+  'שוטפי סירים': 'bedpan',
+  'ציוד מטבח': 'kitchen',
+  'עגלות חימום': 'heating-carts',
+  'טרמינלים': 'terminals',
+  'משאבות מים חמים': 'pumps',
+  'מדחסי אוויר': 'compressors',
+  'מיטות חשמליות': 'beds',
+  'מנופי הרמת אדם': 'hoists',
 };
 
 /** Maps a schedule row group name to one of the 4 operational domains. */
