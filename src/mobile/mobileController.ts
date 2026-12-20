@@ -265,13 +265,55 @@ function esc(v) {
     /* ============================================================
        HOME DASHBOARD RENDERER
        ============================================================ */
+    let homeSelectedWeek = Math.min(4, Math.ceil(new Date().getDate() / 7));
+
+    function renderHomeWeekDetail(month: number) {
+      const wrap = $('#home-week-detail');
+      if (!wrap) return;
+      const now = new Date();
+      const currWeek = Math.min(4, Math.ceil(now.getDate() / 7));
+      const weekTasks = SCHEDULE_ITEMS.filter(x => x.month === month && x.weeks.includes(homeSelectedWeek));
+      const isNow = month === now.getMonth() && homeSelectedWeek === currWeek;
+
+      wrap.innerHTML = `
+        <div class="home-section-head">
+          <h2 class="section-title">טיפולי שבוע ${homeSelectedWeek} · ${MONTHS_ALL[month].name}${isNow ? ' <span class="home-now-tag">השבוע</span>' : ''}</h2>
+          <button type="button" class="home-link-btn" onclick="window.__ecMob.jumpToCurrentMonthSchedule()">
+            ללוח המלא <i data-lucide="arrow-left" style="width:14px;height:14px"></i>
+          </button>
+        </div>
+        <div class="home-week-tasks">
+          ${weekTasks.length ? weekTasks.map(it => {
+            const fq = FREQ_LABELS[it.freq] || { label: 'תחזוקה', cls: 'm' };
+            return `
+              <button type="button" class="home-week-task-row" data-home-task="${it.id}">
+                <span class="home-task-badge chip-${it.freq}">${esc(fq.label)}</span>
+                <span class="home-task-text">
+                  <span class="home-task-title">${esc(SHORT_GROUP_LABEL[it.group] || it.group)}</span>
+                  <span class="home-task-sub">${esc(it.title)}${it.assignee ? ` · ${esc(it.assignee)}` : ''}</span>
+                </span>
+                <i data-lucide="chevron-left" class="entry-chev" style="width:18px;height:18px"></i>
+              </button>
+            `;
+          }).join('') : `<div class="home-week-empty">אין טיפולים מתוכננים לשבוע זה</div>`}
+        </div>
+      `;
+
+      wrap.querySelectorAll('[data-home-task]').forEach(btn => {
+        btn.addEventListener('click', () => openTaskSheet((btn as HTMLElement).dataset.homeTask));
+      });
+      refreshIcons();
+    }
+
     function renderHomeView() {
       const now = new Date();
+      const monthIdx = now.getMonth();
       $('#home-date').textContent = now.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
       updateAlertBellDot();
 
       const due = getDueFormIdsForCurrentMonth();
       const done = due.filter(id => !!state.savedInspections[id]).length;
+      const pct = due.length ? Math.round((done / due.length) * 100) : 0;
 
       const activeDrafts = Object.entries(state.inspDrafts)
         .filter(([id, d]) => d && d.time && formById(id))
@@ -289,10 +331,10 @@ function esc(v) {
       }).filter(Boolean);
 
       const quickItems = [
-        ['qa-1', 'scan-barcode', 'סריקת ציוד', 'startBarcodeScanner()'],
-        ['qa-2', 'clipboard-plus', 'ביקורת חדשה', 'openNewInspection()'],
-        ['qa-3', 'book-open', 'ספר תקלות', 'openFaultListSheet()'],
-        ['qa-4', 'library-big', 'מדריכים', 'openGuidesSheet()']
+        ['qa-1', 'scan-barcode', 'סריקת ציוד', 'ברקוד או חיפוש', 'startBarcodeScanner()'],
+        ['qa-2', 'clipboard-plus', 'ביקורת חדשה', `${MASTER_FORMS.length} טפסי ביקורת`, 'openNewInspection()'],
+        ['qa-3', 'book-open', 'ספר תקלות', `${FAULT_BOOK.length} פתרונות`, 'openFaultListSheet()'],
+        ['qa-4', 'library-big', 'מדריכים', `${HELP_GUIDES.length} מדריכי עבודה`, 'openGuidesSheet()']
       ];
 
       $('#home-main-content').innerHTML = `
@@ -310,9 +352,10 @@ function esc(v) {
 
         <div class="home-overview">
         <button type="button" class="hero-banner" onclick="window.__ecMob.jumpToCurrentMonthSchedule()">
-          <span class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>${MONTHS_ALL[now.getMonth()].name} ${now.getFullYear()}</span>
+          <span class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>${MONTHS_ALL[monthIdx].name} ${now.getFullYear()}</span>
           <strong class="hero-title">ביקורות החודש</strong>
-          <span class="hero-count"><span class="ltr">${done} / ${due.length}</span> טפסים נחתמו במכשיר</span>
+          <span class="hero-count">${done} מתוך ${due.length} טפסים נחתמו במכשיר</span>
+          <span class="hero-progress" aria-hidden="true"><span style="width:${pct}%"></span></span>
           <span class="hero-cta">ללוח הטיפולים <i data-lucide="arrow-left" style="width:16px;height:16px"></i></span>
           <svg viewBox="0 0 160 145" fill="none" aria-hidden="true">
             <defs>
@@ -337,10 +380,13 @@ function esc(v) {
         <div class="home-shortcuts">
         <h2 class="section-title">פעולות מהירות</h2>
         <div class="quick-grid">
-          ${quickItems.map(([cls, ic, label, fn]) => `
+          ${quickItems.map(([cls, ic, label, sub, fn]) => `
             <button type="button" class="quick-btn ${cls}" onclick="${qualifyInlineCode(fn)}">
               <span class="quick-icon"><i data-lucide="${ic}" style="width:20px;height:20px"></i></span>
-              <span>${label}</span>
+              <span class="quick-text">
+                <span class="quick-label">${label}</span>
+                <span class="quick-sub">${sub}</span>
+              </span>
             </button>
           `).join('')}
         </div>
@@ -348,18 +394,38 @@ function esc(v) {
         </div>
 
         <section class="home-schedule">
-          <h2 class="section-title">${copy.monthOverview} · ${MONTHS_ALL[now.getMonth()].name}</h2>
+          <h2 class="section-title">${copy.monthOverview} · ${MONTHS_ALL[monthIdx].name}</h2>
           <div id="home-weeks"></div>
         </section>
-        <h2 class="section-title">${recentRows.length ? 'נפתחו לאחרונה' : 'גישה ישירה'}</h2>
-        <div class="entries-card">
-          ${recentRows.length ? recentRows.join('') : (
-            makeEntryRow('אוטוקלב Tuttnauer מס׳ 11', 'אספקה סטרילית · סידורי 17120550', 'box', "openEquipmentCardByBarcode('17120550')") +
-            makeEntryRow('טפסים חתומים', 'היסטוריה שמורה במכשיר זה', 'history', 'openRecordsSheet()')
-          )}
+
+        <div class="home-lower-grid">
+          <section id="home-week-detail" class="home-week-detail"></section>
+          <section class="home-recent-col">
+            <h2 class="section-title">${recentRows.length ? 'נפתחו לאחרונה' : 'גישה ישירה'}</h2>
+            <div class="entries-card">
+              ${recentRows.length ? recentRows.join('') : (
+                makeEntryRow('אוטוקלב Tuttnauer מס׳ 11', 'אספקה סטרילית · סידורי 17120550', 'box', "openEquipmentCardByBarcode('17120550')") +
+                makeEntryRow('טפסים חתומים', 'היסטוריה שמורה במכשיר זה', 'history', 'openRecordsSheet()')
+              )}
+            </div>
+          </section>
         </div>
       `;
-      renderWeeks($('#home-weeks'), now.getMonth(), false);
+      const weeksEl = $('#home-weeks');
+      renderWeeks(weeksEl, monthIdx, false);
+      if (weeksEl) {
+        weeksEl.querySelectorAll('.m-week-row').forEach((row, idx) => {
+          const wNum = idx + 1;
+          row.classList.toggle('is-selected', wNum === homeSelectedWeek);
+          row.addEventListener('click', (ev) => {
+            if ((ev.target as HTMLElement).closest('[data-open-task]')) return;
+            homeSelectedWeek = wNum;
+            weeksEl.querySelectorAll('.m-week-row').forEach((r, i) => r.classList.toggle('is-selected', i + 1 === homeSelectedWeek));
+            renderHomeWeekDetail(monthIdx);
+          });
+        });
+      }
+      renderHomeWeekDetail(monthIdx);
     }
 
     /* ============================================================

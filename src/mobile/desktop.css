@@ -1,3 +1,17 @@
+/* Keep desktop-only additions hidden on mobile so the phone layout stays unchanged. */
+.quick-sub,
+.home-week-detail {
+  display: none;
+}
+
+.quick-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: start;
+}
+
 /* The same controls stay mounted as the workspace changes width. */
 @media screen and (min-width: 769px) {
   .ec-mobile-root {
@@ -7,6 +21,11 @@
   }
 
   .ec-mobile-root[data-mobile-theme="dark"] { color-scheme: dark; }
+
+  .avatar-btn {
+    font-size: 20px;
+    line-height: 1;
+  }
 
   .home-top-bar {
     flex: none;
@@ -73,18 +92,45 @@
     gap: clamp(20px, 3vw, 40px);
   }
 
-  .hero-banner { padding: clamp(22px, 2.5vw, 36px); justify-content: center; }
-  .hero-banner > svg { left: 3%; width: 42%; }
+  .hero-banner { padding: clamp(22px, 2.5vw, 34px); justify-content: center; }
+  .hero-banner > svg { left: 3%; width: 34%; }
   .hero-title { font-size: clamp(24px, 2.3vw, 32px); }
   .hero-count, .hero-cta { font-size: 16px; }
-  .hero-cta { margin-top: 24px; min-height: 42px; padding-inline: 18px; }
+  .hero-progress {
+    display: block;
+    width: min(240px, 52%);
+    height: 7px;
+    margin-top: 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-progress > span {
+    display: block;
+    height: 100%;
+    min-width: 0;
+    border-radius: inherit;
+    background: #a5ffeb;
+    transition: width var(--dur-base) var(--ease);
+  }
+  .hero-cta { margin-top: 20px; min-height: 42px; padding-inline: 18px; }
   .hero-banner:hover .hero-cta { background: white; }
   .section-title { font-size: 19px; margin: 28px 0 12px; }
   .home-shortcuts { display: flex; flex-direction: column; }
   .home-shortcuts .section-title { margin-top: 0; }
   .quick-grid { flex: 1; gap: 14px; }
-  .quick-btn { font-size: 16px; padding: 16px; gap: 12px; }
-  .quick-icon { width: 44px; height: 44px; }
+  .quick-btn { font-size: 16px; padding: 16px 20px; gap: 14px; justify-content: flex-start; }
+  .quick-label { font-weight: 700; line-height: 1.25; }
+  .quick-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .quick-icon { width: 46px; height: 46px; }
 
   #view-home .entries-card, .insp-list-card, #mw-monthly-body {
     display: grid;
@@ -220,10 +266,136 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
+    cursor: pointer;
+    transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-fast);
   }
-  #home-weeks .mw-current-week {
+  #home-weeks .m-week-row:hover {
+    border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  }
+  #home-weeks .mw-current-week,
+  #home-weeks .m-week-row.is-selected {
     border-color: var(--primary);
     background: linear-gradient(var(--primary-soft), var(--primary-soft)), var(--surface);
+  }
+  #home-weeks .m-week-row.is-selected {
+    box-shadow: 0 0 0 1px var(--primary), var(--shadow-card);
+  }
+  .home-lower-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+    gap: 24px;
+    align-items: start;
+    margin-top: 28px;
+  }
+  .home-week-detail {
+    display: block;
+    min-width: 0;
+  }
+  .home-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .home-lower-grid .section-title {
+    margin: 0;
+  }
+  .home-recent-col .section-title {
+    margin: 0 0 12px;
+  }
+  .home-now-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    margin-inline-start: 6px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    vertical-align: middle;
+  }
+  .home-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--dur-fast), color var(--dur-fast);
+  }
+  .home-link-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .home-week-tasks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .home-week-task-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+  }
+  .home-week-task-row:hover {
+    border-color: var(--primary);
+    background: var(--surface-hover);
+  }
+  .home-task-badge {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .home-task-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
+  }
+  .home-task-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .home-task-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .home-week-empty {
+    grid-column: 1 / -1;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    border: 1px dashed var(--border);
+    color: var(--text-muted);
+    font-size: 14px;
+    text-align: center;
+  }
+  #view-home .home-recent-col .entries-card {
+    grid-template-columns: 1fr;
   }
   #home-weeks .m-week-label {
     flex-direction: row;
