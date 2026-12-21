@@ -26,6 +26,7 @@ interface SystemItem {
 
 interface TreatmentItem {
   id: string;
+  ruleKey?: string;
   systemId: string;
   systemName: string;
   location: string;
@@ -39,7 +40,44 @@ interface TreatmentItem {
   notes: string;
   checklist: string[];
   completed: boolean;
+  requiresCoordination?: boolean;
+  intervalLabel?: string;
 }
+
+interface RollingExternalRule {
+  key: string;
+  systemId: string;
+  title: string;
+  owner: string;
+  intervalMonths: number;
+  defaultYear: number;
+  defaultMonth: number; // 0..11
+  week: number;
+  notes: string;
+  checklist: string[];
+  requiresCoordination?: boolean;
+}
+
+interface VariableCompressorService {
+  year: number | null;
+  month: number | null; // 0..11
+  week: number;
+  tier: '4000' | '8000';
+  currentHours: string;
+  note: string;
+}
+
+interface StoredScheduleState {
+  completedMap: Record<string, boolean>;
+  checkedSteps: Record<string, boolean>;
+  itemNotes: Record<string, string>;
+  rollingAnchors: Record<string, { year: number; month: number }>;
+  compressorService: VariableCompressorService;
+}
+
+const STORAGE_KEY = 'electrocore_schedule_state_v1';
+const MIN_YEAR = 2026;
+const MAX_YEAR = 2036;
 
 const MONTHS_HE = [
   'ינואר',
@@ -91,7 +129,7 @@ const TYPE_ORDER: TreatmentType[] = ['monthly', 'quarterly', 'annual', 'external
 
 const SYSTEMS: SystemItem[] = [
   { id: 'autoclaves', name: 'אוטוקלבים', location: 'אספקה סטרילית', units: '3 יחידות 11, 12, 13' },
-  { id: 'pumps', name: 'משאבות', location: 'גגות אשפוז B', units: 'משאבות סחרור' },
+  { id: 'pumps', name: 'משאבות', location: 'גגות אשפוז B', units: 'משאבות סחרור מים חמים' },
   { id: 'compressors', name: 'מדחסים', location: 'בית מדחסים ראשי', units: 'מדחסי אוויר בורגיים רפואיים' },
   { id: 'miele', name: 'Miele', location: 'אספקה סטרילית', units: 'מכונות שטיפה' },
   { id: 'elevators', name: 'מעליות', location: 'כלל ביה"ח', units: 'מעליות נוסעים' },
@@ -99,12 +137,152 @@ const SYSTEMS: SystemItem[] = [
     id: 'kitchen',
     name: 'ציוד מטבח',
     location: 'מטבח',
-    units: "תנורים, סירים קיטור, מסועים, מדיחי תבניות, קוצצים, מיקסרים, קולפים, ג'קוזי",
+    units: "מיקסרים, תנורים, מדיח חלבי/בשרי, מסוע חלבי, פס חלוקה, קיצוץ/קילוף ירקות",
   },
   { id: 'beds', name: 'מיטות', location: 'מחלקות פנימיות, כירורגיה וטיפול נמרץ', units: 'מיטות אשפוז חשמליות' },
   { id: 'lifts', name: 'מנופים', location: 'שיקום, אורתופדיה וסיעוד', units: 'מנופי הרמת אדם' },
-  { id: 'terminals', name: 'טרמינלים', location: 'חדרי ניתוח ומחלקות קריטיות', units: 'עמדות וויסות גזים ואספקה' },
+  { id: 'terminals', name: 'טרמינלים', location: 'חדרי ניתוח ומחלקות קריטיות', units: 'חימום/קירור ובקרת שעות עבודה' },
 ];
+
+// Rolling external intervals calculated forward across 2026..2036 from configurable anchor dates
+const ROLLING_EXTERNAL_RULES: RollingExternalRule[] = [
+  {
+    key: 'ac-validation',
+    systemId: 'autoclaves',
+    title: 'ולידציה תרמית (11/12/13)',
+    owner: 'PK LABS',
+    intervalMonths: 14,
+    defaultYear: 2026,
+    defaultMonth: 11, // דצמבר
+    week: 3,
+    notes: 'ביצוע ולידציה מחזורית כל 14 חודשים ע"י PK LABS (יש לתאם מועד מראש).',
+    checklist: ['פריסת רשמי טמפרטורה', 'בדיקת חדירת קיטור', 'דוח ולידציה חתום'],
+    requiresCoordination: true,
+  },
+  {
+    key: 'ac-chemical',
+    systemId: 'autoclaves',
+    title: 'ניקוי כימי יסודי (11/12/13)',
+    owner: 'יניר כימיה',
+    intervalMonths: 12,
+    defaultYear: 2026,
+    defaultMonth: 10, // נובמבר
+    week: 2,
+    notes: 'ניקוי כימי להסרת משקעי אבנית בגופי חימום ובצנרת ע"י יניר כימיה כל 12 חודשים.',
+    checklist: ['שטיפה כימית במחזור מבוקר', 'ניטרול ושטיפת מים מזוקקים', 'בדיקת דגימת מים'],
+  },
+  {
+    key: 'ac-treitel',
+    systemId: 'autoclaves',
+    title: 'החלפת מסנני מים בעמודות זליון',
+    owner: 'טרייטל',
+    intervalMonths: 14,
+    defaultYear: 2026,
+    defaultMonth: 11, // דצמבר
+    week: 2,
+    notes: 'החלפת מסנני מים בעמודות זליון (מע\' טיפול במים) ע"י טרייטל כל 14 חודשים.',
+    checklist: ['החלפת סנני מים בעמודות זליון', 'בדיקת מוליכות ואיכות מים', 'אישור שירות מטרייטל'],
+    requiresCoordination: true,
+  },
+  {
+    key: 'ac-safety',
+    systemId: 'autoclaves',
+    title: 'בדיקת בטיחות — מהנדס בודק',
+    owner: 'מהנדס בודק',
+    intervalMonths: 14,
+    defaultYear: 2026,
+    defaultMonth: 11, // דצמבר
+    week: 1,
+    notes: 'בדיקת בטיחות כלי לחץ ע"י מהנדס בודק מוסמך כל 14 חודשים (דורש תיאום).',
+    checklist: ['בדיקת שסתומי ביטחון', 'בדיקת לחץ ותסקיר כלי לחץ', 'חתימה על תעודת בודק'],
+    requiresCoordination: true,
+  },
+  {
+    key: 'comp-safety',
+    systemId: 'compressors',
+    title: 'בדיקת בטיחות — מהנדס בודק',
+    owner: 'מהנדס בודק',
+    intervalMonths: 26,
+    defaultYear: 2026,
+    defaultMonth: 1, // פברואר
+    week: 2,
+    notes: 'בדיקת בטיחות תקופתית למדחסי אוויר ומכלי אגירה כל 26 חודשים ע"י מהנדס בודק.',
+    checklist: ['בדיקת מיכל לחץ ושסתומי פריקה', 'אימות בדיקות תקניות', 'הנפקת תסקיר מוסמך'],
+    requiresCoordination: true,
+  },
+  {
+    key: 'miele-yagev',
+    systemId: 'miele',
+    title: 'טיפול מונע שנתי חיצוני',
+    owner: 'חברת יגב',
+    intervalMonths: 12,
+    defaultYear: 2026,
+    defaultMonth: 8, // ספטמבר
+    week: 2,
+    notes: 'טיפול מונע חיצוני למכונות שטיפה Miele ע"י חברת יגב כל 12 חודשים.',
+    checklist: ['כיול משאבות מינון', 'בדיקת חרירים ושסתומים', 'אימות חיטוי תרמי A0'],
+  },
+  {
+    key: 'elev-monthly',
+    systemId: 'elevators',
+    title: 'בדיקת תקינות חודשית — טכנאי מוסמך',
+    owner: 'טכנאי מעליות מוסמך',
+    intervalMonths: 1,
+    defaultYear: 2026,
+    defaultMonth: 0,
+    week: 2,
+    notes: 'בדיקת תקינות חודשית ע"י טכנאי מוסמך (מרווחי סף, תאי פוטו, לוח פיקוד ותאורת חירום).',
+    checklist: ['בדיקת פוטוצל דלתות', 'בדיקת מצברי חירום', 'בדיקת לחצן אזעקה ואינטרקום'],
+  },
+  {
+    key: 'elev-safety',
+    systemId: 'elevators',
+    title: 'בדיקת בטיחות חצי-שנתית',
+    owner: 'מהנדס בודק',
+    intervalMonths: 6,
+    defaultYear: 2026,
+    defaultMonth: 1, // פברואר ואוגוסט
+    week: 3,
+    notes: 'בדיקת בטיחות חצי-שנתית ע"י מהנדס בודק מוסמך למעליות ביה"ח.',
+    checklist: ['בדיקת מערכת חירום ואינטרקום', 'בדיקת כבלים ומעצור ביטחון', 'חתימה על תעודת תסקיר'],
+    requiresCoordination: true,
+  },
+  {
+    key: 'lifts-safety',
+    systemId: 'lifts',
+    title: 'בדיקת בטיחות שנתית',
+    owner: 'מהנדס בודק',
+    intervalMonths: 12,
+    defaultYear: 2026,
+    defaultMonth: 5, // יוני
+    week: 4,
+    notes: 'בדיקת בטיחות ותסקיר עומס שנתי למנופי הרמת אדם ע"י מהנדס בודק.',
+    checklist: ['בדיקת עומס עבודה בטוח (SWL)', 'בדיקת מנגנוני נעילה', 'הנפקת תסקיר רשמי'],
+    requiresCoordination: true,
+  },
+  {
+    key: 'kitchen-safety',
+    systemId: 'kitchen',
+    title: 'בדיקת בטיחות שנתית',
+    owner: 'מהנדס בודק',
+    intervalMonths: 12,
+    defaultYear: 2026,
+    defaultMonth: 5, // יוני
+    week: 3,
+    notes: 'בדיקת בטיחות שנתית לציוד מטבח ע"י מהנדס בודק כל 12 חודשים.',
+    checklist: ['בדיקת בטיחות חשמל/לחץ', 'אישור תקינות מתקני מטבח', 'דוח בדיקה חתום'],
+    requiresCoordination: true,
+  },
+];
+
+const DEFAULT_COMPRESSOR_SERVICE: VariableCompressorService = {
+  year: null,
+  month: null,
+  week: 2,
+  tier: '4000',
+  currentHours: '',
+  note: 'מתוזמן לפי שעות עבודה בפועל — יש לתאם מול אוטומציה ירוחם.',
+};
 
 const TYPE_RANK: Record<TreatmentType, number> = {
   annual: 0,
@@ -113,11 +291,60 @@ const TYPE_RANK: Record<TreatmentType, number> = {
   monthly: 3,
 };
 
-function buildInitialTreatments(year: number): TreatmentItem[] {
+function loadScheduleState(): StoredScheduleState {
+  const empty: StoredScheduleState = {
+    completedMap: {},
+    checkedSteps: {},
+    itemNotes: {},
+    rollingAnchors: {},
+    compressorService: DEFAULT_COMPRESSOR_SERVICE,
+  };
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw) as Partial<StoredScheduleState>;
+    return {
+      completedMap: parsed.completedMap || {},
+      checkedSteps: parsed.checkedSteps || {},
+      itemNotes: parsed.itemNotes || {},
+      rollingAnchors: parsed.rollingAnchors || {},
+      compressorService: {
+        ...DEFAULT_COMPRESSOR_SERVICE,
+        ...(parsed.compressorService || {}),
+      },
+    };
+  } catch {
+    return empty;
+  }
+}
+
+function saveScheduleState(next: StoredScheduleState): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
+
+function isPastDate(year: number, month: number, week: number, ref: Date): boolean {
+  const ry = ref.getFullYear();
+  const rm = ref.getMonth();
+  const rw = Math.min(4, Math.ceil(ref.getDate() / 7));
+  return year < ry || (year === ry && (month < rm || (month === rm && week < rw)));
+}
+
+function buildAllTreatments(
+  refDate: Date,
+  rollingAnchors: Record<string, { year: number; month: number }>,
+  compressorService: VariableCompressorService,
+  completedMap: Record<string, boolean>,
+): TreatmentItem[] {
   const items: TreatmentItem[] = [];
-  let seq = 1;
+
   const push = (
+    id: string,
     systemId: string,
+    year: number,
     month: number,
     week: number,
     type: TreatmentType,
@@ -125,10 +352,12 @@ function buildInitialTreatments(year: number): TreatmentItem[] {
     owner: string,
     notes: string,
     checklist: string[],
+    extra?: { ruleKey?: string; requiresCoordination?: boolean; intervalLabel?: string },
   ) => {
     const sys = SYSTEMS.find((s) => s.id === systemId);
+    const defaultDone = !extra?.requiresCoordination && isPastDate(year, month, week, refDate);
     items.push({
-      id: `t-${year}-${seq++}`,
+      id,
       systemId,
       systemName: sys ? sys.name : systemId,
       location: sys ? sys.location : '',
@@ -141,260 +370,279 @@ function buildInitialTreatments(year: number): TreatmentItem[] {
       owner,
       notes,
       checklist,
-      completed: month < 11 ? true : month === 11 && week < 3,
+      completed: id in completedMap ? completedMap[id] : defaultDone,
+      ...extra,
     });
   };
 
-  for (let m = 0; m < 12; m++) {
-    // אוטוקלבים
-    if (m === 6) {
-      push(
-        'autoclaves',
-        m,
-        4,
-        'annual',
-        'טיפול שנתי וכיול חיישנים',
-        'צוות אלקטרו-מכניקה',
-        'כיול מדי לחץ וטמפרטורה, החלפת אטמי דלת ומלכודות קיטור.',
-        ['בדיקת אטימות תא וואקום', 'כיול PT100 ומדי לחץ', 'בדיקת שסתומי ביטחון', 'הרצת מחזור Bowie-Dick'],
-      );
-    } else if (m === 2 || m === 5 || m === 8) {
-      push(
-        'autoclaves',
-        m,
-        4,
-        'quarterly',
-        'טיפול תלת-חודשי לאוטוקלבים',
-        'צוות אלקטרו-מכניקה',
-        'ניקוי מסנני קיטור, בדיקת מערכת ואקום ושסתומי כניסה.',
-        ['ניקוי מסנני Y וקיטור', 'בדיקת משאבת ואקום', 'בדיקת מיקרוסוויץ׳ דלת', 'שטיפת אלקטרודות'],
-      );
-    } else {
-      push(
-        'autoclaves',
-        m,
-        4,
-        'monthly',
-        'טיפול חודשי מונע',
-        'צוות אלקטרו-מכניקה',
-        'בדיקה תקופתית של אוטוקלבים 11, 12 ו-13 כולל ניקוי אטמים.',
-        ['ניקוי אטם דלת ותעלת ניקוז', 'בדיקת לחץ הזנת קיטור', 'סריקת יומן תקלות', 'בדיקת מדפסת תיעוד'],
-      );
-    }
-    if (m === 10) {
-      push(
-        'autoclaves',
-        m,
-        2,
-        'external',
-        'ניקוי כימי יסודי (11/12/13)',
-        'ספק חיצוני — אביטן שירותים',
-        'ניקוי כימי להסרת משקעי אבנית בגופי חימום ובצנרת.',
-        ['שטיפה כימית במחזור מבוקר', 'ניטרול ושטיפת מים מזוקקים', 'בדיקת דגימת מים'],
-      );
-    }
-    if (m === 11) {
-      push(
-        'autoclaves',
-        m,
-        3,
-        'external',
-        'ולידציה שנתית 11/12/13',
-        'מעבדה מוסמכת — טסטליין',
-        'ביצוע ולידציה תרמית מלאה לפי תקן ISO 17665.',
-        ['פריסת רשמי טמפרטורה', 'בדיקת חדירת קיטור', 'דוח אימות חתום'],
-      );
-    }
+  // 1) Internal recurring schedules (monthly / quarterly / annual) for every year 2026..2036
+  for (let year = MIN_YEAR; year <= MAX_YEAR; year++) {
+    for (let m = 0; m < 12; m++) {
+      // אוטוקלבים
+      if (m === 6) {
+        push(
+          `ac-annual-${year}-${m}`,
+          'autoclaves',
+          year,
+          m,
+          4,
+          'annual',
+          'טיפול שנתי פנימי',
+          'צוות אלקטרו-מכניקה',
+          'החלפת פילטר אוויר, ניקוז מים ממחולל הקיטור וניקוי אלקטרודות.',
+          ['החלפת פילטר אוויר', 'ניקוז מים ממחולל הקיטור', 'ניקוי אלקטרודות'],
+          { intervalLabel: 'כל 12 חודשים' },
+        );
+      } else if (m === 2 || m === 5 || m === 8) {
+        push(
+          `ac-q-${year}-${m}`,
+          'autoclaves',
+          year,
+          m,
+          4,
+          'quarterly',
+          'טיפול תלת-חודשי לאוטוקלבים',
+          'צוות אלקטרו-מכניקה',
+          'ניקוי מסנני מים בקווי הצנרת בזמן שהאוטוקלב אינו פועל ובדיקת חיבורי צנרת.',
+          ['ניקוי מסנני המים בקווי הצנרת', 'בדיקת חיבורי צנרת והידוק למניעת דליפות'],
+          { intervalLabel: 'כל 3 חודשים' },
+        );
+      } else {
+        push(
+          `ac-m-${year}-${m}`,
+          'autoclaves',
+          year,
+          m,
+          4,
+          'monthly',
+          'טיפול חודשי מונע',
+          'צוות אלקטרו-מכניקה',
+          'בדיקת שסתום ביטחון ושימון צירים ופיני הדלת באוטוקלבים 11, 12 ו-13.',
+          ['הרמת ידית שסתום הבטיחות לפריקה', 'טיפות שמן סיכה על צירים ופיני הדלת'],
+          { intervalLabel: 'חודשי' },
+        );
+      }
 
-    // משאבות מים חמים
-    push(
-      'pumps',
-      m,
-      1,
-      'monthly',
-      'בדיקה חודשית — משאבות מים חמים',
-      'צוות אלקטרו-מכניקה',
-      'בדיקת ויברציה, נזילות באטם מכני, זרמי עבודה ולחצי יניקה/סניקה.',
-      ['בדיקת לחצי עבודה (בר)', 'מדידת זרם מנוע', 'בדיקת אטם מכני ונזילות', 'החלפה אוטומטית בין משאבות'],
-    );
-    if (m === 5 || m === 11) {
+      // משאבות מים חמים
       push(
+        `pumps-m-${year}-${m}`,
         'pumps',
+        year,
         m,
-        3,
-        'annual',
-        'טיפול מערכת ואטמים שנתי',
+        1,
+        'monthly',
+        'בדיקה חודשית — משאבות מים חמים',
         'צוות אלקטרו-מכניקה',
-        'בדיקת מיסבים, שסתומי אל-חזור ויישור צירים (Alignment).',
-        ['בדיקת חופש במיסבים', 'חיזוק ברגי בסיס', 'בדיקת שסתום אל-חזור'],
+        'בדיקת נזילות מים מהמשאבה, שימון ברזים, בדיקת מנומטר וניקוי סנן.',
+        [
+          'בדיקת נזילות מים מהמשאבה',
+          'שמן סיכה על הברזים ופתיחה/סגירה לפני ואחרי',
+          'בדיקת תקינות מנומטר',
+          'ניקוי סנן בקו מים (אם קיים)',
+        ],
+        { intervalLabel: 'חודשי' },
       );
-    }
 
-    // מדחסי אוויר
-    push(
-      'compressors',
-      m,
-      1,
-      'monthly',
-      'תחזוקה חודשית — מדחסי אוויר',
-      'צוות אלקטרו-מכניקה',
-      'בדיקת מפלס שמן, ניקוי מסנן יניקה ובדיקת מייבש אוויר.',
-      ['מפלס שמן וצבעו', 'ניקוי ראדיאטור ומסנן אוויר', 'בדיקת נקודת טל במייבש', 'ניקוז קונדנסט'],
-    );
-    if (m === 9) {
+      // מדחסי אוויר — טיפול חודשי פנימי (ירוק)
       push(
+        `comp-m-${year}-${m}`,
         'compressors',
+        year,
         m,
-        2,
-        'external',
-        'החלפת מסנני קו וכיול ספק',
-        'ספק חיצוני — קומפרסור טק',
-        'שירות 4,000 שעות כולל החלפת מפריד שמן ושסתום לחץ מינימלי.',
-        ['החלפת מפריד שמן', 'החלפת שמן סינתטי מלא', 'בדיקת איכות אוויר רפואי'],
-      );
-    }
-
-    // Miele
-    if (m === 8) {
-      push(
-        'miele',
-        m,
-        2,
-        'annual',
-        'טיפול שנתי וכיול מינונים',
-        'צוות אלקטרו-מכניקה + יגב',
-        'כיול משאבות מינון דטרגנט, בדיקת גופי חימום ובדיקת חיישני טמפרטורה.',
-        ['כיול משאבות מינון', 'בדיקת חרירי זרועות שטיפה', 'אימות חיטוי תרמי A0'],
-      );
-    } else if (m === 2 || m === 5 || m === 11) {
-      push(
-        'miele',
-        m,
-        2,
-        'quarterly',
-        'טיפול תלת-חודשי — מכונות Miele',
-        'צוות אלקטרו-מכניקה',
-        'ניקוי מסנני משאבה, בדיקת אטמי דלת וכיוון מינון כימיקלים.',
-        ['בדיקת סעפות וממטרות', 'שטיפת מסנני כניסה', 'בדיקת חיבורי מים רכים'],
-      );
-    }
-    if (m === 11) {
-      push(
-        'miele',
-        m,
-        3,
+        1,
         'monthly',
-        'החלפת מסנני אוויר ויבוש',
+        'תחזוקה חודשית — מדחסי אוויר',
         'צוות אלקטרו-מכניקה',
-        'החלפת מסנני HEPA ומסננים גסים ביחידות הייבוש של Miele.',
-        ['החלפת מסנן גס', 'בדיקת זרימת אוויר חם', 'איפוס מונה שעות'],
+        'הידוק חיבורי צנרת, ניקוי צלעות מעבה ומסנן אוויר ורישום שעות עבודה/דחיסה (לבקרת 4000/8000 שעות).',
+        [
+          'בדיקת חיבורי הצנרת והידוק למניעת דליפות',
+          'ניקוי צלעות המעבה ומסנן האוויר',
+          'רישום שעות עבודה / דחיסה',
+        ],
+        { intervalLabel: 'חודשי' },
       );
-    }
 
-    // מעליות
-    if (m === 1 || m === 7) {
-      push(
-        'elevators',
-        m,
-        3,
-        'external',
-        'בדיקת בטיחות — בודק מוסמך',
-        'בודק מעליות מוסמך (חיצוני)',
-        'בדיקת כשירות בטיחותית חצי-שנתית כנדרש בתקן למעליות בית חולים.',
-        ['בדיקת מערכת חירום ואינטרקום', 'בדיקת כבלים ומעצור ביטחון', 'חתימה על תעודת תסקיר'],
-      );
-    }
-    if (m === 11) {
-      push(
-        'elevators',
-        m,
-        2,
-        'monthly',
-        'ביקורת לוח פיקוד ודלתות',
-        'צוות אלקטרו-מכניקה',
-        'בדיקה מונעת של מרווחי סף, תאי פוטו ותאורת חירום.',
-        ['בדיקת פוטוצל דלתות', 'בדיקת מצברי חירום', 'בדיקת לחצן אזעקה'],
-      );
-    }
+      // מכונות שטיפה Miele — תלת חודשי (כתום) + שנתי פנימי נפרד (כחול)
+      if (m === 2 || m === 5 || m === 8 || m === 11) {
+        push(
+          `miele-q-${year}-${m}`,
+          'miele',
+          year,
+          m,
+          2,
+          'quarterly',
+          'טיפול תלת-חודשי — החלפת מסנן מים',
+          'צוות אלקטרו-מכניקה',
+          'החלפת מסנן מים ובדיקת תקינות בסיסית במכונות שטיפה Miele.',
+          ['החלפת מסנן מים', 'בדיקת אטמי דלת ונזילות'],
+          { intervalLabel: 'כל 3 חודשים' },
+        );
+      }
+      if (m === 8) {
+        push(
+          `miele-annual-${year}-${m}`,
+          'miele',
+          year,
+          m,
+          3,
+          'annual',
+          'טיפול שנתי פנימי — Miele',
+          'צוות אלקטרו-מכניקה',
+          'טיפול שנתי פנימי נפרד מהטיפול המונע החיצוני של חברת יגב.',
+          ['בדיקת גופי חימום וחיישנים', 'בדיקת זרועות שטיפה וממטרות', 'בדיקת ניקוז ואטימה'],
+          { intervalLabel: 'כל 12 חודשים' },
+        );
+      }
 
-    // ציוד מטבח
-    if (m === 2 || m === 5 || m === 8 || m === 11) {
-      push(
-        'kitchen',
-        m,
-        2,
-        'quarterly',
-        'טיפול תלת-חודשי — ציוד מטבח',
-        'צוות אלקטרו-מכניקה',
-        'בדיקת תנורים, סירים מקורים, מדיחי כלים מוסדיים ומערכות חימום.',
-        ['בדיקת גופי חימום ותרמוסטטים', 'ניקוי מסנני מרכך מים', 'בדיקת אטמי דלת תנורים', 'בדיקת לוח חשמל מוגן מים'],
-      );
-    }
+      // ציוד מטבח
+      if (m === 2 || m === 5 || m === 8 || m === 11) {
+        push(
+          `kitchen-q-${year}-${m}`,
+          'kitchen',
+          year,
+          m,
+          2,
+          'quarterly',
+          'טיפול תלת-חודשי — ציוד מטבח',
+          'צוות אלקטרו-מכניקה',
+          'בדיקת תקינות לציוד מטבח מוסדי ומערכות מסועים.',
+          [
+            'מיקסרים ותנורים',
+            'מדיח כלים חלבי / בשרי',
+            'מסוע חלבי ופס חלוקה',
+            'מכונת קיצוץ / קילוף ירקות',
+          ],
+          { intervalLabel: 'כל 3 חודשים' },
+        );
+      }
 
-    // מיטות חשמליות
-    if (m === 2 || m === 5 || m === 8 || m === 11) {
-      push(
-        'beds',
-        m,
-        2,
-        'quarterly',
-        'ביקורת תלת-חודשית — מיטות חשמליות',
-        'צוות אלקטרו-מכניקה',
-        'בדיקת מנועי הרמה, שלטים, מעקות, גלגלים ובולמי זעזועים.',
-        ['בדיקת בידוד חשמלי וכבלי הזנה', 'בדיקת מנגנון נעילת גלגלים', 'בדיקת כפתור CPR מהיר', 'בדיקת שלט מטופל ואחות'],
-      );
-    }
+      // מיטות חשמליות
+      if (m === 2 || m === 5 || m === 8 || m === 11) {
+        push(
+          `beds-q-${year}-${m}`,
+          'beds',
+          year,
+          m,
+          2,
+          'quarterly',
+          'ביקורת תלת-חודשית — מיטות חשמליות',
+          'צוות אלקטרו-מכניקה',
+          'בדיקת דפנות, גלגלים ומעצור והפעלה חשמלית מלאה.',
+          ['בדיקת תקינות דפנות המיטה', 'בדיקת גלגלים + מעצור', 'הפעלת המיטה החשמלית ובדיקת תקינות'],
+          { intervalLabel: 'כל 3 חודשים' },
+        );
+      }
 
-    // מנופי הרמת אדם
-    const liftWeek = m === 0 ? 3 : m === 1 ? 4 : m >= 9 ? 4 : 2;
-    push(
-      'lifts',
-      m,
-      liftWeek,
-      'monthly',
-      'טיפול חודשי — מנופי הרמת אדם',
-      'צוות אלקטרו-מכניקה',
-      'בדיקת מצברים, זרוע הרמה, רצועות ותקינות לחצן עצירת חירום.',
-      ['טעינה ומתח מצברים', 'בדיקת אבטחת וו תלייה', 'בדיקת הורדת חירום מכנית'],
-    );
-    if (m === 5 || m === 11) {
+      // מנופי הרמת אדם — חודשי (ירוק)
+      const liftWeek = m === 0 ? 3 : m === 1 ? 4 : m >= 9 ? 4 : 2;
       push(
+        `lifts-m-${year}-${m}`,
         'lifts',
+        year,
         m,
-        4,
-        'external',
-        'תסקיר בודק הרמה מוסמך',
-        'מהנדס בודק חיצוני',
-        'בדיקת עומס ובטיחות שנתית/חצי-שנתית למנופי הרמת חולה.',
-        ['בדיקת עומס עבודה בטוח (SWL)', 'בדיקת מנגנוני נעילה', 'הנפקת תסקיר רשמי'],
+        liftWeek,
+        'monthly',
+        'טיפול חודשי — מנופי הרמת אדם',
+        'צוות אלקטרו-מכניקה',
+        'בדיקת תנועת המנוף, תקינות מטען ומפסק חירום.',
+        ['בדיקת תקינות המנוף למעלה, למטה ולצדדים', 'בדיקת תקינות המטען', 'בדיקת תקינות מפסק חירום'],
+        { intervalLabel: 'חודשי' },
       );
+
+      // טרמינלים
+      if (m === 2 || m === 5 || m === 8 || m === 11) {
+        push(
+          `terminals-q-${year}-${m}`,
+          'terminals',
+          year,
+          m,
+          4,
+          'quarterly',
+          'טיפול תלת-חודשי — טרמינלים',
+          'צוות אלקטרו-מכניקה',
+          'בדיקת תקינות חימום/קירור והתאמת תוכניות עבודה לשעות בפועל.',
+          ['בדיקת תקינות חימום / קירור', 'בדיקת התאמת תוכניות עבודה (בוקר / צהריים / ערב)'],
+          { intervalLabel: 'כל 3 חודשים' },
+        );
+      }
+    }
+  }
+
+  // 2) Rolling external rules (14m / 26m / 12m / 6m / 1m) projected forward from anchor across 2026..2036
+  for (const rule of ROLLING_EXTERNAL_RULES) {
+    const anchor = rollingAnchors[rule.key] || {
+      year: rule.defaultYear,
+      month: rule.defaultMonth,
+    };
+    const startIdx = anchor.year * 12 + anchor.month;
+    const minIdx = MIN_YEAR * 12;
+    const maxIdx = MAX_YEAR * 12 + 11;
+
+    // Step backward if anchor is after MIN_YEAR so earlier years remain consistent
+    let idx = startIdx;
+    while (idx - rule.intervalMonths >= minIdx) {
+      idx -= rule.intervalMonths;
     }
 
-    // טרמינלים
-    if (m === 2 || m === 5 || m === 8 || m === 11) {
-      push(
-        'terminals',
-        m,
-        4,
-        'quarterly',
-        'טיפול תלת-חודשי — טרמינלים',
-        'צוות אלקטרו-מכניקה',
-        'בדיקת לחצי קו, חיבורי חשמל רפואי, שקעים מהירים וויזואל.',
-        ['בדיקת אטימות שקעים מהירים', 'בדיקת לחץ עבודה תקין', 'בדיקת שקעי חשמל אדומים', 'סימון ותיוג מעודכן'],
-      );
+    while (idx <= maxIdx) {
+      const y = Math.floor(idx / 12);
+      const m = idx % 12;
+      if (y >= MIN_YEAR && y <= MAX_YEAR) {
+        const id = `ext-${rule.key}-${y}-${m}`;
+        push(
+          id,
+          rule.systemId,
+          y,
+          m,
+          rule.week,
+          'external',
+          rule.title,
+          rule.owner,
+          rule.notes,
+          rule.checklist,
+          {
+            ruleKey: rule.key,
+            requiresCoordination: rule.requiresCoordination,
+            intervalLabel:
+              rule.intervalMonths === 1
+                ? 'חודשי (חיצוני)'
+                : rule.intervalMonths === 6
+                  ? 'חצי-שנתי (כל 6 חודשים)'
+                  : `כל ${rule.intervalMonths} חודשים`,
+          },
+        );
+      }
+      idx += rule.intervalMonths;
     }
-    if (m === 10) {
-      push(
-        'terminals',
-        m,
-        4,
-        'annual',
-        'בדיקת כיול שנתית לטרמינלים',
-        'צוות אלקטרו-מכניקה',
-        'כיול ווסתי לחץ ומדי ספיקה בחדרי הניתוח והאשפוז.',
-        ['כיול מדי לחץ', 'בדיקת אזעקות אזוריות', 'רישום דוח כיול'],
-      );
-    }
+  }
+
+  // 3) Manual variable compressor 4,000/8,000-hour service (placed if user assigned a date)
+  if (
+    compressorService.year !== null &&
+    compressorService.month !== null &&
+    compressorService.year >= MIN_YEAR &&
+    compressorService.year <= MAX_YEAR
+  ) {
+    const hoursLabel = compressorService.currentHours.trim()
+      ? ` (קריאה אחרונה: ${compressorService.currentHours.trim()} שעות)`
+      : '';
+    push(
+      `ext-comp-hours-${compressorService.year}-${compressorService.month}`,
+      'compressors',
+      compressorService.year,
+      compressorService.month,
+      Math.min(4, Math.max(1, compressorService.week)),
+      'external',
+      `טיפול ${compressorService.tier} שעות עבודה`,
+      'אוטומציה ירוחם',
+      `${compressorService.note}${hoursLabel}`,
+      ['החלפת מסנני אוויר ושמן', 'בדיקת מפריד שמן', 'איפוס מונה שעות ורישום קריאה'],
+      {
+        ruleKey: 'comp-hours',
+        requiresCoordination: true,
+        intervalLabel: 'לפי שעות עבודה (4000 / 8000)',
+      },
+    );
   }
 
   return items;
@@ -432,14 +680,20 @@ export default function ScheduleBoard() {
   const currentMonth = today.getMonth();
   const currentWeek = Math.min(4, Math.ceil(today.getDate() / 7));
 
+  const [stored, setStored] = useState<StoredScheduleState>(() => loadScheduleState());
   const [view, setView] = useState<BoardView>('monthly');
-  const [activeYear, setActiveYear] = useState(currentYear);
+  const [activeYear, setActiveYear] = useState(() =>
+    Math.min(MAX_YEAR, Math.max(MIN_YEAR, currentYear)),
+  );
   const [activeMonth, setActiveMonth] = useState(currentMonth);
   const [typeFilter, setTypeFilter] = useState<TreatmentType | null>(null);
   const [selectedTreatmentId, setSelectedTreatmentId] = useState<string | null>(null);
-  const [treatments, setTreatments] = useState<TreatmentItem[]>(() => buildInitialTreatments(currentYear));
-  const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
+  const [coordOpen, setCoordOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    saveScheduleState(stored);
+  }, [stored]);
 
   useEffect(() => {
     if (!toast) return;
@@ -449,38 +703,63 @@ export default function ScheduleBoard() {
 
   const showToast = (msg: string) => setToast(msg);
 
+  const treatments = useMemo(
+    () =>
+      buildAllTreatments(
+        today,
+        stored.rollingAnchors,
+        stored.compressorService,
+        stored.completedMap,
+      ),
+    [today, stored.rollingAnchors, stored.compressorService, stored.completedMap],
+  );
+
+  const canPrevMonth = activeYear > MIN_YEAR || activeMonth > 0;
+  const canNextMonth = activeYear < MAX_YEAR || activeMonth < 11;
+  const canPrevYear = activeYear > MIN_YEAR;
+  const canNextYear = activeYear < MAX_YEAR;
+
   const handlePrevMonth = () => {
+    if (!canPrevMonth) return;
     if (activeMonth === 0) {
-      const nextY = activeYear - 1;
-      setActiveYear(nextY);
+      setActiveYear((y) => Math.max(MIN_YEAR, y - 1));
       setActiveMonth(11);
-      setTreatments((prev) =>
-        prev.some((x) => x.year === nextY) ? prev : [...prev, ...buildInitialTreatments(nextY)],
-      );
     } else {
       setActiveMonth((m) => m - 1);
     }
   };
 
   const handleNextMonth = () => {
+    if (!canNextMonth) return;
     if (activeMonth === 11) {
-      const nextY = activeYear + 1;
-      setActiveYear(nextY);
+      setActiveYear((y) => Math.min(MAX_YEAR, y + 1));
       setActiveMonth(0);
-      setTreatments((prev) =>
-        prev.some((x) => x.year === nextY) ? prev : [...prev, ...buildInitialTreatments(nextY)],
-      );
     } else {
       setActiveMonth((m) => m + 1);
     }
   };
 
+  const handlePrevYear = () => {
+    if (!canPrevYear) return;
+    setActiveYear((y) => Math.max(MIN_YEAR, y - 1));
+  };
+
+  const handleNextYear = () => {
+    if (!canNextYear) return;
+    setActiveYear((y) => Math.min(MAX_YEAR, y + 1));
+  };
+
+  const handleGoCurrentYear = () => {
+    setActiveYear(Math.min(MAX_YEAR, Math.max(MIN_YEAR, currentYear)));
+  };
+
   const handleGoCurrentMonth = () => {
-    setActiveYear(currentYear);
+    setActiveYear(Math.min(MAX_YEAR, Math.max(MIN_YEAR, currentYear)));
     setActiveMonth(currentMonth);
   };
 
-  const isViewingCurrentMonth = activeYear === currentYear && activeMonth === currentMonth;
+  const isViewingCurrentYear = activeYear === currentYear;
+  const isViewingCurrentMonth = isViewingCurrentYear && activeMonth === currentMonth;
 
   const yearTreatments = useMemo(
     () => treatments.filter((t) => t.year === activeYear && (!typeFilter || t.type === typeFilter)),
@@ -524,21 +803,65 @@ export default function ScheduleBoard() {
     [treatments, selectedTreatmentId],
   );
 
+  // Rolling rules that are variable / require coordination
+  const coordRules = useMemo(
+    () => ROLLING_EXTERNAL_RULES.filter((r) => r.requiresCoordination),
+    [],
+  );
+
+  const compressorUnscheduled =
+    stored.compressorService.year === null || stored.compressorService.month === null;
+
+  const upcomingCoordCount = useMemo(() => {
+    const inActiveYear = treatments.filter(
+      (t) => t.year === activeYear && t.requiresCoordination && !t.completed,
+    ).length;
+    return inActiveYear + (compressorUnscheduled ? 1 : 0);
+  }, [treatments, activeYear, compressorUnscheduled]);
+
   const toggleTreatmentComplete = (id: string) => {
     const item = treatments.find((t) => t.id === id);
-    setTreatments((prev) => prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)));
-    if (item) {
-      showToast(
-        !item.completed
-          ? `הטיפול "${item.systemName}" סומן כהושלם`
-          : `הטיפול "${item.systemName}" הוחזר לממתין`,
-      );
-    }
+    if (!item) return;
+    const nextDone = !item.completed;
+    setStored((prev) => ({
+      ...prev,
+      completedMap: { ...prev.completedMap, [id]: nextDone },
+    }));
+    showToast(
+      nextDone
+        ? `הטיפול "${item.systemName}" סומן כהושלם`
+        : `הטיפול "${item.systemName}" הוחזר לממתין`,
+    );
   };
 
   const toggleChecklistStep = (treatmentId: string, idx: number) => {
     const key = `${treatmentId}:${idx}`;
-    setCheckedSteps((prev) => ({ ...prev, [key]: !prev[key] }));
+    setStored((prev) => ({
+      ...prev,
+      checkedSteps: { ...prev.checkedSteps, [key]: !prev.checkedSteps[key] },
+    }));
+  };
+
+  const updateItemNote = (id: string, note: string) => {
+    setStored((prev) => ({
+      ...prev,
+      itemNotes: { ...prev.itemNotes, [id]: note },
+    }));
+  };
+
+  const updateRollingAnchor = (ruleKey: string, year: number, month: number) => {
+    setStored((prev) => ({
+      ...prev,
+      rollingAnchors: { ...prev.rollingAnchors, [ruleKey]: { year, month } },
+    }));
+    showToast('תאריך העוגן עודכן והמועדים קדימה חושבו מחדש');
+  };
+
+  const updateCompressorService = (patch: Partial<VariableCompressorService>) => {
+    setStored((prev) => ({
+      ...prev,
+      compressorService: { ...prev.compressorService, ...patch },
+    }));
   };
 
   const toggleLegendFilter = (key: TreatmentType) => {
@@ -583,37 +906,214 @@ export default function ScheduleBoard() {
           </div>
         </section>
 
-        {/* Shared Minimal Legend Strip */}
-        <div className="mx-legend-bar" aria-label="מקרא סוגי טיפולים">
-          {TYPE_ORDER.map((key) => {
-            const meta = TYPE_META[key];
-            const isFiltered = typeFilter === key;
-            const isDimmed = typeFilter !== null && typeFilter !== key;
-            return (
-              <button
-                key={key}
-                type="button"
-                className={`mx-legend-item ${isFiltered ? 'is-selected' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
-                onClick={() => toggleLegendFilter(key)}
-                title={isFiltered ? 'הצג את כל הטיפולים' : `סנן לפי ${meta.label}`}
-              >
-                <span
-                  className="mx-led-dot"
-                  style={{
-                    backgroundColor: meta.colorVar,
-                    boxShadow: meta.glowVar,
-                  }}
-                />
-                <span>{meta.label}</span>
+        {/* Legend Strip + Compact Coordination Toggle */}
+        <div className="mx-toolbar-row">
+          <div className="mx-legend-bar" aria-label="מקרא סוגי טיפולים">
+            {TYPE_ORDER.map((key) => {
+              const meta = TYPE_META[key];
+              const isFiltered = typeFilter === key;
+              const isDimmed = typeFilter !== null && typeFilter !== key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={`mx-legend-item ${isFiltered ? 'is-selected' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
+                  onClick={() => toggleLegendFilter(key)}
+                  title={isFiltered ? 'הצג את כל הטיפולים' : `סנן לפי ${meta.label}`}
+                >
+                  <span
+                    className="mx-led-dot"
+                    style={{
+                      backgroundColor: meta.colorVar,
+                      boxShadow: meta.glowVar,
+                    }}
+                  />
+                  <span>{meta.label}</span>
+                </button>
+              );
+            })}
+            {typeFilter && (
+              <button type="button" className="mx-legend-reset" onClick={() => setTypeFilter(null)}>
+                נקה סינון
               </button>
-            );
-          })}
-          {typeFilter && (
-            <button type="button" className="mx-legend-reset" onClick={() => setTypeFilter(null)}>
-              נקה סינון
-            </button>
-          )}
+            )}
+          </div>
+
+          <button
+            type="button"
+            className={`mx-coord-toggle ${coordOpen ? 'is-open' : ''} ${compressorUnscheduled ? 'has-alert' : ''}`}
+            onClick={() => setCoordOpen((o) => !o)}
+            aria-expanded={coordOpen}
+          >
+            <MxIcon name="Bell" size={14} />
+            <span>
+              תיאום חיצוני / שעות עבודה
+              {upcomingCoordCount > 0 ? ` (${upcomingCoordCount})` : ''}
+            </span>
+          </button>
         </div>
+
+        {/* Collapsible External Coordination & Variable-Date Manager */}
+        {coordOpen && (
+          <section className="mx-coord-panel" aria-label="ניהול תיאום חיצוני ותאריכים משתנים">
+            <div className="mx-coord-block">
+              <div className="mx-coord-block-head">
+                <div>
+                  <strong>מדחסי אוויר — טיפול 4,000 / 8,000 שעות (אוטומציה ירוחם)</strong>
+                  <span className="mx-coord-sub">
+                    {compressorUnscheduled
+                      ? 'נדרש תיאום ידני לפי קריאת שעות עבודה בפועל'
+                      : `משובץ ידנית ל${MONTHS_HE[stored.compressorService.month!]} ${stored.compressorService.year} (שבוע ${stored.compressorService.week})`}
+                  </span>
+                </div>
+                {!compressorUnscheduled && (
+                  <button
+                    type="button"
+                    className="mx-legend-reset"
+                    onClick={() => updateCompressorService({ year: null, month: null })}
+                  >
+                    נקה שיבוץ
+                  </button>
+                )}
+              </div>
+
+              <div className="mx-coord-form">
+                <label className="mx-coord-field">
+                  <span>סוג טיפול</span>
+                  <select
+                    value={stored.compressorService.tier}
+                    onChange={(e) =>
+                      updateCompressorService({ tier: e.target.value as '4000' | '8000' })
+                    }
+                  >
+                    <option value="4000">4,000 שעות</option>
+                    <option value="8000">8,000 שעות</option>
+                  </select>
+                </label>
+
+                <label className="mx-coord-field">
+                  <span>קריאת שעות נוכחית</span>
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="למשל 3650"
+                    value={stored.compressorService.currentHours}
+                    onChange={(e) => updateCompressorService({ currentHours: e.target.value })}
+                  />
+                </label>
+
+                <label className="mx-coord-field">
+                  <span>חודש משובץ</span>
+                  <select
+                    value={stored.compressorService.month ?? ''}
+                    onChange={(e) =>
+                      updateCompressorService({
+                        month: e.target.value === '' ? null : Number(e.target.value),
+                        year:
+                          e.target.value === ''
+                            ? null
+                            : stored.compressorService.year ?? activeYear,
+                      })
+                    }
+                  >
+                    <option value="">לא משובץ (דרוש תיאום)</option>
+                    {MONTHS_HE.map((mName, idx) => (
+                      <option key={mName} value={idx}>
+                        {mName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="mx-coord-field">
+                  <span>שנה</span>
+                  <select
+                    value={stored.compressorService.year ?? ''}
+                    onChange={(e) =>
+                      updateCompressorService({
+                        year: e.target.value === '' ? null : Number(e.target.value),
+                      })
+                    }
+                  >
+                    <option value="">—</option>
+                    {Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MIN_YEAR + i).map(
+                      (y) => (
+                        <option key={y} value={y}>
+                          {y}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div className="mx-coord-block">
+              <div className="mx-coord-block-head">
+                <div>
+                  <strong>תאריכי עוגן לביקורות חיצוניות מתגלגלות (מחושב אוטומטית עד {MAX_YEAR})</strong>
+                  <span className="mx-coord-sub">
+                    עדכון חודש ושנה לכל ביקורת יחשב מחדש את כל המועדים העתידיים אוטומטית
+                  </span>
+                </div>
+              </div>
+
+              <div className="mx-anchor-grid">
+                {coordRules.map((rule) => {
+                  const anchor = stored.rollingAnchors[rule.key] || {
+                    year: rule.defaultYear,
+                    month: rule.defaultMonth,
+                  };
+                  const sys = SYSTEMS.find((s) => s.id === rule.systemId);
+                  return (
+                    <div key={rule.key} className="mx-anchor-row">
+                      <div className="mx-anchor-info">
+                        <strong>
+                          {sys ? `${sys.name} — ` : ''}
+                          {rule.title}
+                        </strong>
+                        <span>
+                          {rule.owner} · כל {rule.intervalMonths} חודשים
+                        </span>
+                      </div>
+                      <div className="mx-anchor-controls">
+                        <select
+                          aria-label={`חודש עוגן ${rule.title}`}
+                          value={anchor.month}
+                          onChange={(e) =>
+                            updateRollingAnchor(rule.key, anchor.year, Number(e.target.value))
+                          }
+                        >
+                          {MONTHS_HE.map((mName, idx) => (
+                            <option key={mName} value={idx}>
+                              {mName}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          aria-label={`שנת עוגן ${rule.title}`}
+                          value={anchor.year}
+                          onChange={(e) =>
+                            updateRollingAnchor(rule.key, Number(e.target.value), anchor.month)
+                          }
+                        >
+                          {Array.from(
+                            { length: MAX_YEAR - MIN_YEAR + 1 },
+                            (_, i) => MIN_YEAR + i,
+                          ).map((y) => (
+                            <option key={y} value={y}>
+                              {y}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* ================= VIEW 1: MONTHLY BOARD ================= */}
         {view === 'monthly' && (
@@ -638,6 +1138,7 @@ export default function ScheduleBoard() {
                   type="button"
                   className="mx-nav-arrow"
                   onClick={handlePrevMonth}
+                  disabled={!canPrevMonth}
                   aria-label="חודש קודם"
                 >
                   <MxIcon name="ChevronRight" size={18} />
@@ -652,6 +1153,7 @@ export default function ScheduleBoard() {
                   type="button"
                   className="mx-nav-arrow"
                   onClick={handleNextMonth}
+                  disabled={!canNextMonth}
                   aria-label="חודש הבא"
                 >
                   <MxIcon name="ChevronLeft" size={18} />
@@ -696,6 +1198,7 @@ export default function ScheduleBoard() {
                               type="button"
                               className={`mx-event-row ${item.completed ? 'is-done' : ''}`}
                               onClick={() => setSelectedTreatmentId(item.id)}
+                              title={`${item.systemName} — ${item.title} (${item.owner})`}
                             >
                               <span
                                 className="mx-led-dot"
@@ -705,6 +1208,11 @@ export default function ScheduleBoard() {
                                 }}
                               />
                               <span className="mx-event-system">{item.systemName}</span>
+                              {item.requiresCoordination && !item.completed && (
+                                <span className="mx-event-coord-tag" aria-label="דורש תיאום">
+                                  תיאום
+                                </span>
+                              )}
                               {item.completed && (
                                 <MxIcon
                                   name="CircleCheck"
@@ -729,10 +1237,51 @@ export default function ScheduleBoard() {
         {view === 'annual' && (
           <section className="mx-board mx-annual-board" aria-label="מפת טיפולים שנתית">
             <div className="mx-board-head mx-annual-head">
-              <div className="mx-month-label mx-year-only">
-                <span className="mx-month-name">שנת</span>
-                <span className="mx-month-year" dir="ltr">
-                  {activeYear}
+              <div className="mx-head-side">
+                {!isViewingCurrentYear ? (
+                  <button type="button" className="mx-today-btn" onClick={handleGoCurrentYear}>
+                    <MxIcon name="RotateCcw" size={14} />
+                    <span>שנה נוכחית</span>
+                  </button>
+                ) : (
+                  <span className="mx-current-pill">
+                    <span className="mx-current-led" />
+                    השנה הנוכחית
+                  </span>
+                )}
+              </div>
+
+              <div className="mx-month-nav">
+                <button
+                  type="button"
+                  className="mx-nav-arrow"
+                  onClick={handlePrevYear}
+                  disabled={!canPrevYear}
+                  aria-label="שנה קודמת"
+                >
+                  <MxIcon name="ChevronRight" size={18} />
+                </button>
+                <div className="mx-month-label mx-year-only">
+                  <span className="mx-month-name">שנת</span>
+                  <span className="mx-month-year" dir="ltr">
+                    {activeYear}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="mx-nav-arrow"
+                  onClick={handleNextYear}
+                  disabled={!canNextYear}
+                  aria-label="שנה הבאה"
+                >
+                  <MxIcon name="ChevronLeft" size={18} />
+                </button>
+              </div>
+
+              <div className="mx-head-side mx-head-meta">
+                <MxIcon name="CalendarDays" size={15} />
+                <span dir="ltr">
+                  {MIN_YEAR}–{MAX_YEAR}
                 </span>
               </div>
             </div>
@@ -780,7 +1329,7 @@ export default function ScheduleBoard() {
                                       type="button"
                                       className={`mx-matrix-dot-btn ${it.completed ? 'is-done' : ''}`}
                                       onClick={() => setSelectedTreatmentId(it.id)}
-                                      title={`${it.systemName} · ${meta.label} (שבוע ${it.week})`}
+                                      title={`${it.systemName} · ${it.title} (${it.owner}, שבוע ${it.week})`}
                                       aria-label={`${it.systemName}, ${MONTHS_HE[mIdx]}, שבוע ${it.week}, ${meta.label}`}
                                     >
                                       <span
@@ -843,6 +1392,9 @@ export default function ScheduleBoard() {
                 <span className={`mx-status-chip ${selectedTreatment.completed ? 'is-done' : ''}`}>
                   {selectedTreatment.completed ? 'הושלם' : 'מתוכנן'}
                 </span>
+                {selectedTreatment.requiresCoordination && !selectedTreatment.completed && (
+                  <span className="mx-status-chip is-coord">דורש תיאום</span>
+                )}
               </div>
               <button
                 type="button"
@@ -856,7 +1408,10 @@ export default function ScheduleBoard() {
 
             <div className="mx-modal-heading">
               <h2 id="mx-modal-title">{selectedTreatment.systemName}</h2>
-              <p>{selectedTreatment.title}</p>
+              <p>
+                {selectedTreatment.title}
+                {selectedTreatment.intervalLabel ? ` · ${selectedTreatment.intervalLabel}` : ''}
+              </p>
             </div>
 
             <div className="mx-detail-grid">
@@ -901,6 +1456,17 @@ export default function ScheduleBoard() {
               </div>
             )}
 
+            <div className="mx-modal-custom-note">
+              <label htmlFor="mx-item-note-input">הערה ידנית / תיעוד שעות עבודה ותיאום</label>
+              <textarea
+                id="mx-item-note-input"
+                rows={2}
+                placeholder="לדוגמה: תואם לתאריך..., קריאת שעות..., הערת טכנאי..."
+                value={stored.itemNotes[selectedTreatment.id] || ''}
+                onChange={(e) => updateItemNote(selectedTreatment.id, e.target.value)}
+              />
+            </div>
+
             {selectedTreatment.checklist.length > 0 && (
               <div className="mx-checklist">
                 <div className="mx-checklist-title">סעיפי ביצוע עיקריים</div>
@@ -908,7 +1474,7 @@ export default function ScheduleBoard() {
                   {selectedTreatment.checklist.map((step, idx) => {
                     const checked =
                       selectedTreatment.completed ||
-                      Boolean(checkedSteps[`${selectedTreatment.id}:${idx}`]);
+                      Boolean(stored.checkedSteps[`${selectedTreatment.id}:${idx}`]);
                     return (
                       <button
                         key={idx}
