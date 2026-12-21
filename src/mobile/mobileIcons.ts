@@ -11,6 +11,7 @@ import {
   Blend,
   BookMarked,
   BookOpenText,
+  Building2,
   CalendarDays,
   ChefHat,
   ChevronLeft,
@@ -24,16 +25,20 @@ import {
   CookingPot,
   Copy,
   Cpu,
+  createElement,
   createIcons,
   Disc3,
   Droplets,
   Elevator,
   FileClock,
+  FileText,
   Gauge,
+  Grid3x3,
   HardHat,
   Heater,
   Hospital,
   Layers3,
+  LayoutGrid,
   Mail,
   MessageCircle,
   MessageSquarePlus,
@@ -42,6 +47,7 @@ import {
   Moon,
   Phone,
   Printer,
+  RotateCcw,
   Salad,
   Save,
   ScanBarcode,
@@ -75,6 +81,7 @@ const MOBILE_ICONS = {
   Blend,
   BookMarked,
   BookOpenText,
+  Building2,
   CalendarDays,
   ChefHat,
   ChevronLeft,
@@ -92,11 +99,14 @@ const MOBILE_ICONS = {
   Droplets,
   Elevator,
   FileClock,
+  FileText,
   Gauge,
+  Grid3x3,
   HardHat,
   Heater,
   Hospital,
   Layers3,
+  LayoutGrid,
   Mail,
   MessageCircle,
   MessageSquarePlus,
@@ -105,6 +115,7 @@ const MOBILE_ICONS = {
   Moon,
   Phone,
   Printer,
+  RotateCcw,
   Salad,
   Save,
   ScanBarcode,
@@ -124,6 +135,20 @@ const MOBILE_ICONS = {
   X,
   Zap,
 };
+
+export type MobileIconName = keyof typeof MOBILE_ICONS;
+
+/** Returns an SVG markup string for a registered local Lucide icon (safe for React components). */
+export function getMobileIconSvg(name: MobileIconName, size = 18, className = ''): string {
+  const icon = MOBILE_ICONS[name];
+  const el = createElement(icon, {
+    width: size,
+    height: size,
+    'stroke-width': '1.75',
+    ...(className ? { class: className } : {}),
+  });
+  return el.outerHTML;
+}
 
 /** Renders all [data-lucide] placeholders inside the given root using tree-shaken local icons (zero-CDN). */
 export function renderMobileIcons(root?: Document | Element): void {

@@ -629,7 +629,7 @@ function esc(v) {
     }
 
     /* ============================================================
-       SCHEDULE VIEW RENDERER
+       SCHEDULE VIEW RENDERER (REPLACED BY REACT ScheduleBoard)
        ============================================================ */
     function isTaskVisible(x) {
       const matchFreq = state.schedFreqFilter === 'all' || x.freq === state.schedFreqFilter;
@@ -638,136 +638,8 @@ function esc(v) {
       return matchFreq && matchText;
     }
 
-    function renderFilterStrip() {
-      const strip = $('#rhythm-filter-strip');
-      if (!strip) return;
-      const codes = [
-        { id: 'm', label: 'חודשי' },
-        { id: 'q', label: 'תלת־חודשי' },
-        { id: 'y', label: 'שנתי' },
-        { id: 'x', label: 'חיצוני' }
-      ];
-      strip.innerHTML = codes.map(c => {
-        const active = state.schedFreqFilter === c.id;
-        const dimmed = state.schedFreqFilter !== 'all' && !active;
-        return `
-          <button type="button" class="rf-pill ${active ? 'active' : ''} ${dimmed ? 'dimmed' : ''}" data-rf="${c.id}">
-            <span class="freq-dot dot-${c.id}"></span>
-            <span>${c.label}</span>
-          </button>
-        `;
-      }).join('');
-
-      strip.querySelectorAll('[data-rf]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.schedFreqFilter = state.schedFreqFilter === btn.dataset.rf ? 'all' : btn.dataset.rf;
-          renderScheduleView();
-          refreshIcons();
-        });
-      });
-    }
-
     function renderScheduleView() {
-      $$('#sched-ym-toggle [data-ym]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.ym === state.schedBy);
-        btn.setAttribute('aria-pressed', String(btn.dataset.ym === state.schedBy));
-      });
-
-      const stepperEl = $('#sched-month-stepper');
-      const annualCard = $('#mw-annual-card');
-      const monthlyCard = $('#mw-monthly-card');
-      const now = new Date();
-      const currMonth = now.getMonth();
-
-      renderFilterStrip();
-
-      if (state.schedBy === 'annual') {
-        stepperEl.style.display = 'none';
-        annualCard.style.display = 'block';
-        monthlyCard.style.display = 'none';
-
-        const bodyEl = $('#mw-body');
-        bodyEl.innerHTML = MONTHS_ALL.map((mObj, mIdx) => {
-          const isCurrent = mIdx === currMonth;
-          const weekCells = [1, 2, 3, 4].map(w => {
-            const wTasks = SCHEDULE_ITEMS.filter(x => x.month === mIdx && x.weeks.includes(w) && isTaskVisible(x));
-            if (!wTasks.length) return `<div class="mw-cell"><span class="mw-empty-dash">·</span></div>`;
-            return `
-              <div class="mw-cell">
-                ${wTasks.map(it => `
-                  <button type="button" class="mw-chip chip-${it.freq}" data-open-task="${it.id}" title="${esc(it.group)} · ${esc(it.title)}">
-                    ${escBidi(SHORT_GROUP_LABEL[it.group] || it.group)}
-                  </button>
-                `).join('')}
-              </div>
-            `;
-          }).join('');
-
-          return `
-            <div class="mw-row ${isCurrent ? 'current-month' : ''}">
-              <button type="button" class="mw-month-btn" data-open-month="${mIdx}">${mObj.name}</button>
-              ${weekCells}
-            </div>
-          `;
-        }).join('');
-
-        bodyEl.querySelectorAll('[data-open-month]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.schedMonth = Number(btn.dataset.openMonth);
-            state.schedBy = 'monthly';
-            renderScheduleView();
-            refreshIcons();
-          });
-        });
-        bodyEl.querySelectorAll('[data-open-task]').forEach(btn => {
-          btn.addEventListener('click', () => openTaskSheet(btn.dataset.openTask));
-        });
-        return;
-      }
-
-      annualCard.style.display = 'none';
-      monthlyCard.style.display = 'block';
-      stepperEl.style.display = 'block';
-
-      const mName = MONTHS_ALL[state.schedMonth].name;
-      stepperEl.innerHTML = `
-        <div class="flat-month-stepper">
-          <button type="button" class="flat-month-btn" id="mw-prev-m" aria-label="חודש קודם">
-            <i data-lucide="chevron-right" style="width:18px;height:18px"></i>
-          </button>
-          <span class="flat-month-label">${mName} ${now.getFullYear()}</span>
-          <button type="button" class="flat-month-btn" id="mw-next-m" aria-label="חודש הבא">
-            <i data-lucide="chevron-left" style="width:18px;height:18px"></i>
-          </button>
-        </div>
-        <div class="month-pager-dots">
-          ${MONTHS_ALL.map((m, idx) => `
-            <button type="button" class="mp-dot ${idx === state.schedMonth ? 'active' : ''}" data-pick-month="${idx}" title="${idx + 1} · ${m.name}" aria-label="${idx + 1} · ${m.name}" aria-pressed="${idx === state.schedMonth}"><span class="mp-num" aria-hidden="true">${idx + 1}</span><span class="mp-short" aria-hidden="true">${m.short}</span></button>
-          `).join('')}
-        </div>
-      `;
-
-      stepperEl.querySelectorAll('[data-pick-month]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.schedMonth = Number(btn.dataset.pickMonth);
-          renderScheduleView();
-          refreshIcons();
-          stepperEl.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
-        });
-      });
-      $('#mw-prev-m').addEventListener('click', () => {
-        state.schedMonth = (state.schedMonth + 11) % 12;
-        renderScheduleView();
-        refreshIcons();
-      });
-      $('#mw-next-m').addEventListener('click', () => {
-        state.schedMonth = (state.schedMonth + 1) % 12;
-        renderScheduleView();
-        refreshIcons();
-      });
-
-      const mBody = $('#mw-monthly-body');
-      renderWeeks(mBody, state.schedMonth, true);
+      // Rendered by the dedicated React ScheduleBoard component mounted in #schedule-board-mount.
     }
 
     function renderWeeks(container, month, filtered) {
@@ -2261,49 +2133,7 @@ function esc(v) {
         try { rec.start(); } catch { activeRec = null; micBtn.classList.remove('recording'); }
       });
 
-      // Schedule controls + Unified Touch & Mouse Swipe (dx < 0 -> next month, dx > 0 -> prev month)
-      $('#btn-sched-today').addEventListener('click', jumpToCurrentMonthSchedule);
-      $$('#sched-ym-toggle [data-ym]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.schedBy = btn.dataset.ym;
-          renderScheduleView();
-          refreshIcons();
-        });
-      });
-      const schedInp = $('#sched-search-input');
-      const schedClr = $('#sched-search-clear');
-      schedInp.addEventListener('input', e => {
-        state.schedSearch = e.target.value;
-        schedClr.classList.toggle('visible', state.schedSearch.trim().length > 0);
-        renderScheduleView();
-      });
-      schedClr.addEventListener('click', () => {
-        schedInp.value = '';
-        state.schedSearch = '';
-        schedClr.classList.remove('visible');
-        renderScheduleView();
-      });
-
-      const monthCard = $('#mw-monthly-card');
-      let swipeX = 0, swipeY = 0, swiping = false;
-      const beginSwipe = (x, y) => { swipeX = x; swipeY = y; swiping = true; };
-      const endSwipe = (x, y) => {
-        if (!swiping) return;
-        swiping = false;
-        if (state.schedBy !== 'monthly') return;
-        const dx = x - swipeX;
-        const dy = Math.abs(y - swipeY);
-        if (Math.abs(dx) < 52 || dy > 48) return;
-        state.schedMonth = dx < 0 ? (state.schedMonth + 1) % 12 : (state.schedMonth + 11) % 12;
-        renderScheduleView();
-        refreshIcons();
-      };
-      monthCard.addEventListener('touchstart', e => beginSwipe(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-      monthCard.addEventListener('touchend', e => endSwipe(e.changedTouches[0].clientX, e.changedTouches[0].clientY), { passive: true });
-      monthCard.addEventListener('mousedown', e => beginSwipe(e.clientX, e.clientY));
-      const onMouseUpSwipe = e => endSwipe(e.clientX, e.clientY);
-      window.addEventListener('mouseup', onMouseUpSwipe);
-      cleanups.push(() => window.removeEventListener('mouseup', onMouseUpSwipe));
+      // Schedule view is now managed by the React ScheduleBoard component.
 
       // Inspections controls
       $('#btn-open-records').addEventListener('click', () => openRecordsSheet());
