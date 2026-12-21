@@ -4,10 +4,15 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 // Only public app resources belong in the offline cache.
 const files = (await readdir('dist', { recursive: true }))
   .map(file => file.replaceAll('\\', '/'))
-  .filter(file => /^(index\.html|manifest\.webmanifest|electrocore(-\d+)?\.(png|svg)|fonts\/.+\.woff2|assets\/.+\.(css|js))$/.test(file))
+  .filter(file => /^(index\.html|manifest\.webmanifest|electrocore(-\d+)?\.(png|svg)|fonts\/.+\.woff2|assets\/.+\.(css|js)|assets\/aistudio\/mechanix-logo-(light|dark)\.png)$/.test(file))
   .sort();
-if (!files.includes('index.html') || !files.some(file => file.endsWith('.js'))) {
-  throw new Error('Missing production app shell');
+if (
+  !files.includes('index.html') ||
+  !files.some(file => file.endsWith('.js')) ||
+  !files.includes('assets/aistudio/mechanix-logo-light.png') ||
+  !files.includes('assets/aistudio/mechanix-logo-dark.png')
+) {
+  throw new Error('Missing production app shell or splash logo assets');
 }
 
 const worker = await readFile('src/pwa/worker.js', 'utf8');

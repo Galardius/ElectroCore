@@ -16,7 +16,7 @@
     "signatureUnverified": "יש לחתום מחדש כדי לאשר את הטיוטה",
     "technicianChanged": "הטכנאי הוחלף. יש לחתום מחדש על הטיוטות",
     "monthOverview": "טיפולים לפי שבוע",
-    "install": "התקנת ElectroCore",
+    "install": "התקנת MECHANIX",
     "installHelp": "להתקנה, פתחו את תפריט הדפדפן ובחרו בהתקנת האפליקציה או בהוספה למסך הבית. ב־iPhone וב־iPad האפשרות נמצאת בתפריט השיתוף ב־Safari.",
     "offline": "אין חיבור לרשת · עבודה מקומית",
     "unavailable": "האתר אינו זמין כרגע לפתיחה ללא רשת",
@@ -27,9 +27,9 @@
     "failed": "בדיקת העדכונים נכשלה. נסו שוב כשיש חיבור לרשת."
   },
   "brand": {
-    "name": "ElectroCore",
+    "name": "MECHANIX",
     "subtitle": "אלקטרו-מכניקה · מרכז רפואי ברזילי",
-    "footer": "ElectroCore · יחידת אלקטרו-מכניקה · מרכז רפואי ברזילי"
+    "footer": "MECHANIX · יחידת אלקטרו-מכניקה · מרכז רפואי ברזילי"
   },
   "theme": {
     "toggleLabel": "החלף מצב תאורה",

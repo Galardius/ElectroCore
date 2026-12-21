@@ -4,10 +4,14 @@ Adaptive Hebrew RTL maintenance, equipment, A4 inspection forms, troubleshooting
 
 ## Commands
 
+Requires Node.js `>=22.19.0` (pinned via `.node-version`) and Bun `1.4.5` (pinned via `packageManager` in `package.json`).
+
 ```bash
-npm run dev      # Start local dev server
-npm run build    # Type-check and build production bundle
-npm run lint     # Run Oxlint
+bun install --frozen-lockfile   # Install locked dependencies (matches CI/Cloudflare)
+bun run dev                     # Start local dev server
+bun run build                   # Type-check and build production bundle + offline worker
+bun run lint                    # Run Oxlint
+bun run test                    # Run Node test suite
 ```
 
 ## Project Structure

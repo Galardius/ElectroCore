@@ -1,6 +1,6 @@
 /* ==========================================================================
    ElectroCore — Core UI Primitives & Typography Utilities
-   Uses --eh-* and --accent tokens exclusively (zero hardcoded hex values).
+   Uses semantic tokens exclusively (zero hardcoded hex values).
    ========================================================================== */
 
 *, *::before, *::after {
@@ -30,13 +30,57 @@ body {
   overflow-x: clip;
   overscroll-behavior-y: contain;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--dur-base) var(--ease-precision), color var(--dur-base) var(--ease-precision);
+}
+
+[data-theme="dark"] body {
+  letter-spacing: 0.005em;
 }
 
 @media print {
   body {
     background-image: none !important;
   }
+}
+
+/* Synchronized theme switching prevents flicker and uneven intermediate states */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke, outline-color !important;
+  transition-duration: var(--theme-dur) !important;
+  transition-timing-function: var(--theme-ease) !important;
+  transition-delay: 0ms !important;
+}
+
+/* Uniform thin theme-aware scrollbars across browsers */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: background-color var(--dur-base) var(--ease-precision);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
 }
 
 /* Typography & BiDi Isolation Helpers */
@@ -47,7 +91,8 @@ body {
 
 .font-mono {
   font-family: var(--font-mono);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
 }
 
 .tabular {
@@ -57,44 +102,49 @@ body {
 .ltr-val {
   direction: ltr;
   unicode-bidi: isolate;
-  display: inline-block;
-  vertical-align: baseline;
+  display: inline;
   font-variant-numeric: tabular-nums;
 }
 
-/* Pure Soft UI Ceramic Surfaces (Zero harsh borders) */
+/* 3-Level Precision Surface Primitives (Flat / Raised / Inset) */
+.u-flat {
+  background: var(--eh-surface-elevated);
+  border: 1px solid var(--eh-hairline);
+  box-shadow: var(--elev-flat);
+}
+
 .u-card {
   background: var(--eh-surface);
-  border: none;
-  box-shadow: var(--eh-neu-out);
+  border: 1px solid var(--eh-hairline);
+  box-shadow: var(--elev-raised);
   border-radius: var(--radius-xl);
-  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  transition: var(--transition-tactile);
 }
 
 .u-concave {
   background: var(--eh-surface);
-  border: none;
-  box-shadow: var(--eh-neu-out);
+  border: 1px solid var(--eh-hairline);
+  box-shadow: var(--elev-raised);
   transition: var(--transition-tactile);
 }
 
 .u-convex {
   background: var(--eh-button-bg);
-  border: none;
-  box-shadow: var(--eh-neu-out-sm);
+  border: 1px solid var(--eh-hairline);
+  box-shadow: var(--elev-raised-sm);
   transition: var(--transition-tactile);
 }
 
 .u-inset,
 .u-inset-sm {
   background: var(--eh-surface-in);
-  border: none;
-  box-shadow: var(--eh-neu-in);
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid var(--eh-hairline);
+  box-shadow: var(--elev-inset);
+  transition: background-color var(--dur-base) var(--ease-precision), box-shadow var(--dur-base) var(--ease-precision), border-color var(--dur-fast) var(--ease-precision);
 }
 
 .u-inset-sm {
-  box-shadow: var(--eh-neu-in-sm);
+  box-shadow: var(--elev-inset-sm);
 }
 
 /* Clean flat chip treatment for small pill badges */
@@ -102,22 +152,36 @@ body {
 .u-inset-sm[class*="-badge"],
 .u-inset-sm.guide-error-code {
   background: var(--eh-surface-elevated);
-  border: 1px solid var(--eh-border);
-  box-shadow: none;
+  border: 1px solid var(--eh-hairline);
+  box-shadow: var(--elev-flat);
 }
 
-/* Primary Action CTA (Gradient fill with soft glow) */
+/* Shared Disabled State */
+button:disabled,
+button[aria-disabled="true"],
+[role="tab"][aria-disabled="true"],
+.btn-primary:disabled,
+.btn-neu:disabled {
+  opacity: var(--state-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  filter: none;
+  transform: none;
+}
+
+/* Primary Action CTA (Gradient fill with crisp restrained LED highlight) */
 .btn-primary {
   height: 42px;
   padding: 0 20px;
   border-radius: var(--radius-md);
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   background: var(--accent-grad);
   color: var(--eh-on-accent);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1;
+  font-weight: var(--fw-semibold);
+  line-height: var(--leading-none);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -128,14 +192,16 @@ body {
   white-space: nowrap;
 }
 
-.btn-primary:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-  box-shadow: var(--bar-fill-shadow), var(--eh-led-bloom);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: var(--bar-fill-shadow), var(--eh-led-bloom);
+  }
 }
 
 .btn-primary:active {
-  filter: brightness(0.98);
+  filter: brightness(0.97);
   transform: scale(0.985);
 }
 
@@ -143,37 +209,40 @@ body {
   width: 100%;
 }
 
-/* Secondary Ceramic Soft UI Button */
+/* Secondary Precision Button */
 .btn-neu {
   height: 40px;
   padding: 0 16px;
   border-radius: var(--radius-md);
-  border: none;
-  background: var(--eh-surface);
+  border: 1px solid var(--eh-hairline);
+  background: var(--eh-button-bg);
   color: var(--eh-text);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: 1;
+  font-weight: var(--fw-medium);
+  line-height: var(--leading-none);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  box-shadow: var(--eh-neu-out-sm);
+  box-shadow: var(--elev-raised-sm);
   transition: var(--transition-tactile);
   white-space: nowrap;
 }
 
-.btn-neu:hover {
-  transform: translateY(-1px);
-  color: var(--accent);
-  box-shadow: var(--led-focus);
+@media (hover: hover) and (pointer: fine) {
+  .btn-neu:hover {
+    background: var(--eh-button-hover);
+    border-color: var(--eh-led-border-hover);
+    color: var(--accent-text);
+    box-shadow: var(--led-focus);
+  }
 }
 
 .btn-neu:active {
   transform: scale(0.98);
-  box-shadow: var(--eh-neu-in-sm);
+  box-shadow: var(--elev-inset-sm);
   background: var(--eh-button-active);
 }
 
@@ -183,13 +252,13 @@ body {
   font-size: var(--text-xs);
 }
 
-/* Segmented Control (Shared Recessed Track + Sliding Active Pill) */
+/* Segmented Control (Recessed Track + Crisp Sliding Active Pill) */
 .seg-control {
   position: relative;
   display: inline-flex;
   align-items: center;
   padding: 4px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
 }
 
 .seg-pill {
@@ -199,14 +268,14 @@ body {
   z-index: 0;
   border-radius: var(--radius-sm);
   background: var(--eh-button-bg);
-  border: 1px solid var(--eh-border);
-  box-shadow: var(--eh-neu-out-sm);
+  border: 1px solid var(--eh-led-hairline);
+  box-shadow: var(--eh-led-bloom-sm);
   pointer-events: none;
   transition:
-    transform 280ms var(--ease-tactile),
-    width 280ms var(--ease-tactile),
-    height 280ms var(--ease-tactile),
-    opacity var(--dur-fast) ease;
+    transform 240ms var(--ease-precision),
+    width 240ms var(--ease-precision),
+    height 240ms var(--ease-precision),
+    opacity var(--dur-fast) var(--ease-precision);
 }
 
 .seg-tab {
@@ -225,15 +294,15 @@ body {
   aspect-ratio: 1 / 1;
   flex-shrink: 0;
   padding: 0;
-  border-radius: 50%;
-  background: var(--eh-surface);
+  border-radius: var(--radius-pill);
+  background: var(--eh-button-bg);
 }
 
 /* Recessed Form Inputs */
 .f-label {
   display: block;
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   color: var(--eh-text-muted);
   margin-bottom: 6px;
 }
@@ -243,33 +312,38 @@ body {
   height: 44px;
   padding: 0 var(--space-md);
   border-radius: var(--radius-md);
+  border: 1px solid var(--eh-hairline);
+  background: var(--eh-surface-in);
+  box-shadow: var(--elev-inset-sm);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: var(--text-base);
   color: var(--eh-text);
   outline: none;
+  transition: border-color var(--dur-fast) var(--ease-precision), box-shadow var(--dur-base) var(--ease-precision), background-color var(--dur-base) var(--ease-precision);
 }
 
 .f-input::placeholder {
-  color: var(--eh-text-muted);
+  color: var(--eh-text-subtle);
 }
 
 .f-input:focus,
 .f-input:focus-visible {
+  border-color: var(--eh-input-focus-border);
   box-shadow: var(--eh-input-focus-shadow);
 }
 
-/* Subtle Recessed / Hairline LED Divider */
+/* Hairline White-LED Divider */
 .hairline-divider {
   height: 1px;
   width: 100%;
   background: var(--eh-led-line-soft);
-  opacity: 0.7;
+  opacity: 0.55;
 }
 
 .dot-orange {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--pal-blue);
   box-shadow: var(--eh-ind-dot-shadow);
   display: inline-block;
@@ -279,7 +353,7 @@ body {
 .dot-mint {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--pal-cyan);
   box-shadow: var(--eh-ind-dot-shadow);
   display: inline-block;
@@ -290,10 +364,10 @@ body {
 .ec-led-bezel {
   width: 16px;
   height: 16px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--eh-surface-inset);
-  border: 1px solid var(--eh-border);
-  box-shadow: var(--eh-neu-in);
+  border: 1px solid var(--eh-hairline);
+  box-shadow: var(--elev-inset-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -303,7 +377,7 @@ body {
 .ec-led-bulb {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   display: block;
   position: relative;
 }
@@ -313,11 +387,7 @@ body {
   box-shadow: var(--eh-ind-dot-shadow);
 }
 
-.ec-led-bulb--orange {
-  background: var(--pal-blue);
-  box-shadow: var(--eh-ind-dot-shadow);
-}
-
+.ec-led-bulb--orange,
 .ec-led-bulb--red {
   background: var(--pal-blue);
   box-shadow: var(--eh-ind-dot-shadow);
@@ -326,14 +396,16 @@ body {
 .ec-led-bulb--off {
   background: var(--eh-border-strong);
   box-shadow: none;
-  opacity: 0.65;
+  opacity: 0.6;
 }
 
-/* Recessed Electro-Mechanical Hardware Emblem Housing */
+/* Hardware Emblem Housing (Flat Recessed — no nested shadow) */
 .ec-emblem-well {
   width: 34px;
   height: 34px;
   border-radius: var(--radius-sm);
+  border: 1px solid var(--eh-hairline);
+  background: var(--eh-surface-in);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -346,28 +418,25 @@ body {
   flex-shrink: 0;
 }
 
-/* Deep Recessed Telemetry Progress Bar with Glowing Gradient Fill */
+/* Recessed Telemetry Progress Bar with Restrained LED Fill */
 .ec-telemetry-bar {
   width: 100%;
-  height: 10px;
-  border-radius: 9999px;
-  padding: 2px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  padding: 1.5px;
   background: var(--eh-surface-in);
-  box-shadow: var(--eh-neu-in-sm);
+  border: 1px solid var(--eh-hairline);
+  box-shadow: var(--elev-inset-sm);
   overflow: hidden;
 }
 
 .ec-telemetry-fill {
   height: 100%;
-  border-radius: 9999px;
-  transition: width var(--ease-telemetry), background-color var(--dur-base) ease;
+  border-radius: var(--radius-pill);
+  transition: width var(--ease-telemetry), background-color var(--dur-base) var(--ease-precision);
 }
 
-.ec-telemetry-fill--orange {
-  background: var(--accent-grad);
-  box-shadow: var(--bar-fill-shadow);
-}
-
+.ec-telemetry-fill--orange,
 .ec-telemetry-fill--mint {
   background: var(--accent-grad);
   box-shadow: var(--bar-fill-shadow);
@@ -378,27 +447,27 @@ body {
   box-shadow: var(--bar-fill-shadow);
 }
 
-/* Refined Monochrome Frequency Pills — Soft UI Ceramic + Pure Solid Dot */
+/* Refined Monochrome Frequency Pills — Crisp Hairline + Pure Solid Dot */
 .pm-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 12px;
-  border-radius: 9999px;
-  font-size: var(--text-xs);
-  font-weight: 500;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-2xs);
+  font-weight: var(--fw-medium);
   background: var(--eh-freq-pill-bg);
   color: var(--eh-freq-pill-text);
-  border: none;
-  box-shadow: var(--eh-freq-pill-shadow);
-  line-height: 1.35;
+  border: 1px solid var(--eh-freq-pill-border);
+  box-shadow: var(--elev-flat);
+  line-height: var(--leading-snug);
 }
 
 .pm-badge::before {
   content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
   background: var(--freq-color, var(--pal-cyan));
   flex-shrink: 0;
 }
@@ -419,7 +488,7 @@ body {
 
 .sig-header .f-label {
   margin-bottom: 0;
-  line-height: 1;
+  line-height: var(--leading-none);
 }
 
 .sig-well {
@@ -468,12 +537,12 @@ body {
   padding: 10px 16px;
   border-radius: var(--radius-md);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   display: flex;
   align-items: center;
   gap: var(--space-sm);
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(6px);
   pointer-events: none;
   transition: opacity var(--ease-surface), transform var(--ease-surface);
 }
@@ -529,7 +598,7 @@ body {
 /* Phone (<=768px): lighter raised surface shadow to reduce visual noise */
 @media (max-width: 768px) {
   .u-card {
-    box-shadow: var(--eh-neu-out-sm);
+    box-shadow: var(--elev-raised-sm);
   }
 }
 
@@ -537,24 +606,24 @@ body {
 button:focus-visible,
 a:focus-visible,
 [role="tab"]:focus-visible {
-  outline: 1.5px solid var(--accent);
+  outline: 1.5px solid var(--accent-cyan);
   outline-offset: 2px;
   box-shadow: var(--eh-led-bloom);
 }
 
 /* Restrained Motion Keyframes & Route Transitions */
 @keyframes route-enter {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes route-enter-forward {
-  from { opacity: 0; transform: translate3d(-22px, 4px, 0) scale(0.994); }
+  from { opacity: 0; transform: translate3d(-12px, 0, 0); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes route-enter-backward {
-  from { opacity: 0; transform: translate3d(22px, 4px, 0) scale(0.994); }
+  from { opacity: 0; transform: translate3d(12px, 0, 0); }
   to { opacity: 1; transform: none; }
 }
 
@@ -564,17 +633,17 @@ a:focus-visible,
 }
 
 @keyframes popover-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.96); }
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes neu-shimmer {
-  0%, 100% { opacity: 0.52; }
-  50% { opacity: 0.92; }
+  0%, 100% { opacity: 0.56; }
+  50% { opacity: 0.88; }
 }
 
 .route-stage {
-  animation: route-enter 260ms var(--ease-tactile) backwards;
+  animation: route-enter 200ms var(--ease-precision) backwards;
 }
 
 .route-stage[data-nav-dir="forward"] {
@@ -589,13 +658,13 @@ a:focus-visible,
   display: grid;
   gap: var(--space-lg);
   opacity: 0;
-  animation: soft-fade-in var(--dur-fast) ease-out 120ms forwards;
+  animation: soft-fade-in var(--dur-fast) var(--ease-precision) 100ms forwards;
 }
 
 .route-skeleton-header { display: grid; gap: 8px; }
 .route-skeleton-card { padding: var(--space-lg); display: grid; gap: var(--space-md); }
 .route-skeleton-rows { display: grid; gap: var(--space-sm); }
-.skeleton-bar { border-radius: var(--radius-sm); animation: neu-shimmer 1.4s ease-in-out infinite; }
+.skeleton-bar { border-radius: var(--radius-sm); animation: neu-shimmer 1.5s ease-in-out infinite; }
 .skeleton-bar--title { height: 24px; width: min(240px, 60%); }
 .skeleton-bar--sub { height: 14px; width: min(360px, 85%); }
 .skeleton-bar--wide { height: 40px; width: 100%; }

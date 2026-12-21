@@ -3,8 +3,8 @@
   "scope": "/",
   "lang": "he",
   "dir": "rtl",
-  "short_name": "ElectroCore",
-  "name": "ElectroCore — אלקטרו-מכניקה ברזילי",
+  "short_name": "MECHANIX",
+  "name": "MECHANIX — אלקטרו-מכניקה ברזילי",
   "description": "פורטל תפעול, אחזקה וטפסי בדיקה A4 — יחידת אלקטרו-מכניקה, מרכז רפואי ברזילי",
   "icons": [
     {
@@ -21,8 +21,8 @@
     }
   ],
   "start_url": "/",
-  "background_color": "#0F141B",
-  "theme_color": "#F5F7FA",
+  "background_color": "#191a1d",
+  "theme_color": "#e7edf3",
   "display": "standalone",
   "orientation": "any",
   "shortcuts": [

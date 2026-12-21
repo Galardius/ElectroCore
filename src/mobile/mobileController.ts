@@ -257,13 +257,16 @@ function esc(v) {
 
   function escBidi(raw) {
     const str = String(raw ?? '');
-    const re = /[A-Za-z][A-Za-z0-9._/-]*(?:-[A-Za-z0-9]+)*|\d+(?:[/:.,-]\d+)*/g;
+    const re = /[A-Za-z][A-Za-z0-9._/+:#–-]*(?:[ \t]+(?:[–—-][ \t]+)?(?:[A-Za-z0-9][A-Za-z0-9._/+:#–-]*|\([A-Za-z0-9._/+:#–-]+\)))*|[*+#]?\d+(?:[/:.,–-]\d+)*/g;
     let out = '';
     let last = 0;
     let m;
     while ((m = re.exec(str)) !== null) {
       if (m.index > last) out += esc(str.slice(last, m.index));
-      out += `<span class="ltr-val font-mono tabular">${esc(m[0])}</span>`;
+      const token = m[0];
+      const isCode = /^[A-Z0-9*+#._:/\s–—-]+$/.test(token) && (/\d/.test(token) || /[A-Z]{2,}-[A-Z0-9]+/.test(token));
+      const cls = isCode ? 'ltr-val font-mono tabular' : 'ltr-val';
+      out += `<span class="${cls}">${esc(token)}</span>`;
       last = re.lastIndex;
     }
     if (last < str.length) out += esc(str.slice(last));
@@ -274,7 +277,7 @@ function esc(v) {
     onClickCode = qualifyInlineCode(onClickCode);
       return `
         <button type="button" class="entry-row ${extraClass}" onclick="${onClickCode}">
-          <span class="entry-icon"><i data-lucide="${iconName}" style="width:19px;height:19px"></i></span>
+          <span class="entry-icon"><i data-lucide="${iconName}" style="width:18px;height:18px"></i></span>
           <span class="entry-text">
             <span class="entry-title">${escBidi(title)}</span>
             ${sub ? `<span class="entry-sub">${escBidi(sub)}</span>` : ''}
@@ -289,8 +292,17 @@ function esc(v) {
        ============================================================ */
     const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-    function applyTheme(nextTheme, isAuto = false, persist = true) {
-      state.theme = nextTheme === 'dark' ? 'dark' : 'light';
+    let themeSwitchTimer: number | null = null;
+    function applyTheme(nextTheme, isAuto = false, persist = true, animate = false) {
+      const resolved = nextTheme === 'dark' ? 'dark' : 'light';
+      const changed = root.getAttribute('data-theme') !== resolved;
+      const shouldAnimate = animate && changed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (shouldAnimate) {
+        document.documentElement.classList.add('theme-switching');
+        if (themeSwitchTimer) clearTimeout(themeSwitchTimer);
+        void document.documentElement.offsetHeight;
+      }
+      state.theme = resolved;
       if (!isAuto) {
         state.autoTheme = false;
         saveStore('theme_auto', false);
@@ -308,18 +320,24 @@ function esc(v) {
         themeBtn.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}" style="width:18px;height:18px"></i>`;
       }
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#1e1e21' : '#e9eef4');
+      if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#191a1d' : '#e7edf3');
       refreshIcons();
+      if (shouldAnimate) {
+        themeSwitchTimer = window.setTimeout(() => {
+          document.documentElement.classList.remove('theme-switching');
+          themeSwitchTimer = null;
+        }, 260);
+      }
     }
 
     function enableAutoTheme() {
       state.autoTheme = true;
       saveStore('theme_auto', true);
-      applyTheme(systemDarkQuery.matches ? 'dark' : 'light', true);
+      applyTheme(systemDarkQuery.matches ? 'dark' : 'light', true, true, true);
       showToast('ערכת הנושא מותאמת למכשיר');
     }
 
-    const onSystemThemeChange = () => { if (state.autoTheme) applyTheme(systemDarkQuery.matches ? 'dark' : 'light', true); };
+    const onSystemThemeChange = () => { if (state.autoTheme) applyTheme(systemDarkQuery.matches ? 'dark' : 'light', true, true, true); };
   systemDarkQuery.addEventListener('change', onSystemThemeChange);
 
     async function setActiveTechnician(techId) {
@@ -341,7 +359,14 @@ function esc(v) {
     function renderTechSwitcher() {
       const techObj = TECHNICIANS.find(t => t.id === state.activeTech) || TECHNICIANS[0];
       $('#home-greeting').textContent = `שלום, ${techObj.name}`;
-      $('#home-avatar').textContent = techObj.initial;
+      const avatarBtn = $('#home-avatar');
+      if (avatarBtn) {
+        avatarBtn.setAttribute('aria-label', `הגדרות תצוגה וטכנאי (${techObj.name})`);
+        avatarBtn.setAttribute('title', `טכנאי פעיל: ${techObj.name}`);
+        if (!avatarBtn.querySelector('[data-lucide="user"], svg.lucide-user')) {
+          avatarBtn.innerHTML = '<i data-lucide="user" style="width:18px;height:18px"></i>';
+        }
+      }
     }
 
     /* ============================================================
@@ -361,7 +386,7 @@ function esc(v) {
         <div class="home-section-head">
           <h2 class="section-title">טיפולי שבוע ${escBidi(homeSelectedWeek)} · ${MONTHS_ALL[month].name}${isNow ? ' <span class="home-now-tag">השבוע</span>' : ''}</h2>
           <button type="button" class="home-link-btn" onclick="window.__ecMob.jumpToCurrentMonthSchedule()">
-            ללוח המלא <i data-lucide="arrow-left" style="width:14px;height:14px"></i>
+            ללוח המלא <i data-lucide="arrow-left" style="width:16px;height:16px"></i>
           </button>
         </div>
         <div class="home-week-tasks">
@@ -472,7 +497,7 @@ function esc(v) {
         <div class="quick-grid">
           ${quickItems.map(([cls, ic, label, sub, fn]) => `
             <button type="button" class="quick-btn ${cls}" onclick="${qualifyInlineCode(fn)}">
-              <span class="quick-icon"><i data-lucide="${ic}" style="width:20px;height:20px"></i></span>
+              <span class="quick-icon"><i data-lucide="${ic}" style="width:22px;height:22px"></i></span>
               <span class="quick-text">
                 <span class="quick-label">${label}</span>
                 <span class="quick-sub">${escBidi(sub)}</span>
@@ -671,7 +696,7 @@ function esc(v) {
               <div class="mw-cell">
                 ${wTasks.map(it => `
                   <button type="button" class="mw-chip chip-${it.freq}" data-open-task="${it.id}" title="${esc(it.group)} · ${esc(it.title)}">
-                    ${esc(SHORT_GROUP_LABEL[it.group] || it.group)}
+                    ${escBidi(SHORT_GROUP_LABEL[it.group] || it.group)}
                   </button>
                 `).join('')}
               </div>
@@ -708,16 +733,16 @@ function esc(v) {
       stepperEl.innerHTML = `
         <div class="flat-month-stepper">
           <button type="button" class="flat-month-btn" id="mw-prev-m" aria-label="חודש קודם">
-            <i data-lucide="chevron-right" style="width:20px;height:20px"></i>
+            <i data-lucide="chevron-right" style="width:18px;height:18px"></i>
           </button>
           <span class="flat-month-label">${mName} ${now.getFullYear()}</span>
           <button type="button" class="flat-month-btn" id="mw-next-m" aria-label="חודש הבא">
-            <i data-lucide="chevron-left" style="width:20px;height:20px"></i>
+            <i data-lucide="chevron-left" style="width:18px;height:18px"></i>
           </button>
         </div>
         <div class="month-pager-dots">
           ${MONTHS_ALL.map((m, idx) => `
-            <button type="button" class="mp-dot ${idx === state.schedMonth ? 'active' : ''}" data-pick-month="${idx}" title="${m.name}" aria-label="${idx + 1} · ${m.name}" aria-pressed="${idx === state.schedMonth}"><span aria-hidden="true">${idx + 1}</span></button>
+            <button type="button" class="mp-dot ${idx === state.schedMonth ? 'active' : ''}" data-pick-month="${idx}" title="${idx + 1} · ${m.name}" aria-label="${idx + 1} · ${m.name}" aria-pressed="${idx === state.schedMonth}"><span class="mp-num" aria-hidden="true">${idx + 1}</span><span class="mp-short" aria-hidden="true">${m.short}</span></button>
           `).join('')}
         </div>
       `;
@@ -755,7 +780,7 @@ function esc(v) {
         const itemsHtml = wTasks.length
           ? wTasks.map(it => `
               <button type="button" class="m-treat-chip chip-${it.freq}" data-open-task="${it.id}" title="${esc(it.group)} · ${esc(it.title)}">
-                ${esc(SHORT_GROUP_LABEL[it.group] || it.group)}
+                ${escBidi(SHORT_GROUP_LABEL[it.group] || it.group)}
               </button>
             `).join('')
           : `<span class="m-week-empty">${filtered && (state.schedSearch || state.schedFreqFilter !== 'all') ? 'אין תוצאות התואמות לסינון' : 'אין טיפולים מתוכננים'}</span>`;
@@ -1057,14 +1082,14 @@ function esc(v) {
             ` : ''}
             <div class="insp-exec-card">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-                <div style="font-size:15px;font-weight:800;color:var(--text);">${stripHtml(form.title)}</div>
+                <div style="font-size:15px;font-weight:800;color:var(--text);">${escBidi(stripHtml(form.title))}</div>
                 <span class="insp-freq-outline ${freqClassForHebrew(form.freq)}">${esc(form.freq)}</span>
               </div>
 
               ${form.params && form.params.length ? `
                 <div class="insp-params-box">
                   <strong>דגשי בדיקה משותפים</strong>
-                  ${form.params.map(esc).join(' · ')}
+                  ${form.params.map(escBidi).join(' · ')}
                 </div>
               ` : ''}
 
@@ -1073,7 +1098,7 @@ function esc(v) {
                   <div class="check-row-wrap">
                     <div class="check-item ${draft.checked[idx] ? 'done' : ''}" data-ichk="${idx}" tabindex="0" role="checkbox" aria-checked="${!!draft.checked[idx]}">
                       <span class="check-box">${draft.checked[idx] ? '✓' : ''}</span>
-                      <span>${item}</span>
+                      <span>${escBidi(stripHtml(item))}</span>
                     </div>
                     <button type="button" class="item-note-btn" data-item-note="${idx + 1}" aria-label="הוסף הערה לסעיף ${idx + 1}">
                       <i data-lucide="message-square-plus" style="width:18px;height:18px"></i>
@@ -1107,7 +1132,7 @@ function esc(v) {
 
               <div class="insp-actions-bar">
                 <button type="button" class="insp-save-btn" id="insp-save-btn">
-                  <i data-lucide="save" style="width:17px;height:17px"></i>
+                  <i data-lucide="save" style="width:18px;height:18px"></i>
                   <span>חתימה ושמירה</span>
                 </button>
                 <button type="button" class="insp-print-btn" id="insp-print-btn">
@@ -1279,7 +1304,7 @@ function esc(v) {
             const hasDraft = !!(state.inspDrafts[f.id] && state.inspDrafts[f.id].time);
             return `
               <button type="button" class="insp-row" data-open-insp="${f.id}">
-                <span class="insp-row-title">${esc(stripHtml(f.tab || f.title))}</span>
+                <span class="insp-row-title">${escBidi(stripHtml(f.tab || f.title))}</span>
                 <span class="insp-row-meta">
                   ${hasDraft ? '<span class="pill pill-neutral">טיוטה</span>' : ''}
                   <span class="insp-freq-outline ${freqClassForHebrew(f.freq)}">${esc(f.freq)}</span>
@@ -1335,7 +1360,7 @@ function esc(v) {
               <div class="eq-kv-row"><span class="eq-kv-lbl">סה״כ במחלקה</span><span class="eq-kv-val ltr">${b.total}</span></div>
             </div>
           </div>
-          ${b.notes ? `<div class="sheet-block"><div class="sheet-block-title"><span>הערות</span></div><p>${esc(b.notes)}</p></div>` : ''}`
+          ${b.notes ? `<div class="sheet-block"><div class="sheet-block-title"><span>הערות</span></div><p>${escBidi(b.notes)}</p></div>` : ''}`
         );
         return;
       }
@@ -1353,7 +1378,7 @@ function esc(v) {
               const hasFull = !!EQUIPMENT_FULL_CARDS[s.serial];
               return `
                 <div class="eq-kv-row">
-                  <span class="eq-kv-lbl">${esc(s.name)}</span>
+                  <span class="eq-kv-lbl">${escBidi(s.name)}</span>
                   <span class="eq-kv-val ltr">
                     ${hasFull
                       ? `<button type="button" class="text-link-btn ltr" onclick="window.__ecMob.openEquipmentCardByBarcode('${s.serial}')">${esc(s.serial)} ↗</button>`
@@ -1368,9 +1393,9 @@ function esc(v) {
 
       const blocksHtml = rows.map(r => `
         <div class="sheet-block">
-          <div style="font-size:14.5px;font-weight:700;margin-bottom:4px">${esc(r.desc)}</div>
-          <div style="font-size:12.5px;color:var(--text-secondary)">כמות: <span class="ltr">${r.qty}</span>${r.vendor ? ` · ספק: ${esc(r.vendor)}` : ''}</div>
-          ${r.notes ? `<p style="margin-top:6px;font-size:12.5px;color:var(--text-muted)">${esc(r.notes)}</p>` : ''}
+          <div style="font-size:14.5px;font-weight:700;margin-bottom:4px">${escBidi(r.desc)}</div>
+          <div style="font-size:12.5px;color:var(--text-secondary)">כמות: <span class="ltr">${r.qty}</span>${r.vendor ? ` · ספק: ${escBidi(r.vendor)}` : ''}</div>
+          ${r.notes ? `<p style="margin-top:6px;font-size:12.5px;color:var(--text-muted)">${escBidi(r.notes)}</p>` : ''}
         </div>
       `).join('');
 
@@ -1398,7 +1423,7 @@ function esc(v) {
         wrap.innerHTML = filtered.length
           ? `<div class="eq-list-card">${filtered.map((l, idx) => `
               <button type="button" class="loc-row" data-loc-idx="${idx}">
-                <span>${esc(l.name)}</span>
+                <span>${escBidi(l.name)}</span>
                 <i data-lucide="chevron-left" style="width:16px;height:16px;color:var(--text-muted);flex-shrink:0"></i>
               </button>
             `).join('')}</div>`
@@ -1427,8 +1452,8 @@ function esc(v) {
           <div class="eq12-grid">
             ${matches.map(g => `
               <button type="button" class="eq12-card" data-open-eqitem="${g.id}" data-eq-cat="${g.catId}">
-                <span class="eq12-icon" style="background:${g.bg};color:${g.color}">
-                  <i data-lucide="${g.icon}" style="width:20px;height:20px"></i>
+                <span class="eq12-icon">
+                  <i data-lucide="${g.icon}" style="width:22px;height:22px"></i>
                 </span>
                 <strong>${esc(g.label)}</strong>
               </button>
@@ -1456,8 +1481,8 @@ function esc(v) {
           <div class="${isFour ? 'eq4-grid' : 'eq12-grid'}">
             ${cat.items.map(g => `
               <button type="button" class="${isFour ? 'eq4-card' : 'eq12-card'}" data-open-eqitem="${g.id}">
-                <span class="${isFour ? 'eq4-icon' : 'eq12-icon'}" style="background:${g.bg};color:${g.color}">
-                  <i data-lucide="${g.icon}" style="width:${isFour ? 25 : 20}px;height:${isFour ? 25 : 20}px"></i>
+                <span class="${isFour ? 'eq4-icon' : 'eq12-icon'}">
+                  <i data-lucide="${g.icon}" style="width:${isFour ? 26 : 22}px;height:${isFour ? 26 : 22}px"></i>
                 </span>
                 <strong>${esc(g.label)}</strong>
               </button>
@@ -1481,11 +1506,11 @@ function esc(v) {
         <div class="eq4-grid">
           ${EQ_HIERARCHY.map(cat => `
             <button type="button" class="eq4-card" data-open-topcat="${cat.id}">
-              <span class="eq4-icon" style="background:${cat.bg};color:${cat.color}">
-                <i data-lucide="${cat.icon}" style="width:27px;height:27px"></i>
+              <span class="eq4-icon">
+                <i data-lucide="${cat.icon}" style="width:26px;height:26px"></i>
               </span>
-              <strong>${esc(cat.label)}</strong>
-              <span class="eq-preview" aria-hidden="true">${cat.items.map(item => esc(item.label)).join(' · ')}</span>
+              <strong>${escBidi(cat.label)}</strong>
+              <span class="eq-preview" aria-hidden="true">${cat.items.map(item => escBidi(item.label)).join(' · ')}</span>
             </button>
           `).join('')}
         </div>
@@ -1549,11 +1574,11 @@ function esc(v) {
                   <button type="button" class="star-btn" aria-label="מועדף" aria-pressed="${isFav}" data-fav-key="${esc(favKey)}">
                     <i data-lucide="star" style="width:18px;height:18px"></i>
                   </button>
-                  <button type="button" class="ct-name-btn" data-person-idx="${personIdx}">${esc(c.name)}</button>
-                  <div class="ct-left-meta">
-                    ${actionsHtml}
+                  <div class="ct-main">
+                    <button type="button" class="ct-name-btn" data-person-idx="${personIdx}">${escBidi(c.name)}</button>
                     ${c.phone ? `<span class="ct-phone-txt">${esc(c.phone)}</span>` : ''}
                   </div>
+                  ${actionsHtml}
                 </div>
               `;
             }).join('')}
@@ -1585,7 +1610,7 @@ function esc(v) {
           const allPhones = [c.phone, ...(c.altPhones || [])].filter(Boolean);
           const phoneLines = allPhones.map(p => `<div class="ltr" style="font-size:15px;font-weight:700"><a href="tel:${p.replace(/[^0-9+*]/g, '')}" style="color:inherit;text-decoration:none">${esc(p)}</a></div>`).join('');
           const emailLine = c.email ? `<div class="ltr" style="font-size:13.5px;color:var(--text-secondary);margin-top:4px">${esc(c.email)}</div>` : '';
-          const notesLine = c.notes ? `<p class="ct-notes-text">${esc(c.notes)}</p>` : '';
+          const notesLine = c.notes ? `<p class="ct-notes-text">${escBidi(c.notes)}</p>` : '';
           const metaLines = phoneLines + emailLine + notesLine;
           const actionsEl = btn.parentElement.querySelector('.ct-actions');
           openSheet(
@@ -1636,8 +1661,8 @@ function esc(v) {
         activeHistoryOverlays++;
         pushNavState();
       }
-      $('#sheet-title').textContent = title;
-      $('#sheet-subtitle').textContent = subtitle || '';
+      $('#sheet-title').innerHTML = escBidi(title);
+      $('#sheet-subtitle').innerHTML = subtitle ? escBidi(subtitle) : '';
       const body = $('#sheet-body');
       body.innerHTML = bodyHtml;
       body.scrollTop = 0;
@@ -1693,7 +1718,7 @@ function esc(v) {
 
         <div class="sheet-block">
           <div class="sheet-block-title"><span>תיאור ומפרט מתוכנן</span></div>
-          <p>${esc(specText)}</p>
+          <p>${escBidi(specText)}</p>
         </div>
       `;
 
@@ -1713,9 +1738,9 @@ function esc(v) {
       if (!dom) return;
       const bodyHtml = dom.items.map(it => `
         <div class="sheet-block">
-          <div style="font-size:14.5px;font-weight:700;margin-bottom:4px">${esc(it.name)}</div>
-          <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:4px">מיקום: ${esc(it.loc)} · ספק: ${esc(it.vendor)}</div>
-          <p style="font-size:12.5px;color:var(--text-muted)">${esc(it.note)}</p>
+          <div style="font-size:14.5px;font-weight:700;margin-bottom:4px">${escBidi(it.name)}</div>
+          <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:4px">מיקום: ${escBidi(it.loc)} · ספק: ${escBidi(it.vendor)}</div>
+          <p style="font-size:12.5px;color:var(--text-muted)">${escBidi(it.note)}</p>
         </div>
       `).join('');
       openSheet(dom.title, `${dom.count} · מיפוי ציוד מאוחד`, bodyHtml);
@@ -1734,7 +1759,7 @@ function esc(v) {
         ).join('')}</div>`;
       }
       if (completed.length) {
-        bodyHtml += `<div style="font-size:12px;font-weight:800;color:var(--freq-m-text);margin-top:6px">נחתמו ונשמרו במכשיר (${completed.length})</div>`;
+        bodyHtml += `<div style="font-size:var(--text-2xs);font-weight:var(--fw-bold);color:var(--accent-text);margin-top:6px">נחתמו ונשמרו במכשיר (${completed.length})</div>`;
         bodyHtml += `<div class="entries-card">${completed.map(f => {
           const rec = state.savedInspections[f.id];
           return makeEntryRow(stripHtml(f.tab), `נחתם ע״י ${rec.tech} · ${rec.date}`, 'circle-check', `closeSheet();openInspectionForm('${f.id}')`);
@@ -1795,8 +1820,8 @@ function esc(v) {
       openSheet(
         f.code ? `${f.machine} · ${f.code}` : f.machine,
         f.dept,
-        `<div class="sheet-block"><div class="sheet-block-title"><span>תסמין / תיאור תקלה</span></div><p>${esc(f.symptom)}</p></div>
-         <div class="sheet-block"><div class="sheet-block-title"><span>אופן טיפול ופתרון</span></div><p>${esc(f.solution || 'ממתין להשלמת הוראת טיפול בספר התקלות')}</p></div>
+        `<div class="sheet-block"><div class="sheet-block-title"><span>תסמין / תיאור תקלה</span></div><p>${escBidi(f.symptom)}</p></div>
+         <div class="sheet-block"><div class="sheet-block-title"><span>אופן טיפול ופתרון</span></div><p>${escBidi(f.solution || 'ממתין להשלמת הוראת טיפול בספר התקלות')}</p></div>
          <button type="button" class="action-chip-btn full-width" onclick="window.__ecMob.openFaultListSheet()">חזרה לספר התקלות</button>`
       );
     }
@@ -1807,8 +1832,8 @@ function esc(v) {
         'שימוש מהיר באפליקציה',
         HELP_GUIDES.map(([title, txt]) => `
           <details class="sheet-block">
-            <summary>${esc(title)}</summary>
-            <p>${esc(txt)}</p>
+            <summary>${escBidi(title)}</summary>
+            <p>${escBidi(txt)}</p>
           </details>
         `).join('') +
         `<div class="entries-card">${makeEntryRow('מפרט אוטוקלב 11', 'צפייה בכרטיס הציוד המלא', 'book-open-text', "openEquipmentCardByBarcode('17120550')")}</div>`,
@@ -1829,12 +1854,12 @@ function esc(v) {
            <div class="sheet-block-title"><span>בחירת טכנאי פעיל (מקומי במכשיר)</span></div>
            <div class="profile-tech-grid">${techsHtml}</div>
          </div>
-         <button type="button" class="profile-theme-btn" onclick="window.__ecMob.applyTheme(window.__ecMob.getTheme() === 'light' ? 'dark' : 'light');window.__ecMob.closeSheet()">
-           <i data-lucide="${state.theme === 'light' ? 'moon' : 'sun'}" style="width:17px;height:17px"></i>
+         <button type="button" class="profile-theme-btn" onclick="window.__ecMob.applyTheme(window.__ecMob.getTheme() === 'light' ? 'dark' : 'light', false, true, true);window.__ecMob.closeSheet()">
+           <i data-lucide="${state.theme === 'light' ? 'moon' : 'sun'}" style="width:18px;height:18px"></i>
            <span>${nextThemeLabel}</span>
          </button>
          <button type="button" class="profile-theme-btn" onclick="window.__ecMob.enableAutoTheme();window.__ecMob.closeSheet()">
-           <i data-lucide="smartphone" style="width:17px;height:17px"></i>
+           <i data-lucide="smartphone" style="width:18px;height:18px"></i>
            <span>התאמה אוטומטית למכשיר ${state.autoTheme ? '(פעיל)' : ''}</span>
          </button>`
       );
@@ -1864,12 +1889,12 @@ function esc(v) {
         <div class="sheet-block">
           <div class="sheet-block-title"><span>נתוני מכשיר</span></div>
           <div class="eq-card-kv">
-            <div class="eq-kv-row"><span class="eq-kv-lbl">סוג ציוד</span><span class="eq-kv-val">${esc(card.type)}</span></div>
-            <div class="eq-kv-row"><span class="eq-kv-lbl">יצרן / ספק</span><span class="eq-kv-val ltr">${esc(card.vendor)}</span></div>
-            <div class="eq-kv-row"><span class="eq-kv-lbl">מיקום</span><span class="eq-kv-val">${esc(card.location)}</span></div>
-            <div class="eq-kv-row"><span class="eq-kv-lbl">נפח</span><span class="eq-kv-val">${esc(card.volume)}</span></div>
+            <div class="eq-kv-row"><span class="eq-kv-lbl">סוג ציוד</span><span class="eq-kv-val">${escBidi(card.type)}</span></div>
+            <div class="eq-kv-row"><span class="eq-kv-lbl">יצרן / ספק</span><span class="eq-kv-val">${escBidi(card.vendor)}</span></div>
+            <div class="eq-kv-row"><span class="eq-kv-lbl">מיקום</span><span class="eq-kv-val">${escBidi(card.location)}</span></div>
+            <div class="eq-kv-row"><span class="eq-kv-lbl">נפח</span><span class="eq-kv-val">${escBidi(card.volume)}</span></div>
             <div class="eq-kv-row"><span class="eq-kv-lbl">מספר סידורי</span><span class="eq-kv-val ltr">${esc(card.serial)}</span></div>
-            <div class="eq-kv-row"><span class="eq-kv-lbl">מחולל קיטור משויך</span><span class="eq-kv-val">${esc(card.pairedUnit)}</span></div>
+            <div class="eq-kv-row"><span class="eq-kv-lbl">מחולל קיטור משויך</span><span class="eq-kv-val">${escBidi(card.pairedUnit)}</span></div>
           </div>
         </div>
         <div class="sheet-block">
@@ -1877,20 +1902,20 @@ function esc(v) {
           ${card.specs.map(sp => `
             <div class="eq-spec-row">
               <span class="insp-freq-outline freq-${sp.cls}">${esc(sp.freq)}</span>
-              <span>${esc(sp.text)}</span>
+              <span>${escBidi(sp.text)}</span>
             </div>
           `).join('')}
         </div>
         <div class="sheet-block">
           <div class="sheet-block-title"><span>הערות מערכת</span></div>
-          <p>${esc(card.notes)}</p>
+          <p>${escBidi(card.notes)}</p>
         </div>
         <div class="sheet-block">
           <div class="sheet-block-title"><span>תקלות ופתרונות מהספר (Tuttnauer)</span></div>
           ${FAULT_BOOK.filter(f => f.machine.includes('אוטוקלב Tuttnauer')).map(f => `
             <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
-              <div style="font-weight:700;color:var(--text);margin-bottom:3px">${f.code ? `<span class="ltr" style="color:var(--primary)">${esc(f.code)}</span> — ` : ''}${esc(f.symptom)}</div>
-              <div style="color:var(--text-muted);line-height:1.45">${esc(f.solution)}</div>
+              <div style="font-weight:700;color:var(--text);margin-bottom:3px">${f.code ? `<span class="ltr-val" style="color:var(--primary)">${escBidi(f.code)}</span> — ` : ''}${escBidi(f.symptom)}</div>
+              <div style="color:var(--text-muted);line-height:1.45">${escBidi(f.solution)}</div>
             </div>
           `).join('')}
         </div>
@@ -2108,7 +2133,7 @@ function esc(v) {
       const headerThemeBtn = $('#btn-theme-toggle');
       if (headerThemeBtn) {
         headerThemeBtn.addEventListener('click', () => {
-          applyTheme(state.theme === 'light' ? 'dark' : 'light');
+          applyTheme(state.theme === 'light' ? 'dark' : 'light', false, true, true);
         });
       }
       $('#home-avatar').addEventListener('click', openProfileSheet);
@@ -2492,6 +2517,8 @@ function esc(v) {
   return () => {
     clearTimeout(splashTimer);
     if (toastTimer) clearTimeout(toastTimer);
+    if (themeSwitchTimer) clearTimeout(themeSwitchTimer);
+    document.documentElement.classList.remove('theme-switching');
     systemDarkQuery.removeEventListener('change', onSystemThemeChange);
     try { stopBarcodeScanner(true); } catch { /* ignored */ }
     try { if (activeRec) activeRec.stop(); } catch { /* ignored */ }

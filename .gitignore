@@ -13,7 +13,6 @@ dist-ssr
 .wrangler/
 .env*
 *.local
-bun.lock
 bun.lockb
 
 # Editor directories and files

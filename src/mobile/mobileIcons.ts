@@ -55,6 +55,7 @@ import {
   Star,
   Sun,
   ThermometerSun,
+  User,
   WashingMachine,
   Wrench,
   X,
@@ -117,6 +118,7 @@ const MOBILE_ICONS = {
   Star,
   Sun,
   ThermometerSun,
+  User,
   WashingMachine,
   Wrench,
   X,
@@ -129,12 +131,12 @@ export function renderMobileIcons(root?: Document | Element): void {
     createIcons({
       icons: MOBILE_ICONS,
       root,
-      attrs: { 'stroke-width': '1.8' },
+      attrs: { 'stroke-width': '1.75' },
     });
     return;
   }
   createIcons({
     icons: MOBILE_ICONS,
-    attrs: { 'stroke-width': '1.8' },
+    attrs: { 'stroke-width': '1.75' },
   });
 }

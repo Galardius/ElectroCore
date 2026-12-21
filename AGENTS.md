@@ -18,7 +18,7 @@
 ## 3. Workflow, Verification & Deployment
 - **Targeted Edits:** Read only relevant files and direct dependencies. Avoid unsolicited refactoring outside the requested task.
 - **No Browser by Default:** Do not launch a browser, dev server, or E2E runner unless explicitly asked.
-- **Verification:** Docs-only edits require no build. Code/JSON/CSS edits run `npx tsc --noEmit && npm run build` (and `npm test` / `npm run lint` when touching domain or mobile adapters).
+- **Verification:** Docs-only edits require no build. Code/JSON/CSS edits run `bunx tsc -b --noEmit && bun run build` (and `bun run test` / `bun run lint` when touching domain or mobile adapters). Use `bun install --frozen-lockfile` for clean installs; keep `bun.lock` tracked and synced with `package.json` (do not add competing lockfiles). Node.js is pinned via `.node-version` (`22.24.0`) and Bun via `packageManager` (`bun@1.4.5`).
 - **Cloudflare Auto-Deploy:** Cloudflare Workers Builds auto-deploys on push to `origin main`. `wrangler.jsonc` uses `not_found_handling: "single-page-application"` so `/`, `/mobile`, and `/mobile/` all route cleanly through the unified SPA. Never run `wrangler deploy` manually or add GitHub Actions deploy workflows.
 - **Git:** Commit and push only when requested; keep `git status` scoped to task-related files.
 

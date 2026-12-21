@@ -1,6 +1,7 @@
 /* ==========================================================================
-   MECHANIX / ElectroCore — Matte Graphite (Dark) & Ceramic Soft UI (Light)
-   Official 5-Swatch Palette:
+   MECHANIX / ElectroCore — Precision Design System Tokens
+   Identity: Cyber White LED + Precision Neumorphism (Light Ceramic / Dark Graphite)
+   Core 5-Swatch Palette:
      --pal-white:  #f5f7fa  (Ceramic White)
      --pal-silver: #cbd3dc  (Cool Silver)
      --pal-slate:  #8793a1  (Aerospace Slate)
@@ -20,18 +21,6 @@
   --pal-cyan: #1cc8ff;
   --pal-blue: #007fff;
 
-  /* UI Kit Swatch Aliases */
-  --swatch-white: var(--pal-white);
-  --swatch-silver: var(--pal-silver);
-  --swatch-slate: var(--pal-slate);
-  --swatch-cyan: var(--pal-cyan);
-  --swatch-blue: var(--pal-blue);
-  --p-white: var(--pal-white);
-  --p-silver: var(--pal-silver);
-  --p-slate: var(--pal-slate);
-  --p-cyan: var(--pal-cyan);
-  --p-cobalt: var(--pal-blue);
-
   /* --- Accents (strictly for active fills, indicators, progress & focus) --- */
   --accent: var(--pal-blue);
   --accent-bright: var(--pal-cyan);
@@ -39,16 +28,41 @@
   --accent-blue: var(--pal-blue);
   --accent-slate: var(--pal-slate);
   --accent-text: var(--pal-blue);
-  --accent-text-strong: var(--pal-blue);
+  --accent-text-strong: #0066d6;
   --accent-grad: linear-gradient(135deg, #007fff 0%, #1cc8ff 100%);
   --accent-grad-v: linear-gradient(180deg, #1cc8ff 0%, #007fff 100%);
+  --accent-soft: rgba(0, 127, 255, 0.09);
 
-  /* --- Typography (Zero-CDN self-hosted Rubik + JetBrains Mono) --- */
+  /* --- Cyber White LED Core --- */
+  --led-white: #e8f4ff;
+  --led-white-soft: rgba(232, 244, 255, 0.72);
+  --eh-led-line-grad: linear-gradient(90deg, #007fff 0%, #1cc8ff 65%, #e8f4ff 100%);
+  --eh-led-line-soft: linear-gradient(90deg, transparent 0%, rgba(28, 200, 255, 0.65) 40%, #e8f4ff 50%, rgba(28, 200, 255, 0.65) 60%, transparent 100%);
+
+  /* --- Typography (Zero-CDN self-hosted Rubik + JetBrains Mono + Chakra Petch) --- */
   --font-sans: 'Rubik', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-tech: 'GC Bager', 'Chakra Petch', var(--font-sans);
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  /* --- Spacing & Geometry --- */
+  --text-2xs: 0.75rem;      /* 12px — compact metadata / pill floor */
+  --text-xs: 0.8125rem;     /* 13px — secondary metadata / chips */
+  --text-sm: 0.875rem;      /* 14px — buttons / labels / compact rows */
+  --text-base: 0.9375rem;   /* 15px — primary row / body copy */
+  --text-body: 0.9375rem;   /* 15px desktop; 16px mobile <=768px; 14px print */
+  --text-md: 1rem;          /* 16px — inputs / form titles / card headers */
+  --text-lg: 1.0625rem;     /* 17px — section titles */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --leading-none: 1;
+  --leading-tight: 1.25;
+  --leading-snug: 1.4;
+  --leading-body: 1.58;
+
+  /* --- Spacing Scale (4px precision grid) --- */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 12px;
@@ -56,374 +70,309 @@
   --space-xl: 24px;
   --space-2xl: 32px;
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --radius-xl: 26px;
-  --radius-pill: 9999px;
+  /* --- Radius Scale (unified by component type) --- */
+  --radius-xs: 6px;         /* checkboxes, micro indicators */
+  --radius-sm: 8px;         /* nested chips, segmented active thumb */
+  --radius-md: 12px;        /* buttons, inputs, compact rows, nav items */
+  --radius-lg: 16px;        /* cards, tiles, search bars, nested blocks */
+  --radius-xl: 20px;        /* hero banner, outer panels, header, dialogs */
+  --radius-pill: 9999px;    /* pills, dots, progress bars, circle buttons */
 
-  --dock-height: 60px;
-  --container-max: min(94vw, 1080px);
+  /* --- Icon System --- */
+  --icon-stroke: 1.75;
+  --icon-sm: 16px;
+  --icon-md: 18px;
+  --icon-lg: 22px;
+  --icon-xl: 26px;
 
-  /* --- Typography Scale --- */
-  --text-body: 15.5px;
-  --text-sm: 14px;
-  --text-xs: 13px;
-  --leading-body: 1.6;
-
-  /* --- Touch & Rhythm --- */
+  /* --- Touch & Layout Rhythm --- */
   --tap-min: 44px;
   --gutter: 16px;
   --stack-gap: 12px;
+  --dock-height: 60px;
+  --container-max: min(94vw, 1080px);
 
-  /* --- Motion --- */
-  --dur-fast: 160ms;
-  --dur-base: 200ms;
+  /* --- Motion (calm, crisp, short; compositor-friendly) --- */
+  --dur-fast: 140ms;
+  --dur-base: 190ms;
+  --dur-slow: 260ms;
   --duration-press: var(--dur-fast);
   --duration-surface: var(--dur-base);
-  --duration-telemetry: 340ms;
-  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-press: var(--duration-press) ease;
-  --ease-surface: var(--duration-surface) ease;
-  --ease-telemetry: var(--duration-telemetry) var(--ease-tactile);
-  --ease: ease;
+  --duration-telemetry: 280ms;
+  --theme-dur: 200ms;
+  --ease-precision: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tactile: var(--ease-precision);
+  --theme-ease: var(--ease-precision);
+  --ease: var(--ease-precision);
+  --ease-press: var(--dur-fast) var(--ease-precision);
+  --ease-surface: var(--dur-base) var(--ease-precision);
+  --ease-telemetry: var(--duration-telemetry) var(--ease-precision);
   --transition-tactile:
-    transform 0.18s ease,
-    box-shadow 0.22s ease,
-    background 0.22s ease,
-    color 0.2s ease,
-    border-color 0.2s ease,
-    filter 0.2s ease;
+    transform var(--dur-fast) var(--ease-precision),
+    box-shadow var(--dur-base) var(--ease-precision),
+    background-color var(--dur-base) var(--ease-precision),
+    color var(--dur-fast) var(--ease-precision),
+    border-color var(--dur-fast) var(--ease-precision),
+    opacity var(--dur-fast) var(--ease-precision),
+    filter var(--dur-fast) var(--ease-precision);
 
   /* ==========================================================================
-     LIGHT MODE ("Ceramic Soft UI" — UI Kit 2 Exact Unified Canvas & Shadows)
+     LIGHT MODE ("Precision Ceramic" — Clear Tonal Separation + Soft Depth)
      ========================================================================== */
   color-scheme: light;
 
-  --eh-bg: #e9eef4;
-  --eh-bg-grid: transparent;
+  --eh-bg: #e7edf3;
   --eh-canvas: var(--eh-bg);
-  --eh-surface: #e9eef4;
-  --eh-surface-elevated: #eef3f8;
-  --eh-surface-elev: var(--eh-surface-elevated);
-  --eh-surface-in: #e2e8f0;
+  --eh-surface: #f1f5f9;
+  --eh-surface-elevated: #f6f9fc;
+  --eh-surface-in: #dfe6ee;
   --eh-surface-inset: var(--eh-surface-in);
-  --eh-surface-hover: #eef3f8;
-  --eh-surface-active: #eef3f8;
-  --eh-button-bg: #e9eef4;
-  --eh-button-hover: #eef3f8;
+  --eh-surface-hover: #f7fafd;
+  --eh-surface-active: #edf3f9;
+  --eh-button-bg: #f4f7fb;
+  --eh-button-hover: #fafcfe;
   --eh-button-active: #e2e8f0;
 
   --eh-text: #152234;
-  --eh-text-muted: #64748b;
-  --eh-text-subtle: #8793a1;
+  --eh-text-muted: #4b5d73;
+  --eh-text-subtle: #6b7c90;
 
-  --eh-hairline: rgba(135, 147, 161, 0.22);
-  --eh-border: transparent;
-  --eh-border-strong: rgba(135, 147, 161, 0.32);
-  --eh-border-rim: rgba(255, 255, 255, 0.92);
-  --eh-frosted: rgba(233, 238, 244, 0.88);
-  --eh-frosted-nav: rgba(233, 238, 244, 0.94);
-  --eh-backdrop: rgba(21, 34, 52, 0.42);
+  /* Crisp Hairlines & Top White-LED Edge Highlight */
+  --eh-hairline: rgba(100, 116, 139, 0.22);
+  --eh-border: var(--eh-hairline);
+  --eh-border-strong: rgba(100, 116, 139, 0.34);
+  --eh-led-edge-top: inset 0 1px 0 rgba(255, 255, 255, 0.90);
+  --eh-frosted: rgba(231, 237, 243, 0.88);
+  --eh-frosted-nav: rgba(241, 245, 249, 0.94);
+  --eh-backdrop: rgba(21, 34, 52, 0.38);
 
-  --accent-soft: rgba(28, 200, 255, 0.12);
-  --eh-grid-line: transparent;
-  --eh-ambient-glow: transparent;
+  /* 3-Level Precision Elevation System (Flat / Raised / Inset)
+     Shadows reduced ~35% vs legacy Soft UI for clean architectural depth */
+  --elev-flat: none;
+  --elev-raised:
+    5px 5px 13px rgba(135, 152, 172, 0.24),
+    -4px -4px 11px rgba(255, 255, 255, 0.62),
+    var(--eh-led-edge-top);
+  --elev-raised-sm:
+    3px 3px 8px rgba(135, 152, 172, 0.20),
+    -3px -3px 7px rgba(255, 255, 255, 0.64),
+    var(--eh-led-edge-top);
+  --elev-inset:
+    inset 2px 2px 5px rgba(130, 148, 168, 0.20),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.56);
+  --elev-inset-sm:
+    inset 1.5px 1.5px 3.5px rgba(130, 148, 168, 0.21),
+    inset -1.5px -1.5px 3.5px rgba(255, 255, 255, 0.58);
 
-  /* Pure Soft UI Double Neumorphic Shadows (UI Kit 2 Exact) */
-  --eh-neu-out:
-     9px  9px 20px rgba(155, 170, 188, 0.38),
-    -9px -9px 20px rgba(255, 255, 255, 0.92);
-  --eh-neu-out-sm:
-     5px  5px 12px rgba(155, 170, 188, 0.34),
-    -5px -5px 12px rgba(255, 255, 255, 0.95);
-  --eh-neu-in:
-    inset  4px  4px  9px rgba(145, 160, 180, 0.42),
-    inset -4px -4px  9px rgba(255, 255, 255, 0.96);
-  --eh-neu-in-sm:
-    inset  3px  3px  7px rgba(130, 146, 168, 0.48),
-    inset -3px -3px  7px rgba(255, 255, 255, 0.98);
+  /* Semantic depth aliases (referenced across stylesheets) */
+  --eh-neu-out: var(--elev-raised);
+  --eh-neu-out-sm: var(--elev-raised-sm);
+  --eh-neu-in: var(--elev-inset);
+  --eh-neu-in-sm: var(--elev-inset-sm);
+
+  /* Restrained White-LED Active / Hover / Focus Layer */
+  --eh-led-hairline: rgba(28, 200, 255, 0.38);
+  --eh-led-border: 1px solid rgba(0, 127, 255, 0.42);
+  --eh-led-border-hover: rgba(0, 127, 255, 0.36);
+  --eh-led-bloom: 0 0 0 1px rgba(28, 200, 255, 0.28), 0 0 10px rgba(28, 200, 255, 0.16);
+  --eh-led-bloom-sm: 0 0 6px rgba(28, 200, 255, 0.28);
   --led-focus:
-    0 0 0 1.25px rgba(28, 200, 255, 0.72),
-    0 0 14px rgba(28, 200, 255, 0.22),
-    6px 6px 14px rgba(155, 170, 188, 0.28),
-    -6px -6px 14px rgba(255, 255, 255, 0.9);
+    0 0 0 1px rgba(0, 127, 255, 0.42),
+    0 0 10px rgba(28, 200, 255, 0.14),
+    3px 3px 9px rgba(135, 152, 172, 0.20),
+    var(--eh-led-edge-top);
   --eh-neu-hover: var(--led-focus);
-  --accent-led-rim: var(--led-focus);
-  --bar-fill-shadow:
-    0 0 10px rgba(0, 127, 255, 0.32),
-    0 3px 6px rgba(0, 90, 190, 0.22);
+  --bar-fill-shadow: 0 0 8px rgba(0, 127, 255, 0.22);
   --eh-float:
-    0 18px 42px rgba(135, 147, 161, 0.38),
-    -6px -6px 18px rgba(255, 255, 255, 0.85);
+    0 12px 30px rgba(15, 23, 42, 0.18),
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    var(--eh-led-edge-top);
 
   /* Input Focus */
-  --eh-input-focus-border: rgba(28, 200, 255, 0.72);
-  --eh-input-focus-shadow: var(--eh-neu-in), 0 0 0 1.25px rgba(28, 200, 255, 0.55), 0 0 12px rgba(28, 200, 255, 0.18);
+  --eh-input-focus-border: rgba(0, 127, 255, 0.48);
+  --eh-input-focus-shadow:
+    var(--elev-inset),
+    0 0 0 1px rgba(0, 127, 255, 0.45),
+    0 0 9px rgba(28, 200, 255, 0.14);
 
-  /* Subtle Indicator Layer (no heavy neon halos at rest) */
+  /* Subtle Indicator Layer */
   --eh-ind-ring: none;
-  --eh-ind-shadow: 0 0 8px rgba(0, 127, 255, 0.24);
-  --eh-ind-dot-shadow: 0 0 6px rgba(28, 200, 255, 0.45);
+  --eh-ind-shadow: 0 0 6px rgba(0, 127, 255, 0.18);
+  --eh-ind-dot-shadow: 0 0 5px rgba(28, 200, 255, 0.36);
   --eh-ind-text-shadow: none;
   --eh-ind-icon-filter: none;
 
-  /* Reserved LED Edges (:hover / :focus-visible / selected week only) */
-  --eh-led-border: 1px solid rgba(28, 200, 255, 0.72);
-  --eh-led-bloom: 0 0 14px rgba(28, 200, 255, 0.22);
-  --eh-led-bloom-sm: 0 0 8px rgba(28, 200, 255, 0.38);
-  --eh-led-hairline: rgba(28, 200, 255, 0.24);
-  --eh-led-line-grad: var(--accent-grad);
-  --eh-led-line-soft: linear-gradient(90deg, transparent 0%, #1cc8ff 50%, transparent 100%);
-  --eh-led-flow-grad: var(--accent-grad);
-  --eh-brand-wordmark: #152234;
+  /* Disabled State */
+  --state-disabled-opacity: 0.46;
 
-  /* Component Utility Tokens */
+  /* Scrollbar */
+  --scrollbar-size: 6px;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(100, 116, 139, 0.34);
+  --scrollbar-thumb-hover: rgba(0, 127, 255, 0.52);
+
+  /* Brand & Component Utility Tokens */
+  --eh-brand-wordmark: #152234;
   --eh-on-accent: #ffffff;
-  --eh-danger: #ff5252;
-  --eh-danger-soft: rgba(255, 82, 82, 0.12);
-  --eh-danger-ring: rgba(255, 82, 82, 0.35);
-  --eh-star-fill: var(--pal-cyan);
-  --eh-star-stroke: var(--pal-blue);
+  --eh-danger: #dc2626;
+  --eh-danger-soft: rgba(220, 38, 38, 0.10);
+  --eh-danger-ring: rgba(220, 38, 38, 0.28);
   --eh-sig-paper: #fafcff;
-  --eh-sig-hint: var(--pal-slate);
-  --eh-scanner-bg: #151518;
-  --eh-scanner-viewport: #1e1e21;
+  --eh-sig-hint: var(--eh-text-subtle);
+  --eh-scanner-bg: #141518;
+  --eh-scanner-viewport: #191a1d;
   --eh-scanner-ink: #f5f7fa;
   --eh-scanner-muted: #1cc8ff;
-  --eh-scanner-border: rgba(255, 255, 255, 0.12);
+  --eh-scanner-border: rgba(226, 240, 255, 0.14);
   --eh-scanner-panel: rgba(255, 255, 255, 0.06);
-  --eh-scanner-pill-bg: #151518;
-  --eh-scanner-mask: rgba(0, 0, 0, 0.58);
+  --eh-scanner-pill-bg: #141518;
+  --eh-scanner-mask: rgba(0, 0, 0, 0.56);
   --eh-scanner-btn-bg: var(--accent-grad);
-  --eh-bulb-mint-hi: var(--pal-white);
-  --eh-bulb-accent-hi: var(--pal-cyan);
-  --eh-bulb-red-hi: var(--pal-white);
 
-  /* Canonical Legacy Token Aliases */
+  /* Active Legacy Semantic Aliases */
   --bg-page: var(--eh-canvas);
   --bg-card: var(--eh-surface);
   --bg-elevated: var(--eh-surface-elevated);
-  --bg-base: var(--eh-canvas);
-  --bg-surface: var(--eh-surface-elevated);
-  --bg-surface-flat: var(--eh-surface);
-  --bg-surface-concave: var(--eh-surface);
-  --bg-surface-convex: var(--eh-button-bg);
-  --bg-telemetry-tint: var(--eh-surface);
-  --bg-inset: var(--eh-surface-inset);
-  --bg-frosted: var(--eh-frosted);
-  --bg-frosted-nav: var(--eh-frosted-nav);
-  --grid-line: var(--eh-grid-line);
-  --bg-ambient-glow: var(--eh-ambient-glow);
-
   --border-silver: var(--eh-hairline);
-  --border-bevel: var(--eh-border-strong);
-  --border-hairline: var(--eh-hairline);
   --border-strong: var(--eh-border-strong);
-
   --text-primary: var(--eh-text);
   --text-secondary: var(--eh-text-muted);
   --text-muted: var(--eh-text-muted);
-
   --led-border: var(--eh-led-border);
   --led-glow: var(--eh-led-bloom);
   --led-line-grad: var(--eh-led-line-grad);
-  --led-line-soft: var(--eh-led-line-soft);
-
-  --shadow-bevel: var(--eh-neu-out);
-  --shadow-bevel-inset: var(--eh-neu-in);
+  --shadow-bevel: var(--elev-raised);
+  --shadow-bevel-inset: var(--elev-inset);
   --shadow-float: var(--eh-float);
-  --neu-raised: var(--eh-neu-out);
-  --neu-raised-sm: var(--eh-neu-out-sm);
-  --neu-inset: var(--eh-neu-in);
-  --neu-inset-sm: var(--eh-neu-in-sm);
-
-  --accent-surface-soft: var(--accent-soft);
   --accent-surface-active: var(--eh-surface-active);
   --button-bevel-bg: var(--eh-button-bg);
-  --button-bevel-hover: var(--eh-button-hover);
-  --button-bevel-active: var(--eh-button-active);
 
-  --accent-orange: var(--pal-blue);
-  --accent-orange-text: var(--pal-blue);
-  --accent-orange-hi: var(--pal-cyan);
-  --accent-orange-ink: var(--eh-text);
-  --accent-ink-shadow: none;
-  --accent-orange-grad: var(--accent-grad);
-  --accent-orange-glow: var(--eh-led-bloom);
-  --accent-orange-glow-hover: var(--led-focus);
-  --accent-glow-active: var(--led-focus);
-  --accent-border-tint: var(--pal-blue);
-  --accent-orange-soft: var(--accent-soft);
-  --accent-focus-ring: rgba(28, 200, 255, 0.36);
-
-  --accent-cyan-soft: var(--accent-soft);
-  --accent-mint: var(--pal-cyan);
-  --accent-mint-glow: var(--eh-ind-dot-shadow);
-  --accent-red: var(--pal-blue);
-  --sig-stroke-ui: var(--eh-text);
-
-  /* ==========================================================================
-     Monochrome Frequency Badges & Neutral Weekly Overview Pills
-     ========================================================================== */
-  --eh-freq-pill-bg: var(--eh-surface);
-  --eh-freq-pill-border: transparent;
-  --eh-freq-pill-hover-border: transparent;
+  /* Frequency Pills & Weekly Overview Chips (Flat + crisp hairline, no nested shadow) */
+  --eh-freq-pill-bg: var(--eh-surface-elevated);
+  --eh-freq-pill-border: var(--eh-hairline);
   --eh-freq-pill-text: var(--eh-text);
-  --eh-freq-pill-shadow: var(--eh-neu-out-sm);
-  --eh-freq-pill-hover-shadow: var(--led-focus);
+  --eh-freq-pill-shadow: var(--elev-flat);
 
-  /* Neutral Monochrome Weekly Grid Equipment Pills (no dots) */
-  --eh-week-pill-bg: #f5f7fa;
-  --eh-week-pill-border: #cbd3dc;
-  --eh-week-pill-text: #152234;
-  --eh-week-pill-hover-bg: #eef3f8;
+  --eh-week-pill-bg: var(--eh-surface-elevated);
+  --eh-week-pill-border: var(--eh-hairline);
+  --eh-week-pill-text: var(--eh-text);
+  --eh-week-pill-hover-bg: var(--eh-button-hover);
 
   /* Pure Absolute Frequency Hue Definitions (IDENTICAL in Light & Dark) */
   --freq-m: #00c83c; /* חודשי — ירוק מוחלט */
   --freq-q: #ff6d00; /* רבעוני — כתום מוחלט */
   --freq-y: #007fff; /* שנתי — כחול מוחלט */
   --freq-x: #8f00ff; /* חיצוני — סגול מוחלט */
-
-  /* Neutral pill aliases */
-  --pm-monthly-fg: var(--eh-freq-pill-text);
-  --pm-monthly-bg: var(--eh-freq-pill-bg);
-  --pm-monthly-border: var(--eh-hairline);
-
-  --pm-quarterly-fg: var(--eh-freq-pill-text);
-  --pm-quarterly-bg: var(--eh-freq-pill-bg);
-  --pm-quarterly-border: var(--eh-hairline);
-
-  --pm-annual-fg: var(--eh-freq-pill-text);
-  --pm-annual-bg: var(--eh-freq-pill-bg);
-  --pm-annual-border: var(--eh-hairline);
-
-  --pm-external-fg: var(--eh-freq-pill-text);
-  --pm-external-bg: var(--eh-freq-pill-bg);
-  --pm-external-border: var(--eh-hairline);
-
-  /* --- A4 Paper Preview Surface & Ink Tokens (Theme-Invariant Document Sheet) --- */
-  --raw-stone-50: #f8f9fa;
-  --raw-stone-200: #eceff3;
-  --raw-stone-300: #cbd2dc;
-  --raw-ink-dark: #0f172a;
-  --raw-orange-600: #007fff;
-  --raw-mint-700: #047857;
-  --raw-red-600: #dc2626;
 }
 
 /* --------------------------------------------------------------------------
-   Dark Mode ("True Matte Graphite" — #1e1e21 / #252529 / #151518)
-   Zero blue/navy tint on surfaces; official blue/cyan accents reserved strictly
-   for active fills, indicators, progress bars, and hover/focus/selected states.
+   Dark Mode ("True Matte Graphite" — #191a1d / #222327 / #292a30 / #141518)
+   Clear tonal separation between canvas, cards, controls and recessed wells.
+   Cyber White LED hairlines + cyan/blue accents reserved for active/selected.
    -------------------------------------------------------------------------- */
 [data-theme="dark"],
 .ec-mobile-root[data-mobile-theme="dark"] {
   color-scheme: dark;
 
-  --eh-bg: #1e1e21;
-  --eh-bg-grid: transparent;
+  --eh-bg: #191a1d;
   --eh-canvas: var(--eh-bg);
-  --eh-surface: #252529;
-  --eh-surface-elevated: #252529;
-  --eh-surface-elev: #252529;
-  --eh-surface-in: #151518;
-  --eh-surface-inset: #151518;
-  --eh-surface-hover: #2b2b30;
-  --eh-surface-active: #252529;
-  --eh-button-bg: #252529;
-  --eh-button-hover: #2b2b30;
-  --eh-button-active: #151518;
+  --eh-surface: #222327;
+  --eh-surface-elevated: #292a30;
+  --eh-surface-in: #141518;
+  --eh-surface-inset: #141518;
+  --eh-surface-hover: #2c2e35;
+  --eh-surface-active: #262b33;
+  --eh-button-bg: #292a30;
+  --eh-button-hover: #31333b;
+  --eh-button-active: #1a1b1f;
 
-  --eh-text: #f3f4f6;
-  --eh-text-muted: #9ca3af;
+  --eh-text: #f3f5f8;
+  --eh-text-muted: #a3abb6;
   --eh-text-subtle: #8793a1;
 
-  --eh-hairline: rgba(255, 255, 255, 0.08);
-  --eh-border: transparent;
-  --eh-border-strong: rgba(255, 255, 255, 0.14);
-  --eh-border-rim: rgba(255, 255, 255, 0.05);
-  --eh-frosted: rgba(30, 30, 33, 0.90);
-  --eh-frosted-nav: rgba(37, 37, 41, 0.94);
-  --eh-backdrop: rgba(0, 0, 0, 0.68);
+  --accent-text: #45d1ff;
+  --accent-text-strong: #7be0ff;
+  --accent-soft: rgba(28, 200, 255, 0.11);
 
-  --accent-soft: rgba(28, 200, 255, 0.12);
-  --eh-grid-line: transparent;
-  --eh-ambient-glow: transparent;
+  /* Crisp Cool White-Blue Precision Hairlines (refined, ultra-quiet in Dark Mode) */
+  --eh-hairline: rgba(226, 238, 255, 0.065);
+  --eh-border: var(--eh-hairline);
+  --eh-border-strong: rgba(226, 238, 255, 0.125);
+  --eh-led-edge-top: inset 0 1px 0 rgba(226, 240, 255, 0.12);
+  --eh-frosted: rgba(25, 26, 29, 0.90);
+  --eh-frosted-nav: rgba(34, 35, 39, 0.94);
+  --eh-backdrop: rgba(0, 0, 0, 0.64);
 
-  /* True Matte Graphite Soft UI Shadows (UI Kit 2 Exact) */
-  --eh-neu-out:
-     10px  10px 22px rgba(0, 0, 0, 0.62),
-     -7px  -7px 16px rgba(255, 255, 255, 0.04);
-  --eh-neu-out-sm:
-      5px   5px 12px rgba(0, 0, 0, 0.56),
-     -4px  -4px 10px rgba(255, 255, 255, 0.04);
-  --eh-neu-in:
-    inset  5px  5px 11px rgba(0, 0, 0, 0.68),
-    inset -3px -3px  8px rgba(255, 255, 255, 0.045);
-  --eh-neu-in-sm:
-    inset  3px  3px  7px rgba(0, 0, 0, 0.66),
-    inset -2px -2px  6px rgba(255, 255, 255, 0.045);
+  /* 3-Level Precision Elevation System — Dark (~35% softer shadows) */
+  --elev-flat: none;
+  --elev-raised:
+    6px 6px 14px rgba(0, 0, 0, 0.38),
+    -4px -4px 10px rgba(226, 238, 255, 0.025),
+    var(--eh-led-edge-top);
+  --elev-raised-sm:
+    3px 3px 8px rgba(0, 0, 0, 0.34),
+    -2px -2px 6px rgba(226, 238, 255, 0.025),
+    var(--eh-led-edge-top);
+  --elev-inset:
+    inset 3px 3px 7px rgba(0, 0, 0, 0.44),
+    inset -2px -2px 5px rgba(226, 238, 255, 0.03);
+  --elev-inset-sm:
+    inset 2px 2px 5px rgba(0, 0, 0, 0.42),
+    inset -1.5px -1.5px 4px rgba(226, 238, 255, 0.03);
+
+  /* Restrained White-LED Active / Hover / Focus Layer — Dark */
+  --eh-led-hairline: rgba(186, 230, 255, 0.34);
+  --eh-led-border: 1px solid rgba(186, 232, 255, 0.40);
+  --eh-led-border-hover: rgba(186, 232, 255, 0.34);
+  --eh-led-bloom: 0 0 0 1px rgba(186, 232, 255, 0.28), 0 0 12px rgba(28, 200, 255, 0.18);
+  --eh-led-bloom-sm: 0 0 7px rgba(186, 232, 255, 0.38);
   --led-focus:
-    0 0 0 1.25px rgba(28, 200, 255, 0.78),
-    0 0 16px rgba(28, 200, 255, 0.28),
-    6px 6px 16px rgba(0, 0, 0, 0.58);
-  --eh-neu-hover: var(--led-focus);
-  --accent-led-rim: var(--led-focus);
-  --bar-fill-shadow:
-    0 0 12px rgba(28, 200, 255, 0.42),
-    0 0 4px rgba(0, 127, 255, 0.5);
+    0 0 0 1px rgba(186, 232, 255, 0.38),
+    0 0 12px rgba(28, 200, 255, 0.16),
+    4px 4px 10px rgba(0, 0, 0, 0.36),
+    var(--eh-led-edge-top);
+  --bar-fill-shadow: 0 0 9px rgba(28, 200, 255, 0.28);
   --eh-float:
-    0 20px 44px rgba(0, 0, 0, 0.72),
-    -4px -4px 12px rgba(255, 255, 255, 0.03);
+    0 14px 34px rgba(0, 0, 0, 0.52),
+    0 2px 8px rgba(0, 0, 0, 0.28),
+    var(--eh-led-edge-top);
 
-  /* Subtle Indicator Layer */
-  --eh-ind-ring: none;
-  --eh-ind-shadow: 0 0 10px rgba(28, 200, 255, 0.36);
-  --eh-ind-dot-shadow: 0 0 8px rgba(28, 200, 255, 0.62);
-  --eh-ind-text-shadow: none;
-  --eh-ind-icon-filter: none;
+  --eh-input-focus-border: rgba(186, 232, 255, 0.46);
+  --eh-input-focus-shadow:
+    var(--elev-inset),
+    0 0 0 1px rgba(186, 232, 255, 0.42),
+    0 0 10px rgba(28, 200, 255, 0.16);
 
-  --eh-led-border: 1px solid rgba(28, 200, 255, 0.78);
-  --eh-led-bloom: 0 0 16px rgba(28, 200, 255, 0.28);
-  --eh-led-bloom-sm: 0 0 10px rgba(28, 200, 255, 0.48);
-  --eh-led-hairline: rgba(28, 200, 255, 0.24);
+  --eh-ind-shadow: 0 0 7px rgba(28, 200, 255, 0.24);
+  --eh-ind-dot-shadow: 0 0 6px rgba(186, 232, 255, 0.46);
   --eh-brand-wordmark: #f5f7fa;
 
-  --eh-input-focus-border: rgba(28, 200, 255, 0.78);
-  --eh-input-focus-shadow: var(--eh-neu-in), 0 0 0 1.25px rgba(28, 200, 255, 0.62), 0 0 14px rgba(28, 200, 255, 0.22);
+  --eh-danger: #f87171;
+  --eh-danger-soft: rgba(248, 113, 113, 0.14);
+  --eh-danger-ring: rgba(248, 113, 113, 0.36);
 
-  --eh-danger: #ff5252;
-  --eh-danger-soft: rgba(255, 82, 82, 0.14);
-  --eh-danger-ring: rgba(255, 82, 82, 0.42);
-  --eh-star-fill: var(--pal-cyan);
-  --eh-star-stroke: var(--pal-blue);
+  --scrollbar-thumb: rgba(163, 171, 182, 0.26);
+  --scrollbar-thumb-hover: rgba(186, 232, 255, 0.48);
 
-  --accent-mint: var(--pal-cyan);
-  --accent-mint-glow: var(--eh-ind-dot-shadow);
+  --eh-freq-pill-bg: #292a30;
+  --eh-freq-pill-border: rgba(226, 238, 255, 0.10);
+  --eh-freq-pill-text: #f3f5f8;
+  --eh-freq-pill-shadow: var(--elev-flat);
 
-  /* Neutral Monochrome Frequency Badges & Weekly Pills — Dark Mode */
-  --eh-freq-pill-bg: #252529;
-  --eh-freq-pill-border: transparent;
-  --eh-freq-pill-hover-border: transparent;
-  --eh-freq-pill-text: #f3f4f6;
-  --eh-freq-pill-shadow: var(--eh-neu-out-sm);
-  --eh-freq-pill-hover-shadow: var(--led-focus);
-
-  --eh-week-pill-bg: #252529;
-  --eh-week-pill-border: rgba(255, 255, 255, 0.08);
-  --eh-week-pill-text: #f3f4f6;
-  --eh-week-pill-hover-bg: #2d2d33;
+  --eh-week-pill-bg: #292a30;
+  --eh-week-pill-border: rgba(226, 238, 255, 0.10);
+  --eh-week-pill-text: #f3f5f8;
+  --eh-week-pill-hover-bg: #32343c;
 }
 
-/* See RESPONSIVE.md. Top navigation starts at 769px. */
+/* Mobile body sizing (RESPONSIVE.md) */
 @media (max-width: 768px) {
   :root {
-    --text-body: 16px;
+    --text-body: 1rem;
   }
 }
 
-/* Print keeps the desktop body size so A4 output is unaffected */
+/* Print keeps desktop body sizing so A4 output stays identical */
 @media print {
   :root {
     --text-body: 14px;
@@ -447,50 +396,45 @@
 
   /* Brand & Accents */
   --primary: var(--pal-blue);
-  --on-primary: #ffffff;
-  --primary-dark: var(--pal-blue);
+  --on-primary: var(--eh-on-accent);
   --primary-soft: var(--accent-soft);
 
   /* Quick Action Icon Colors */
-  --qa-1-bg: rgba(0, 127, 255, 0.12); --qa-1-fg: var(--pal-blue);
-  --qa-2-bg: rgba(28, 200, 255, 0.12); --qa-2-fg: var(--pal-cyan);
-  --qa-3-bg: rgba(0, 127, 255, 0.12); --qa-3-fg: var(--pal-blue);
-  --qa-4-bg: rgba(135, 147, 161, 0.14); --qa-4-fg: var(--pal-slate);
+  --qa-1-fg: var(--pal-blue);
+  --qa-2-fg: var(--pal-cyan);
+  --qa-3-fg: var(--pal-blue);
+  --qa-4-fg: var(--pal-slate);
 
-  /* Monochrome Frequency Pill Aliases */
-  --freq-m-bg: var(--eh-freq-pill-bg); --freq-m-text: var(--eh-freq-pill-text);
-  --freq-q-bg: var(--eh-freq-pill-bg); --freq-q-text: var(--eh-freq-pill-text);
-  --freq-y-bg: var(--eh-freq-pill-bg); --freq-y-text: var(--eh-freq-pill-text);
-  --freq-x-bg: var(--eh-freq-pill-bg); --freq-x-text: var(--eh-freq-pill-text);
-
-  /* Elevation, Radius & Timing */
-  --shadow-card: var(--eh-neu-out);
-  --radius-xl: 26px;
-  --radius-pill: 9999px;
-  --dur-base: 200ms;
-  --ease: ease;
+  /* Elevation & Layout */
+  --shadow-card: var(--elev-raised);
   --nav-height: 70px;
-  --text-page: clamp(1.25rem, 1rem + 1vw, 1.5625rem);
-  --text-greeting: clamp(1.25rem, 0.75rem + 2.4vw, 1.45rem);
-  --text-hero: 1.375rem;
-  --text-label: clamp(0.75rem, 0.7rem + 0.2vw, 0.8125rem);
-  --text-nav: clamp(0.6875rem, 0.4rem + 1.4vw, 0.8125rem);
+
+  /* Fluid Type Hierarchy */
+  --text-page: clamp(1.25rem, 1rem + 0.9vw, 1.5rem);
+  --text-greeting: clamp(1.1875rem, 0.85rem + 1.8vw, 1.375rem);
+  --text-hero: clamp(1.375rem, 1.1rem + 1vw, 1.625rem);
+  --text-label: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --text-nav: clamp(0.6875rem, 0.48rem + 1vw, 0.78125rem);
   --text-entry: clamp(0.9375rem, 0.9rem + 0.1vw, 1rem);
 }
 
 @media screen and (max-width: 365px) {
-  .ec-mobile-root { --gutter: 11px; }
+  .ec-mobile-root {
+    --gutter: 11px;
+  }
 }
 
 @media screen and (min-width: 769px) {
   .ec-mobile-root {
     --gutter: clamp(18px, 2.4vw, 48px);
     --nav-height: 0px;
-    --text-greeting: clamp(1rem, 0.85rem + 0.3vw, 1.125rem);
-    --text-hero: clamp(1.5rem, 2.1vw, 2rem);
+    --text-greeting: clamp(0.9375rem, 0.85rem + 0.25vw, 1.0625rem);
+    --text-hero: clamp(1.5rem, 2vw, 1.9375rem);
   }
 }
 
 @media screen and (min-width: 1250px) {
-  .ec-mobile-root { --text-hero: clamp(1.75rem, 2.1vw, 2.25rem); }
+  .ec-mobile-root {
+    --text-hero: clamp(1.6875rem, 2vw, 2.125rem);
+  }
 }
