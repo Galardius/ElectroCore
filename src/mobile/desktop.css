@@ -289,7 +289,6 @@
     min-width: 0;
   }
 
-  #view-schedule.active,
   #insp-list-stage:not([hidden]) {
     display: grid;
     align-items: center;
@@ -297,24 +296,21 @@
   }
 
   #view-schedule.active {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    display: block;
+    width: 100%;
   }
 
-  #view-schedule > .view-header,
-  #sched-month-stepper,
-  #mw-annual-card,
-  #mw-monthly-card,
+  #schedule-board-mount {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
   #insp-forms-wrap {
     grid-column: 1 / -1;
     margin-bottom: 0;
   }
 
-  #view-schedule > .filter-strip {
-    grid-area: 2 / 3;
-  }
-
-  #view-schedule > .sched-ym-wrap,
-  #view-schedule > .filter-strip,
   #insp-list-stage > .insp-freq-strip,
   #btn-open-records {
     margin: 0;
@@ -324,8 +320,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  #insp-list-stage > .search-bar,
-  #view-schedule > .search-bar {
+  #insp-list-stage > .search-bar {
     margin: 0;
     max-width: none;
     min-width: 0;
@@ -937,15 +932,6 @@
   #view-team.active {
     grid-template-columns: minmax(0, 1fr) minmax(240px, 46%);
     gap: 16px;
-  }
-
-  #view-schedule.active {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-md);
-  }
-
-  #view-schedule > .filter-strip {
-    grid-area: 3 / 1 / 4 / -1;
   }
 
   #insp-list-stage:not([hidden]) {
