@@ -67,12 +67,22 @@ interface VariableCompressorService {
   note: string;
 }
 
+interface CustomTreatment {
+  id: string;
+  systemId: string;
+  year: number;
+  month: number; // 0..11
+  week: number; // 1..4
+  type: TreatmentType;
+}
+
 interface StoredScheduleState {
   completedMap: Record<string, boolean>;
   checkedSteps: Record<string, boolean>;
   itemNotes: Record<string, string>;
   rollingAnchors: Record<string, { year: number; month: number }>;
   compressorService: VariableCompressorService;
+  customTreatments: CustomTreatment[];
 }
 
 const STORAGE_KEY = 'electrocore_schedule_state_v1';
@@ -298,6 +308,7 @@ function loadScheduleState(): StoredScheduleState {
     itemNotes: {},
     rollingAnchors: {},
     compressorService: DEFAULT_COMPRESSOR_SERVICE,
+    customTreatments: [],
   };
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -312,6 +323,7 @@ function loadScheduleState(): StoredScheduleState {
         ...DEFAULT_COMPRESSOR_SERVICE,
         ...(parsed.compressorService || {}),
       },
+      customTreatments: Array.isArray(parsed.customTreatments) ? parsed.customTreatments : [],
     };
   } catch {
     return empty;
@@ -338,6 +350,7 @@ function buildAllTreatments(
   rollingAnchors: Record<string, { year: number; month: number }>,
   compressorService: VariableCompressorService,
   completedMap: Record<string, boolean>,
+  customTreatments: CustomTreatment[],
 ): TreatmentItem[] {
   const items: TreatmentItem[] = [];
 
@@ -645,7 +658,33 @@ function buildAllTreatments(
     );
   }
 
+  // 4) User-added treatments selected from valid options
+  for (const ct of customTreatments) {
+    if (ct.year < MIN_YEAR || ct.year > MAX_YEAR) continue;
+    const meta = TYPE_META[ct.type];
+    push(
+      ct.id,
+      ct.systemId,
+      ct.year,
+      ct.month,
+      Math.min(4, Math.max(1, ct.week)),
+      ct.type,
+      meta.label,
+      ct.type === 'external' ? 'ספק חיצוני' : 'צוות אלקטרו-מכניקה',
+      '',
+      [],
+    );
+  }
+
   return items;
+}
+
+function formatDotTooltip(it: TreatmentItem): string {
+  if (it.type === 'external') {
+    return `${it.title} · ${it.owner}`;
+  }
+  const typeLabel = TYPE_META[it.type].label;
+  return `${typeLabel} ל${it.systemName}`;
 }
 
 function MxIcon({
@@ -688,7 +727,28 @@ export default function ScheduleBoard() {
   const [activeMonth, setActiveMonth] = useState(currentMonth);
   const [typeFilter, setTypeFilter] = useState<TreatmentType | null>(null);
   const [selectedTreatmentId, setSelectedTreatmentId] = useState<string | null>(null);
-  const [coordOpen, setCoordOpen] = useState(false);
+  const [selectedCell, setSelectedCell] = useState<{
+    systemName: string;
+    monthIdx: number;
+    itemIds: string[];
+  } | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [addTab, setAddTab] = useState<'new' | 'coord'>('new');
+  const [newYear, setNewYear] = useState(() =>
+    Math.min(MAX_YEAR, Math.max(MIN_YEAR, currentYear)),
+  );
+  const [newMonth, setNewMonth] = useState(currentMonth);
+  const [newWeek, setNewWeek] = useState(currentWeek);
+  const [newSystemId, setNewSystemId] = useState(SYSTEMS[0].id);
+  const [newType, setNewType] = useState<TreatmentType>('monthly');
+  const [hoveredDot, setHoveredDot] = useState<{
+    label: string;
+    colorVar: string;
+    bgVar: string;
+    glowVar: string;
+    x: number;
+    y: number;
+  } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -710,8 +770,15 @@ export default function ScheduleBoard() {
         stored.rollingAnchors,
         stored.compressorService,
         stored.completedMap,
+        stored.customTreatments,
       ),
-    [today, stored.rollingAnchors, stored.compressorService, stored.completedMap],
+    [
+      today,
+      stored.rollingAnchors,
+      stored.compressorService,
+      stored.completedMap,
+      stored.customTreatments,
+    ],
   );
 
   const canPrevMonth = activeYear > MIN_YEAR || activeMonth > 0;
@@ -747,15 +814,6 @@ export default function ScheduleBoard() {
   const handleNextYear = () => {
     if (!canNextYear) return;
     setActiveYear((y) => Math.min(MAX_YEAR, y + 1));
-  };
-
-  const handleGoCurrentYear = () => {
-    setActiveYear(Math.min(MAX_YEAR, Math.max(MIN_YEAR, currentYear)));
-  };
-
-  const handleGoCurrentMonth = () => {
-    setActiveYear(Math.min(MAX_YEAR, Math.max(MIN_YEAR, currentYear)));
-    setActiveMonth(currentMonth);
   };
 
   const isViewingCurrentYear = activeYear === currentYear;
@@ -795,13 +853,29 @@ export default function ScheduleBoard() {
     return map;
   }, [yearTreatments]);
 
-  const monthTotalCount =
-    monthWeeks[1].length + monthWeeks[2].length + monthWeeks[3].length + monthWeeks[4].length;
-
   const selectedTreatment = useMemo(
     () => treatments.find((t) => t.id === selectedTreatmentId) || null,
     [treatments, selectedTreatmentId],
   );
+
+  const selectedCellItems = useMemo(() => {
+    if (!selectedCell) return [];
+    const idSet = new Set(selectedCell.itemIds);
+    return treatments
+      .filter((t) => idSet.has(t.id))
+      .sort((a, b) => TYPE_RANK[a.type] - TYPE_RANK[b.type] || a.week - b.week);
+  }, [treatments, selectedCell]);
+
+  const handleCellClick = (systemName: string, monthIdx: number, cellItems: TreatmentItem[]) => {
+    if (cellItems.length === 0) return;
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      setSelectedCell({
+        systemName,
+        monthIdx,
+        itemIds: cellItems.map((it) => it.id),
+      });
+    }
+  };
 
   // Rolling rules that are variable / require coordination
   const coordRules = useMemo(
@@ -811,13 +885,6 @@ export default function ScheduleBoard() {
 
   const compressorUnscheduled =
     stored.compressorService.year === null || stored.compressorService.month === null;
-
-  const upcomingCoordCount = useMemo(() => {
-    const inActiveYear = treatments.filter(
-      (t) => t.year === activeYear && t.requiresCoordination && !t.completed,
-    ).length;
-    return inActiveYear + (compressorUnscheduled ? 1 : 0);
-  }, [treatments, activeYear, compressorUnscheduled]);
 
   const toggleTreatmentComplete = (id: string) => {
     const item = treatments.find((t) => t.id === id);
@@ -864,6 +931,36 @@ export default function ScheduleBoard() {
     }));
   };
 
+  const openAddModal = () => {
+    setNewYear(activeYear);
+    setNewMonth(activeMonth);
+    setNewWeek(1);
+    setNewSystemId(SYSTEMS[0].id);
+    setNewType('monthly');
+    setAddTab('new');
+    setAddOpen(true);
+  };
+
+  const handleAddTreatment = (e: React.FormEvent) => {
+    e.preventDefault();
+    const id = `custom-${Date.now()}`;
+    const entry: CustomTreatment = {
+      id,
+      systemId: newSystemId,
+      year: newYear,
+      month: newMonth,
+      week: newWeek,
+      type: newType,
+    };
+    setStored((prev) => ({
+      ...prev,
+      customTreatments: [...prev.customTreatments, entry],
+    }));
+    setAddOpen(false);
+    const sys = SYSTEMS.find((s) => s.id === newSystemId);
+    showToast(`נוסף ${TYPE_META[newType].label} — ${sys ? sys.name : ''}`);
+  };
+
   const toggleLegendFilter = (key: TreatmentType) => {
     setTypeFilter((prev) => (prev === key ? null : key));
   };
@@ -871,43 +968,12 @@ export default function ScheduleBoard() {
   return (
     <div className="mx-root" dir="rtl">
       <div className="mx-main">
-        {/* Page Header Row: Title + Single View Switcher */}
+        {/* Page Header Row: Title + Clean Legend */}
         <section className="mx-page-head">
           <div className="mx-title-block">
             <h1 className="mx-title">לוח טיפולים</h1>
-            <span className="mx-subtitle">
-              {view === 'monthly'
-                ? `${monthTotalCount} טיפולים מתוכננים ל${MONTHS_HE[activeMonth]} ${activeYear}`
-                : `מפת תחזוקה שנתית · ${activeYear}`}
-            </span>
           </div>
 
-          <div className="mx-view-switcher" role="tablist" aria-label="בחירת תצוגת לוח טיפולים">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === 'monthly'}
-              className={`mx-switch-btn ${view === 'monthly' ? 'is-active' : ''}`}
-              onClick={() => setView('monthly')}
-            >
-              <MxIcon name="LayoutGrid" size={15} />
-              <span>לוח טיפולים חודשי</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === 'annual'}
-              className={`mx-switch-btn ${view === 'annual' ? 'is-active' : ''}`}
-              onClick={() => setView('annual')}
-            >
-              <MxIcon name="Grid3x3" size={15} />
-              <span>מפת טיפולים שנתית</span>
-            </button>
-          </div>
-        </section>
-
-        {/* Legend Strip + Compact Coordination Toggle */}
-        <div className="mx-toolbar-row">
           <div className="mx-legend-bar" aria-label="מקרא סוגי טיפולים">
             {TYPE_ORDER.map((key) => {
               const meta = TYPE_META[key];
@@ -938,199 +1004,22 @@ export default function ScheduleBoard() {
               </button>
             )}
           </div>
-
-          <button
-            type="button"
-            className={`mx-coord-toggle ${coordOpen ? 'is-open' : ''} ${compressorUnscheduled ? 'has-alert' : ''}`}
-            onClick={() => setCoordOpen((o) => !o)}
-            aria-expanded={coordOpen}
-          >
-            <MxIcon name="Bell" size={14} />
-            <span>
-              תיאום חיצוני / שעות עבודה
-              {upcomingCoordCount > 0 ? ` (${upcomingCoordCount})` : ''}
-            </span>
-          </button>
-        </div>
-
-        {/* Collapsible External Coordination & Variable-Date Manager */}
-        {coordOpen && (
-          <section className="mx-coord-panel" aria-label="ניהול תיאום חיצוני ותאריכים משתנים">
-            <div className="mx-coord-block">
-              <div className="mx-coord-block-head">
-                <div>
-                  <strong>מדחסי אוויר — טיפול 4,000 / 8,000 שעות (אוטומציה ירוחם)</strong>
-                  <span className="mx-coord-sub">
-                    {compressorUnscheduled
-                      ? 'נדרש תיאום ידני לפי קריאת שעות עבודה בפועל'
-                      : `משובץ ידנית ל${MONTHS_HE[stored.compressorService.month!]} ${stored.compressorService.year} (שבוע ${stored.compressorService.week})`}
-                  </span>
-                </div>
-                {!compressorUnscheduled && (
-                  <button
-                    type="button"
-                    className="mx-legend-reset"
-                    onClick={() => updateCompressorService({ year: null, month: null })}
-                  >
-                    נקה שיבוץ
-                  </button>
-                )}
-              </div>
-
-              <div className="mx-coord-form">
-                <label className="mx-coord-field">
-                  <span>סוג טיפול</span>
-                  <select
-                    value={stored.compressorService.tier}
-                    onChange={(e) =>
-                      updateCompressorService({ tier: e.target.value as '4000' | '8000' })
-                    }
-                  >
-                    <option value="4000">4,000 שעות</option>
-                    <option value="8000">8,000 שעות</option>
-                  </select>
-                </label>
-
-                <label className="mx-coord-field">
-                  <span>קריאת שעות נוכחית</span>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="למשל 3650"
-                    value={stored.compressorService.currentHours}
-                    onChange={(e) => updateCompressorService({ currentHours: e.target.value })}
-                  />
-                </label>
-
-                <label className="mx-coord-field">
-                  <span>חודש משובץ</span>
-                  <select
-                    value={stored.compressorService.month ?? ''}
-                    onChange={(e) =>
-                      updateCompressorService({
-                        month: e.target.value === '' ? null : Number(e.target.value),
-                        year:
-                          e.target.value === ''
-                            ? null
-                            : stored.compressorService.year ?? activeYear,
-                      })
-                    }
-                  >
-                    <option value="">לא משובץ (דרוש תיאום)</option>
-                    {MONTHS_HE.map((mName, idx) => (
-                      <option key={mName} value={idx}>
-                        {mName}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="mx-coord-field">
-                  <span>שנה</span>
-                  <select
-                    value={stored.compressorService.year ?? ''}
-                    onChange={(e) =>
-                      updateCompressorService({
-                        year: e.target.value === '' ? null : Number(e.target.value),
-                      })
-                    }
-                  >
-                    <option value="">—</option>
-                    {Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MIN_YEAR + i).map(
-                      (y) => (
-                        <option key={y} value={y}>
-                          {y}
-                        </option>
-                      ),
-                    )}
-                  </select>
-                </label>
-              </div>
-            </div>
-
-            <div className="mx-coord-block">
-              <div className="mx-coord-block-head">
-                <div>
-                  <strong>תאריכי עוגן לביקורות חיצוניות מתגלגלות (מחושב אוטומטית עד {MAX_YEAR})</strong>
-                  <span className="mx-coord-sub">
-                    עדכון חודש ושנה לכל ביקורת יחשב מחדש את כל המועדים העתידיים אוטומטית
-                  </span>
-                </div>
-              </div>
-
-              <div className="mx-anchor-grid">
-                {coordRules.map((rule) => {
-                  const anchor = stored.rollingAnchors[rule.key] || {
-                    year: rule.defaultYear,
-                    month: rule.defaultMonth,
-                  };
-                  const sys = SYSTEMS.find((s) => s.id === rule.systemId);
-                  return (
-                    <div key={rule.key} className="mx-anchor-row">
-                      <div className="mx-anchor-info">
-                        <strong>
-                          {sys ? `${sys.name} — ` : ''}
-                          {rule.title}
-                        </strong>
-                        <span>
-                          {rule.owner} · כל {rule.intervalMonths} חודשים
-                        </span>
-                      </div>
-                      <div className="mx-anchor-controls">
-                        <select
-                          aria-label={`חודש עוגן ${rule.title}`}
-                          value={anchor.month}
-                          onChange={(e) =>
-                            updateRollingAnchor(rule.key, anchor.year, Number(e.target.value))
-                          }
-                        >
-                          {MONTHS_HE.map((mName, idx) => (
-                            <option key={mName} value={idx}>
-                              {mName}
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          aria-label={`שנת עוגן ${rule.title}`}
-                          value={anchor.year}
-                          onChange={(e) =>
-                            updateRollingAnchor(rule.key, Number(e.target.value), anchor.month)
-                          }
-                        >
-                          {Array.from(
-                            { length: MAX_YEAR - MIN_YEAR + 1 },
-                            (_, i) => MIN_YEAR + i,
-                          ).map((y) => (
-                            <option key={y} value={y}>
-                              {y}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-        )}
+        </section>
 
         {/* ================= VIEW 1: MONTHLY BOARD ================= */}
         {view === 'monthly' && (
           <section className="mx-board" aria-label="לוח טיפולים חודשי">
             <div className="mx-board-head">
               <div className="mx-head-side">
-                {!isViewingCurrentMonth ? (
-                  <button type="button" className="mx-today-btn" onClick={handleGoCurrentMonth}>
-                    <MxIcon name="RotateCcw" size={14} />
-                    <span>חודש נוכחי</span>
-                  </button>
-                ) : (
-                  <span className="mx-current-pill">
-                    <span className="mx-current-led" />
-                    החודש הנוכחי
-                  </span>
-                )}
+                <button
+                  type="button"
+                  className="mx-add-btn"
+                  onClick={openAddModal}
+                  aria-label="הוסף טיפול"
+                  title="הוסף טיפול"
+                >
+                  <MxIcon name="Plus" size={18} />
+                </button>
               </div>
 
               <div className="mx-month-nav">
@@ -1160,9 +1049,28 @@ export default function ScheduleBoard() {
                 </button>
               </div>
 
-              <div className="mx-head-side mx-head-meta">
-                <MxIcon name="CalendarDays" size={15} />
-                <span>4 שבועות</span>
+              <div className="mx-head-side mx-head-view">
+                <span className="mx-view-label">תצוגה</span>
+                <div className="mx-view-switcher" role="tablist" aria-label="בחירת תצוגת לוח">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    className="mx-switch-btn is-active"
+                    onClick={() => setView('monthly')}
+                  >
+                    חודשית
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    className="mx-switch-btn"
+                    onClick={() => setView('annual')}
+                  >
+                    שנתית
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1238,17 +1146,15 @@ export default function ScheduleBoard() {
           <section className="mx-board mx-annual-board" aria-label="מפת טיפולים שנתית">
             <div className="mx-board-head mx-annual-head">
               <div className="mx-head-side">
-                {!isViewingCurrentYear ? (
-                  <button type="button" className="mx-today-btn" onClick={handleGoCurrentYear}>
-                    <MxIcon name="RotateCcw" size={14} />
-                    <span>שנה נוכחית</span>
-                  </button>
-                ) : (
-                  <span className="mx-current-pill">
-                    <span className="mx-current-led" />
-                    השנה הנוכחית
-                  </span>
-                )}
+                <button
+                  type="button"
+                  className="mx-add-btn"
+                  onClick={openAddModal}
+                  aria-label="הוסף טיפול"
+                  title="הוסף טיפול"
+                >
+                  <MxIcon name="Plus" size={18} />
+                </button>
               </div>
 
               <div className="mx-month-nav">
@@ -1262,7 +1168,6 @@ export default function ScheduleBoard() {
                   <MxIcon name="ChevronRight" size={18} />
                 </button>
                 <div className="mx-month-label mx-year-only">
-                  <span className="mx-month-name">שנת</span>
                   <span className="mx-month-year" dir="ltr">
                     {activeYear}
                   </span>
@@ -1278,11 +1183,28 @@ export default function ScheduleBoard() {
                 </button>
               </div>
 
-              <div className="mx-head-side mx-head-meta">
-                <MxIcon name="CalendarDays" size={15} />
-                <span dir="ltr">
-                  {MIN_YEAR}–{MAX_YEAR}
-                </span>
+              <div className="mx-head-side mx-head-view">
+                <span className="mx-view-label">תצוגה</span>
+                <div className="mx-view-switcher" role="tablist" aria-label="בחירת תצוגת לוח">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    className="mx-switch-btn"
+                    onClick={() => setView('monthly')}
+                  >
+                    חודשית
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    className="mx-switch-btn is-active"
+                    onClick={() => setView('annual')}
+                  >
+                    שנתית
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1300,7 +1222,10 @@ export default function ScheduleBoard() {
                           className={`mx-col-month ${isCur ? 'is-current-col' : ''}`}
                         >
                           <span className="mx-th-month">
-                            <span>{mLabel}</span>
+                            <span className="mx-th-full">{mLabel}</span>
+                            <span className="mx-th-short" dir="ltr">
+                              {mIdx + 1}
+                            </span>
                             {isCur && <span className="mx-th-led" aria-hidden="true" />}
                           </span>
                         </th>
@@ -1318,7 +1243,11 @@ export default function ScheduleBoard() {
                         const isCur = activeYear === currentYear && mIdx === currentMonth;
                         const cellItems = annualMatrix[sys.id][mIdx] || [];
                         return (
-                          <td key={mLabel} className={`mx-cell ${isCur ? 'is-current-col' : ''}`}>
+                          <td
+                            key={mLabel}
+                            className={`mx-cell ${isCur ? 'is-current-col' : ''} ${cellItems.length > 0 ? 'has-items' : ''}`}
+                            onClick={() => handleCellClick(sys.name, mIdx, cellItems)}
+                          >
                             {cellItems.length > 0 ? (
                               <div className="mx-dot-cluster">
                                 {cellItems.map((it) => {
@@ -1328,8 +1257,30 @@ export default function ScheduleBoard() {
                                       key={it.id}
                                       type="button"
                                       className={`mx-matrix-dot-btn ${it.completed ? 'is-done' : ''}`}
-                                      onClick={() => setSelectedTreatmentId(it.id)}
-                                      title={`${it.systemName} · ${it.title} (${it.owner}, שבוע ${it.week})`}
+                                      onMouseEnter={(e) => {
+                                        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                                          return;
+                                        }
+                                        const rect = e.currentTarget.getBoundingClientRect();
+                                        setHoveredDot({
+                                          label: formatDotTooltip(it),
+                                          colorVar: meta.colorVar,
+                                          bgVar: meta.bgVar,
+                                          glowVar: meta.glowVar,
+                                          x: rect.left + rect.width / 2,
+                                          y: rect.top - 10,
+                                        });
+                                      }}
+                                      onMouseLeave={() => setHoveredDot(null)}
+                                      onClick={(e) => {
+                                        setHoveredDot(null);
+                                        if (window.matchMedia('(max-width: 640px)').matches) {
+                                          e.stopPropagation();
+                                          handleCellClick(sys.name, mIdx, cellItems);
+                                          return;
+                                        }
+                                        setSelectedTreatmentId(it.id);
+                                      }}
                                       aria-label={`${it.systemName}, ${MONTHS_HE[mIdx]}, שבוע ${it.week}, ${meta.label}`}
                                     >
                                       <span
@@ -1359,6 +1310,363 @@ export default function ScheduleBoard() {
           </section>
         )}
       </div>
+
+      {/* Add Treatment & External Coordination Modal */}
+      {addOpen && (
+        <div
+          className="mx-modal-backdrop"
+          onClick={() => setAddOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mx-add-title"
+        >
+          <div
+            className={`mx-modal ${addTab === 'coord' ? 'mx-modal-wide' : ''}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-modal-top">
+              <h2 id="mx-add-title" className="mx-add-heading">
+                {addTab === 'new' ? 'הוספת טיפול' : 'תיאום חיצוני ושעות עבודה'}
+              </h2>
+              <button
+                type="button"
+                className="mx-icon-btn"
+                onClick={() => setAddOpen(false)}
+                aria-label="סגור חלונית"
+              >
+                <MxIcon name="X" size={18} />
+              </button>
+            </div>
+
+            <div className="mx-view-switcher mx-add-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={addTab === 'new'}
+                className={`mx-switch-btn ${addTab === 'new' ? 'is-active' : ''}`}
+                onClick={() => setAddTab('new')}
+              >
+                הוספת טיפול
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={addTab === 'coord'}
+                className={`mx-switch-btn ${addTab === 'coord' ? 'is-active' : ''}`}
+                onClick={() => setAddTab('coord')}
+              >
+                תיאום חיצוני
+              </button>
+            </div>
+
+            {addTab === 'new' ? (
+              <form className="mx-add-panel-body" onSubmit={handleAddTreatment}>
+                <div className="mx-add-form-grid">
+                  <label className="mx-coord-field">
+                    <span>שנה</span>
+                    <select value={newYear} onChange={(e) => setNewYear(Number(e.target.value))}>
+                      {Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MIN_YEAR + i).map(
+                        (y) => (
+                          <option key={y} value={y}>
+                            {y}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+
+                  <label className="mx-coord-field">
+                    <span>חודש</span>
+                    <select value={newMonth} onChange={(e) => setNewMonth(Number(e.target.value))}>
+                      {MONTHS_HE.map((mName, idx) => (
+                        <option key={mName} value={idx}>
+                          {mName}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="mx-coord-field">
+                    <span>שבוע</span>
+                    <select value={newWeek} onChange={(e) => setNewWeek(Number(e.target.value))}>
+                      {[1, 2, 3, 4].map((w) => (
+                        <option key={w} value={w}>
+                          שבוע {w}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="mx-coord-field">
+                    <span>ציוד</span>
+                    <select value={newSystemId} onChange={(e) => setNewSystemId(e.target.value)}>
+                      {SYSTEMS.map((sys) => (
+                        <option key={sys.id} value={sys.id}>
+                          {sys.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="mx-coord-field mx-add-full">
+                    <span>סוג טיפול</span>
+                    <select
+                      value={newType}
+                      onChange={(e) => setNewType(e.target.value as TreatmentType)}
+                    >
+                      {TYPE_ORDER.map((key) => (
+                        <option key={key} value={key}>
+                          {TYPE_META[key].label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                <div className="mx-modal-actions">
+                  <button type="submit" className="mx-primary-btn">
+                    <MxIcon name="Plus" size={16} />
+                    <span>הוסף ללוח</span>
+                  </button>
+                  <button type="button" className="mx-ghost-btn" onClick={() => setAddOpen(false)}>
+                    ביטול
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="mx-add-panel-body">
+                <div className="mx-coord-block">
+                  <div className="mx-coord-block-head">
+                    <div>
+                      <strong>מדחסי אוויר — 4,000 / 8,000 שעות (אוטומציה ירוחם)</strong>
+                      <span className="mx-coord-sub">
+                        {compressorUnscheduled
+                          ? 'לא משובץ — בחר חודש ושנה לפי קריאת שעות'
+                          : `משובץ ל${MONTHS_HE[stored.compressorService.month!]} ${stored.compressorService.year}`}
+                      </span>
+                    </div>
+                    {!compressorUnscheduled && (
+                      <button
+                        type="button"
+                        className="mx-legend-reset"
+                        onClick={() => updateCompressorService({ year: null, month: null })}
+                      >
+                        נקה שיבוץ
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="mx-add-form-grid">
+                    <label className="mx-coord-field">
+                      <span>סוג טיפול</span>
+                      <select
+                        value={stored.compressorService.tier}
+                        onChange={(e) =>
+                          updateCompressorService({ tier: e.target.value as '4000' | '8000' })
+                        }
+                      >
+                        <option value="4000">4,000 שעות</option>
+                        <option value="8000">8,000 שעות</option>
+                      </select>
+                    </label>
+
+                    <label className="mx-coord-field">
+                      <span>חודש משובץ</span>
+                      <select
+                        value={stored.compressorService.month ?? ''}
+                        onChange={(e) =>
+                          updateCompressorService({
+                            month: e.target.value === '' ? null : Number(e.target.value),
+                            year:
+                              e.target.value === ''
+                                ? null
+                                : stored.compressorService.year ?? activeYear,
+                          })
+                        }
+                      >
+                        <option value="">לא משובץ</option>
+                        {MONTHS_HE.map((mName, idx) => (
+                          <option key={mName} value={idx}>
+                            {mName}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="mx-coord-field mx-add-full">
+                      <span>שנה משובצת</span>
+                      <select
+                        value={stored.compressorService.year ?? ''}
+                        onChange={(e) =>
+                          updateCompressorService({
+                            year: e.target.value === '' ? null : Number(e.target.value),
+                          })
+                        }
+                      >
+                        <option value="">—</option>
+                        {Array.from(
+                          { length: MAX_YEAR - MIN_YEAR + 1 },
+                          (_, i) => MIN_YEAR + i,
+                        ).map((y) => (
+                          <option key={y} value={y}>
+                            {y}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </div>
+
+                <div className="mx-coord-block">
+                  <div className="mx-coord-block-head">
+                    <div>
+                      <strong>תאריכי עוגן לביקורות חיצוניות מתגלגלות</strong>
+                      <span className="mx-coord-sub">
+                        עדכון חודש ושנה יחשב מחדש את כל המועדים העתידיים אוטומטית
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mx-anchor-grid">
+                    {coordRules.map((rule) => {
+                      const anchor = stored.rollingAnchors[rule.key] || {
+                        year: rule.defaultYear,
+                        month: rule.defaultMonth,
+                      };
+                      const sys = SYSTEMS.find((s) => s.id === rule.systemId);
+                      return (
+                        <div key={rule.key} className="mx-anchor-row">
+                          <div className="mx-anchor-info">
+                            <strong>
+                              {sys ? `${sys.name} — ` : ''}
+                              {rule.title}
+                            </strong>
+                            <span>
+                              {rule.owner} · כל {rule.intervalMonths} חודשים
+                            </span>
+                          </div>
+                          <div className="mx-anchor-controls">
+                            <select
+                              aria-label={`חודש עוגן ${rule.title}`}
+                              value={anchor.month}
+                              onChange={(e) =>
+                                updateRollingAnchor(rule.key, anchor.year, Number(e.target.value))
+                              }
+                            >
+                              {MONTHS_HE.map((mName, idx) => (
+                                <option key={mName} value={idx}>
+                                  {mName}
+                                </option>
+                              ))}
+                            </select>
+                            <select
+                              aria-label={`שנת עוגן ${rule.title}`}
+                              value={anchor.year}
+                              onChange={(e) =>
+                                updateRollingAnchor(rule.key, Number(e.target.value), anchor.month)
+                              }
+                            >
+                              {Array.from(
+                                { length: MAX_YEAR - MIN_YEAR + 1 },
+                                (_, i) => MIN_YEAR + i,
+                              ).map((y) => (
+                                <option key={y} value={y}>
+                                  {y}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mx-modal-actions">
+                  <button
+                    type="button"
+                    className="mx-ghost-btn mx-add-full"
+                    onClick={() => setAddOpen(false)}
+                  >
+                    סגור
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Cell Treatments Bottom Sheet */}
+      {selectedCell && selectedCellItems.length > 0 && (
+        <div
+          className="mx-sheet-backdrop"
+          onClick={() => setSelectedCell(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mx-sheet-title"
+        >
+          <div className="mx-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-sheet-handle" aria-hidden="true" />
+            <div className="mx-sheet-head">
+              <div>
+                <h2 id="mx-sheet-title">{selectedCell.systemName}</h2>
+                <p>
+                  {MONTHS_HE[selectedCell.monthIdx]} {activeYear} · {selectedCellItems.length}{' '}
+                  {selectedCellItems.length === 1 ? 'טיפול' : 'טיפולים'}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="mx-icon-btn"
+                onClick={() => setSelectedCell(null)}
+                aria-label="סגור"
+              >
+                <MxIcon name="X" size={18} />
+              </button>
+            </div>
+
+            <div className="mx-sheet-list">
+              {selectedCellItems.map((it) => {
+                const meta = TYPE_META[it.type];
+                return (
+                  <button
+                    key={it.id}
+                    type="button"
+                    className={`mx-sheet-row ${it.completed ? 'is-done' : ''}`}
+                    onClick={() => {
+                      setSelectedCell(null);
+                      setSelectedTreatmentId(it.id);
+                    }}
+                  >
+                    <span
+                      className="mx-led-dot mx-sheet-dot"
+                      style={{
+                        backgroundColor: meta.colorVar,
+                        boxShadow: meta.glowVar,
+                      }}
+                    />
+                    <div className="mx-sheet-row-body">
+                      <div className="mx-sheet-row-top">
+                        <strong>{it.title}</strong>
+                        {it.completed ? (
+                          <span className="mx-sheet-status is-done">הושלם</span>
+                        ) : it.requiresCoordination ? (
+                          <span className="mx-sheet-status is-coord">תיאום</span>
+                        ) : null}
+                      </div>
+                      <span className="mx-sheet-row-sub">
+                        {meta.label} · {it.owner} · שבוע {it.week}
+                      </span>
+                    </div>
+                    <MxIcon name="ChevronLeft" size={16} className="mx-sheet-chev" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Treatment Details Modal */}
       {selectedTreatment && (
@@ -1513,6 +1821,22 @@ export default function ScheduleBoard() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Instant color-matched dot tooltip (desktop hover) */}
+      {hoveredDot && (
+        <div
+          className="mx-dot-tooltip"
+          style={{
+            left: hoveredDot.x,
+            top: hoveredDot.y,
+            borderColor: hoveredDot.colorVar,
+            boxShadow: hoveredDot.glowVar,
+          }}
+          role="tooltip"
+        >
+          {hoveredDot.label}
         </div>
       )}
 

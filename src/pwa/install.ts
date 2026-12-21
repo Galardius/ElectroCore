@@ -1,15 +1,8 @@
 import { workspace as copy } from '../content/ui.he.json';
 
-interface InstallEvent extends Event {
-  prompt(): Promise<unknown>;
-}
-
 export function mountPwa(root: HTMLElement) {
   const listeners = new AbortController();
   const { signal } = listeners;
-  let install: InstallEvent | undefined;
-  let installed = window.matchMedia('(display-mode: standalone)').matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true;
   let registration: ServiceWorkerRegistration | undefined;
   let waiting = false;
   let ready = false;
@@ -28,51 +21,18 @@ export function mountPwa(root: HTMLElement) {
   notice.setAttribute('role', 'status');
   root.querySelector('.app-shell')!.prepend(notice);
 
-  const installButton = document.createElement('button');
-  installButton.type = 'button';
-  installButton.className = 'action-chip-btn pwa-install';
-  installButton.textContent = copy.install;
-  root.querySelector('.header-actions')!.prepend(installButton);
-
   function refresh() {
     const progress = waiting ? copy.update : downloading ? copy.downloading :
       checking ? copy.checking : failure;
     notice.textContent = offline ? copy.offline : progress;
-    installButton.hidden = installed || !install;
     const status = root.querySelector('#pwa-status');
     if (status) status.textContent = progress || (offline ? copy.offline : current ? copy.current : ready ? copy.ready : copy.unavailable);
-    root.querySelector('#pwa-install')?.toggleAttribute('hidden', installed);
     const check = root.querySelector<HTMLButtonElement>('#pwa-update');
     if (check) {
       check.hidden = !registration || waiting;
       check.disabled = checking || downloading;
     }
   }
-
-  async function promptInstall() {
-    const event = install;
-    install = undefined;
-    refresh();
-    if (event) {
-      try {
-        await event.prompt();
-        return;
-      } catch { /* Show platform instructions below. */ }
-    }
-    root.querySelector('#pwa-help')?.removeAttribute('hidden');
-  }
-
-  window.addEventListener('beforeinstallprompt', event => {
-    event.preventDefault();
-    install = event as InstallEvent;
-    refresh();
-  }, { signal });
-  window.addEventListener('appinstalled', () => {
-    installed = true;
-    install = undefined;
-    refresh();
-  }, { signal });
-  installButton.addEventListener('click', promptInstall);
   // HEAD bypasses the worker's GET cache, even on an offline cold start.
   async function checkConnection() {
     clearTimeout(retry);
@@ -153,12 +113,9 @@ export function mountPwa(root: HTMLElement) {
     panel.insertAdjacentHTML('beforeend', `
       <div class="sheet-block pwa-settings">
         <p id="pwa-version">${copy.version} <bdi>${version}</bdi></p>
-        <button type="button" class="profile-theme-btn" id="pwa-install">${copy.install}</button>
-        <p id="pwa-help" hidden>${copy.installHelp}</p>
         <p role="status" id="pwa-status"></p>
         <button type="button" class="text-link-btn" id="pwa-update">${copy.check}</button>
       </div>`);
-    panel.querySelector('#pwa-install')!.addEventListener('click', promptInstall);
     const check = panel.querySelector<HTMLButtonElement>('#pwa-update')!;
     check.addEventListener('click', async () => {
       if (!registration) return;

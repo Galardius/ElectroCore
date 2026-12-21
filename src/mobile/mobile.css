@@ -383,9 +383,9 @@
       align-items: center;
       gap: var(--space-sm);
       height: 48px;
-      padding: 0 12px 0 6px;
+      padding: 0 14px 0 8px;
       margin-bottom: 12px;
-      border-radius: var(--radius-lg);
+      border-radius: 999px;
       background: var(--eh-surface-in);
       border: 1px solid var(--eh-hairline);
       box-shadow: var(--elev-inset-sm);
@@ -407,11 +407,21 @@
       color: var(--text);
     }
 
-    .ec-mobile-root .search-bar input:focus-visible { outline: none; }
+    .ec-mobile-root .search-bar input:focus,
+    .ec-mobile-root .search-bar input:focus-visible {
+      outline: none;
+      box-shadow: none;
+      border: none;
+    }
+
+    .search-bar > [data-lucide="search"] {
+      opacity: 0.65;
+    }
 
     .search-bar input::placeholder {
       color: var(--text-muted);
       font-size: var(--text-sm);
+      opacity: 0.72;
     }
 
     .search-clear-btn {

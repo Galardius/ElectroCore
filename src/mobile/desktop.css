@@ -275,6 +275,10 @@
 
   #view-equipment > .view-header,
   #view-team > .view-header,
+  #btn-home-scan {
+    display: none;
+  }
+
   #view-equipment > .search-bar,
   #view-team > .search-bar {
     margin: 0;
@@ -958,6 +962,11 @@
 }
 
 @media screen and (min-width: 1440px) {
+  .ec-mobile-root {
+    --desktop-max: 1740px;
+    --gutter: clamp(32px, 3.2vw, 64px);
+  }
+
   .contacts-list-card {
     columns: 4;
   }

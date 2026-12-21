@@ -23,33 +23,33 @@
   --text-secondary: var(--eh-text-muted);
   --text-muted: var(--eh-text-subtle, var(--eh-text-muted));
 
-  --accent-cyber: var(--accent-text);
+  --accent-cyber: var(--accent-cyan, var(--accent-text));
   --accent-cyber-soft: var(--accent-soft);
   --accent-cyber-border: var(--eh-led-hairline, var(--eh-border-strong));
   --accent-cyber-glow: var(--eh-ind-dot-shadow);
 
-  --current-week-bg: linear-gradient(180deg, rgba(28, 200, 255, 0.08) 0%, rgba(28, 200, 255, 0.01) 100%);
-  --current-col-bg: rgba(28, 200, 255, 0.065);
-  --current-col-head-bg: rgba(28, 200, 255, 0.12);
+  --current-week-bg: linear-gradient(180deg, color-mix(in srgb, var(--pal-cyan) 8%, transparent) 0%, transparent 100%);
+  --current-col-bg: color-mix(in srgb, var(--pal-cyan) 7%, transparent);
+  --current-col-head-bg: color-mix(in srgb, var(--pal-cyan) 13%, transparent);
   --hover-row: var(--eh-surface-hover);
   --sticky-hover-bg: var(--eh-surface-hover);
 
-  /* Pure Absolute Frequency Dots from tokens.css */
-  --led-green: var(--freq-m, #00c83c);
-  --led-green-soft: rgba(0, 200, 60, 0.13);
-  --led-green-glow: 0 0 7px rgba(0, 200, 60, 0.55);
+  /* Pure Absolute Frequency Dots derived strictly from tokens.css */
+  --led-green: var(--freq-m);
+  --led-green-soft: color-mix(in srgb, var(--freq-m) 13%, transparent);
+  --led-green-glow: 0 0 7px color-mix(in srgb, var(--freq-m) 55%, transparent);
 
-  --led-orange: var(--freq-q, #ff6d00);
-  --led-orange-soft: rgba(255, 109, 0, 0.13);
-  --led-orange-glow: 0 0 7px rgba(255, 109, 0, 0.55);
+  --led-orange: var(--freq-q);
+  --led-orange-soft: color-mix(in srgb, var(--freq-q) 13%, transparent);
+  --led-orange-glow: 0 0 7px color-mix(in srgb, var(--freq-q) 55%, transparent);
 
-  --led-blue: var(--freq-y, #007fff);
-  --led-blue-soft: rgba(0, 127, 255, 0.14);
-  --led-blue-glow: 0 0 7px rgba(0, 127, 255, 0.58);
+  --led-blue: var(--freq-y);
+  --led-blue-soft: color-mix(in srgb, var(--freq-y) 14%, transparent);
+  --led-blue-glow: 0 0 7px color-mix(in srgb, var(--freq-y) 58%, transparent);
 
-  --led-purple: var(--freq-x, #8f00ff);
-  --led-purple-soft: rgba(143, 0, 255, 0.14);
-  --led-purple-glow: 0 0 7px rgba(143, 0, 255, 0.55);
+  --led-purple: var(--freq-x);
+  --led-purple-soft: color-mix(in srgb, var(--freq-x) 14%, transparent);
+  --led-purple-glow: 0 0 7px color-mix(in srgb, var(--freq-x) 55%, transparent);
 
   --modal-backdrop: var(--eh-backdrop);
   --modal-shadow: var(--eh-float);
@@ -61,15 +61,16 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle light-mode tuning */
+/* Subtle light-mode tuning derived from tokens.css */
 :is([data-theme="light"], .ec-mobile-root[data-mobile-theme="light"]) .mx-root {
-  --current-week-bg: linear-gradient(180deg, rgba(0, 127, 255, 0.065) 0%, rgba(0, 127, 255, 0.01) 100%);
-  --current-col-bg: rgba(0, 127, 255, 0.06);
-  --current-col-head-bg: rgba(0, 127, 255, 0.11);
-  --led-green-glow: 0 0 5px rgba(0, 200, 60, 0.35);
-  --led-orange-glow: 0 0 5px rgba(255, 109, 0, 0.35);
-  --led-blue-glow: 0 0 5px rgba(0, 127, 255, 0.35);
-  --led-purple-glow: 0 0 5px rgba(143, 0, 255, 0.35);
+  --accent-cyber: var(--pal-blue);
+  --current-week-bg: linear-gradient(180deg, color-mix(in srgb, var(--pal-blue) 7%, transparent) 0%, transparent 100%);
+  --current-col-bg: color-mix(in srgb, var(--pal-blue) 6%, transparent);
+  --current-col-head-bg: color-mix(in srgb, var(--pal-blue) 11%, transparent);
+  --led-green-glow: 0 0 5px color-mix(in srgb, var(--freq-m) 35%, transparent);
+  --led-orange-glow: 0 0 5px color-mix(in srgb, var(--freq-q) 35%, transparent);
+  --led-blue-glow: 0 0 5px color-mix(in srgb, var(--freq-y) 35%, transparent);
+  --led-purple-glow: 0 0 5px color-mix(in srgb, var(--freq-x) 35%, transparent);
 }
 
 .mx-root *,
@@ -237,7 +238,7 @@
 
 .mx-coord-toggle.has-alert {
   color: var(--led-purple);
-  border-color: rgba(143, 0, 255, 0.35);
+  border-color: color-mix(in srgb, var(--freq-x) 35%, transparent);
   background: var(--led-purple-soft);
 }
 
@@ -499,6 +500,75 @@
   min-width: 0;
 }
 
+.mx-head-view {
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mx-view-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.mx-add-btn {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--pal-cyan) 42%, transparent);
+  background: color-mix(in srgb, var(--pal-cyan) 10%, transparent);
+  color: var(--pal-cyan);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--pal-cyan) 40%, transparent));
+  transition: transform 140ms ease, filter 160ms ease, background-color 160ms ease;
+}
+
+.mx-add-btn:hover {
+  background: color-mix(in srgb, var(--pal-cyan) 18%, transparent);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--pal-cyan) 70%, transparent));
+  transform: scale(1.06);
+}
+
+.mx-add-btn:active {
+  transform: scale(0.94);
+}
+
+.mx-add-heading {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mx-add-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mx-add-full {
+  grid-column: 1 / -1;
+}
+
+.mx-add-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+
+.mx-add-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mx-modal-wide {
+  max-width: 680px;
+}
+
 .mx-head-meta {
   justify-content: flex-end;
   color: var(--text-muted);
@@ -547,16 +617,18 @@
   border-radius: 8px;
   border: none;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--pal-cyan);
   box-shadow: none;
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: color 160ms ease, transform 140ms ease;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--pal-cyan) 48%, transparent));
+  transition: transform 140ms ease, filter 160ms ease, opacity 160ms ease;
 }
 
 .mx-nav-arrow:hover:not(:disabled) {
-  color: var(--accent-cyber);
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--pal-cyan) 80%, transparent));
+  transform: scale(1.1);
 }
 
 .mx-nav-arrow:active:not(:disabled) {
@@ -564,6 +636,8 @@
 }
 
 .mx-nav-arrow:disabled {
+  color: var(--text-muted);
+  filter: none;
   opacity: 0.28;
   cursor: not-allowed;
 }
@@ -801,14 +875,6 @@
   vertical-align: middle;
 }
 
-.mx-annual-table tbody tr:hover .mx-sticky-col {
-  background: var(--sticky-hover-bg);
-}
-
-.mx-annual-table tbody tr:hover .mx-cell {
-  background: var(--hover-row);
-}
-
 .mx-annual-table tbody tr:last-child .mx-sticky-col,
 .mx-annual-table tbody tr:last-child .mx-cell {
   border-bottom: none;
@@ -832,6 +898,10 @@
   user-select: none;
 }
 
+.mx-th-short {
+  display: none;
+}
+
 .mx-th-led {
   width: 18px;
   height: 2px;
@@ -847,12 +917,20 @@
 
 .mx-cell {
   border-bottom: 1px solid var(--border-subtle);
-  border-left: 1px solid rgba(128, 138, 154, 0.06);
+  border-left: 1px solid var(--eh-hairline);
   text-align: center;
   vertical-align: middle;
   padding: 8px 4px;
   height: 54px;
-  transition: background-color 140ms ease;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+/* Desktop hover: highlight ONLY the hovered cell; hovering a dot suppresses the cell glow */
+@media (hover: hover) and (pointer: fine) {
+  .mx-annual-table tbody .mx-cell:hover:not(:has(.mx-matrix-dot-btn:hover)) {
+    background: var(--eh-surface-hover);
+    box-shadow: inset 0 0 0 1px var(--eh-led-hairline);
+  }
 }
 
 .mx-cell:last-child {
@@ -887,8 +965,12 @@
 }
 
 .mx-matrix-dot-btn:hover {
-  transform: scale(1.22);
-  background: var(--hover-row);
+  transform: scale(1.28);
+  background: transparent;
+}
+
+.mx-matrix-dot-btn:hover .mx-matrix-dot {
+  filter: brightness(1.22);
 }
 
 .mx-matrix-dot {
@@ -1191,6 +1273,194 @@
   background: var(--hover-row);
 }
 
+/* ---------- Mobile Cell Bottom Sheet ---------- */
+.mx-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: mxFadeIn 150ms ease;
+}
+
+.mx-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 78vh;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-strong);
+  border-radius: 22px 22px 0 0;
+  box-shadow: var(--eh-float);
+  padding: 10px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  animation: mxSheetUp 210ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mx-sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  margin: 0 auto 2px;
+}
+
+.mx-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mx-sheet-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mx-sheet-head p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.mx-sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mx-sheet-row {
+  appearance: none;
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-elevated);
+  border-radius: 14px;
+  padding: 12px 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: right;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.mx-sheet-row:active {
+  transform: scale(0.985);
+}
+
+.mx-sheet-row.is-done {
+  opacity: 0.78;
+}
+
+.mx-sheet-dot {
+  width: 10px;
+  height: 10px;
+}
+
+.mx-sheet-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mx-sheet-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mx-sheet-row-top strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mx-sheet-row-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.mx-sheet-status {
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.mx-sheet-status.is-done {
+  color: var(--led-green);
+  background: var(--led-green-soft);
+}
+
+.mx-sheet-status.is-coord {
+  color: var(--led-purple);
+  background: var(--led-purple-soft);
+}
+
+.mx-sheet-chev {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+@keyframes mxSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Instant Color-Bordered Dot Tooltip ---------- */
+.mx-dot-tooltip {
+  position: fixed;
+  z-index: 120;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  padding: 7px 14px;
+  min-width: 140px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1.5px solid var(--eh-border-strong);
+  background-color: var(--eh-surface-elevated);
+  color: var(--eh-text);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  animation: mxTooltipIn 100ms ease-out;
+}
+
+@keyframes mxTooltipIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 4px)) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
 /* ---------- Toast ---------- */
 .mx-toast {
   position: fixed;
@@ -1204,7 +1474,7 @@
   border: 1px solid var(--border-strong);
   color: var(--text-primary);
   font-size: 13px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--eh-float);
   white-space: nowrap;
   animation: mxSlideUp 180ms ease;
 }
@@ -1220,6 +1490,49 @@
 }
 
 /* ---------- Responsive ---------- */
+@media (min-width: 1200px) {
+  .mx-weeks-grid {
+    min-height: clamp(500px, calc(100vh - 330px), 780px);
+  }
+
+  .mx-week-col {
+    padding: 20px 22px 26px;
+  }
+
+  .mx-event-row {
+    min-height: 44px;
+    font-size: 14.5px;
+  }
+
+  .mx-annual-scroll {
+    max-height: calc(100vh - 240px);
+  }
+
+  .mx-annual-table thead th {
+    height: 54px;
+    font-size: 13.5px;
+  }
+
+  .mx-col-system {
+    width: 158px;
+    min-width: 158px;
+    padding: 14px 20px !important;
+  }
+
+  .mx-sys-name {
+    font-size: 14.5px;
+  }
+
+  .mx-cell {
+    height: clamp(60px, 6.5vh, 80px);
+  }
+
+  .mx-matrix-dot {
+    width: 10.5px;
+    height: 10.5px;
+  }
+}
+
 @media (max-width: 900px) {
   .mx-weeks-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1303,19 +1616,91 @@
     padding: 10px 12px;
   }
 
-  .mx-col-system {
-    width: 112px;
-    min-width: 112px;
-    padding: 12px 12px !important;
+  .mx-annual-scroll {
+    overflow: visible;
+    max-height: none;
   }
 
   .mx-annual-table {
-    min-width: 960px;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+
+  .mx-annual-table thead th {
+    position: static;
+    height: 36px;
+    padding: 6px 1px;
+    font-size: 11px;
+  }
+
+  .mx-th-full {
+    display: none;
+  }
+
+  .mx-th-short {
+    display: inline;
+    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .mx-th-led {
+    width: 12px;
+    height: 2px;
+  }
+
+  .mx-col-system {
+    width: 68px;
+    min-width: 68px;
+    padding: 4px 8px !important;
+  }
+
+  .mx-sticky-corner,
+  .mx-sticky-col {
+    position: static;
+  }
+
+  .mx-sys-name {
+    font-size: 11.5px;
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  .mx-cell {
+    height: 44px;
+    padding: 3px 1px;
+    vertical-align: middle;
+  }
+
+  .mx-cell.has-items {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mx-cell.has-items:active {
+    background: var(--hover-row);
+  }
+
+  .mx-dot-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 0;
   }
 
   .mx-matrix-dot-btn {
-    width: 32px;
-    height: 32px;
+    width: 11px;
+    height: 11px;
+    padding: 0;
+  }
+
+  .mx-matrix-dot {
+    width: 7px;
+    height: 7px;
   }
 
   .mx-modal-backdrop {
