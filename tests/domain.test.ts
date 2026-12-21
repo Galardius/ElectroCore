@@ -22,7 +22,7 @@ function loadJson<T>(relativePath: string): T {
   return JSON.parse(readFileSync(fullPath, 'utf8')) as T;
 }
 
-describe('ElectroCore production JSON datasets', () => {
+describe('MECHANIX production JSON datasets', () => {
   it('validates checklists.json with zero errors', () => {
     const data = loadJson<ChecklistTemplate[]>('src/data/checklists.json');
     const result = validateChecklists(data);

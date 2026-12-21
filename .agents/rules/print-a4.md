@@ -1,7 +1,7 @@
 ---
 trigger: glob
 globs: src/styles/print-a4.css, src/features/**/*.tsx, src/shared/**/*.tsx
-description: A4 print isolation rules for ElectroCore print layouts.
+description: A4 print isolation rules for MECHANIX print layouts.
 ---
 
 # A4 Print Isolation

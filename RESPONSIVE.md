@@ -1,4 +1,4 @@
-# ElectroCore responsive interface
+# MECHANIX responsive interface
 
 Use one RTL workspace for all screen sizes. Keep data, actions, state, keyboard access and navigation history consistent across widths.
 

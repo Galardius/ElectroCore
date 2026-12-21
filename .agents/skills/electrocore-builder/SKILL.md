@@ -1,9 +1,9 @@
 ---
 name: electrocore-builder
-description: Guides responsive UI changes, equipment, contacts, schedules, A4 inspection forms and interactive tools in the unified ElectroCore workspace.
+description: Guides responsive UI changes, equipment, contacts, schedules, A4 inspection forms and interactive tools in the unified MECHANIX workspace.
 ---
 
-# ElectroCore Builder
+# MECHANIX Builder
 
 Follow AGENTS.md and consult RESPONSIVE.md for interface work. Inspect only the relevant path and direct dependencies.
 

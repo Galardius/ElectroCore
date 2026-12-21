@@ -4,7 +4,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 // Only public app resources belong in the offline cache.
 const files = (await readdir('dist', { recursive: true }))
   .map(file => file.replaceAll('\\', '/'))
-  .filter(file => /^(index\.html|manifest\.webmanifest|electrocore(-\d+)?\.(png|svg)|fonts\/.+\.woff2|assets\/.+\.(css|js)|assets\/aistudio\/mechanix-logo-(light|dark)\.png)$/.test(file))
+  .filter(file => /^(index\.html|manifest\.webmanifest|mechanix(-\d+)?\.(png|svg)|fonts\/.+\.woff2|assets\/.+\.(css|js)|assets\/aistudio\/mechanix-logo-(light|dark)\.png)$/.test(file))
   .sort();
 if (
   !files.includes('index.html') ||

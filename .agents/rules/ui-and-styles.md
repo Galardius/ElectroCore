@@ -1,7 +1,7 @@
 ---
 trigger: glob
 globs: src/**/*.css, src/**/*.ts, src/**/*.tsx
-description: UI, styling, RTL/BiDi, typography floor, and TypeScript rules for ElectroCore source files.
+description: UI, styling, RTL/BiDi, typography floor, and TypeScript rules for MECHANIX source files.
 ---
 
 # UI, Styling & TypeScript Rules

@@ -1,4 +1,4 @@
-# ElectroCore — Global Agent Rules
+# MECHANIX — Global Agent Rules
 
 ## 1. Engineering Scope & Language
 - Treat this repository strictly as a software engineering project. Never add unsolicited operational reminders, hospital schedule commentary, or clinical advice.

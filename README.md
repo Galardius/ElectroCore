@@ -1,4 +1,4 @@
-# ElectroCore
+# MECHANIX
 
 Adaptive Hebrew RTL maintenance, equipment, A4 inspection forms, troubleshooting guides, and vendor contacts portal built with React, TypeScript, and Vite.
 

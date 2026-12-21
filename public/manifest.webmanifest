@@ -8,13 +8,13 @@
   "description": "פורטל תפעול, אחזקה וטפסי בדיקה A4 — יחידת אלקטרו-מכניקה, מרכז רפואי ברזילי",
   "icons": [
     {
-      "src": "/electrocore-192.png",
+      "src": "/mechanix-192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any maskable"
     },
     {
-      "src": "/electrocore-512.png",
+      "src": "/mechanix-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any maskable"
