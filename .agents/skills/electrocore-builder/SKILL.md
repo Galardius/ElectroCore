@@ -5,7 +5,7 @@ description: Guides responsive UI changes, equipment, contacts, schedules, A4 in
 
 # MECHANIX Builder
 
-Follow AGENTS.md and consult RESPONSIVE.md for interface work. Inspect only the relevant path and direct dependencies.
+Follow [AGENTS.md](../../../AGENTS.md) and consult [RESPONSIVE.md](../../../RESPONSIVE.md) for interface work. Inspect only the relevant path and direct dependencies.
 
 ## Workspace
 
@@ -20,7 +20,7 @@ Follow AGENTS.md and consult RESPONSIVE.md for interface work. Inspect only the 
 2. Trace src/mobile/mobileData.ts into buildMobileDataset in src/mobile/mobileDataBuilder.ts. Verify the resulting groups, lookup keys and links used by the controller.
 3. For equipment, verify domain, group, department, quantity and serial-card references. For contacts, check optional actions and src/domain/contactLinks.ts.
 4. For checklists, verify template ID, form code, title, location and items. Check schedule associations, existing drafts and signed records before changing identifiers or item order.
-5. For schedules, verify quarter and month assignments and resulting task links. Keep supplemental metadata consistent with MobileCatalogSupplement.
+5. For schedules, inspect `ScheduleBoard.tsx` and `scheduleBoard.css` in `src/mobile/`. Verify quarter and month assignments and resulting task links. Keep supplemental metadata consistent with MobileCatalogSupplement.
 
 ## Inspection printing and verification
 

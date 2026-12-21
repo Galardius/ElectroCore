@@ -18,8 +18,8 @@ Use one RTL workspace for all screen sizes. Keep data, actions, state, keyboard 
 
 ## Current layout
 
-Bottom navigation and bottom sheets are the default. Top navigation and centered dialogs start at 769px. The compact desktop range ends before 980px. Wider refinements start at 1250px and 1650px. Keep layout thresholds independent from installation visibility and small-screen spacing.
+Bottom navigation and bottom sheets are the default. Top navigation and centered dialogs start at 769px. The compact desktop range ends before 980px. Check component-specific thresholds in `desktop.css` and `scheduleBoard.css` before changing layout. Keep installation visibility independent of navigation.
 
 ## Verification
 
-Follow AGENTS.md for local checks and browser authorization. When visual testing is requested, cover 320, 360, 390, 768, 769, 979, 980, 1024, 1440 and 1920 CSS pixels. Check both themes and 200% zoom. Inspect navigation, search with clear and scan actions, calendar cells, contact actions, drafts, signatures and dialogs for clipping, overlap and lost controls. Verify A4 preview separately. Report untested cases.
+Follow [AGENTS.md](AGENTS.md) for local checks and browser authorization. When visual testing is requested, cover 320, 360, 390, 768, 769, 979, 980, 1024, 1440 and 1920 CSS pixels. Check both themes and 200% zoom. Inspect navigation, search with clear and scan actions, calendar cells, contact actions, drafts, signatures and dialogs for clipping, overlap and lost controls. Verify A4 preview separately. Report untested cases.

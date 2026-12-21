@@ -20,17 +20,18 @@ async function check() {
     await click('[data-nav=schedule]');
     for (const width of [320, 390, 579, 580, 768, 769, 1024, 1440]) {
       await page.setViewportSize({ width, height: 820 });
-      const buttons = page.locator('[data-pick-month]');
-      assert.equal(await buttons.count(), 12);
-      for (let i = 0; i < 12; i++) {
-        const button = buttons.nth(i);
-        const box = await button.boundingBox();
-        assert.ok(box.width >= 44 && box.height >= 44 && box.x >= 0 && box.x + box.width <= width);
-        await button.click({ position: { x: 4, y: 4 } });
-        assert.equal(await button.getAttribute('aria-pressed'), 'true');
-        assert.ok((await button.getAttribute('aria-label')).startsWith(String(i + 1)));
-        assert.ok((await page.locator('.flat-month-label').innerText()).includes(await button.getAttribute('title')));
+      const arrows = page.locator('.mx-month-nav .mx-nav-arrow');
+      await arrows.first().waitFor({ state: 'visible' });
+      assert.equal(await arrows.count(), 2);
+      for (const arrow of await arrows.all()) {
+        const box = await arrow.boundingBox();
+        assert.ok(box && box.x >= 0 && box.x + box.width <= width);
       }
+      const arrow = await arrows.first().isEnabled() ? arrows.first() : arrows.last();
+      const label = page.locator('.mx-month-label');
+      const initialMonth = await label.innerText();
+      await arrow.click();
+      await page.waitForFunction(initial => document.querySelector('.mx-month-label')?.innerText !== initial, initialMonth);
     }
 
     await click('[data-nav=inspections]');
@@ -80,7 +81,7 @@ async function check() {
       return record.sig && record.tech === JSON.parse(localStorage.electrocore_active_tech);
     }));
     assert.deepEqual(errors, []);
-    console.log('Month targets and draft signature regressions passed');
+    console.log('Month navigation and draft signature regressions passed');
   } finally {
     await browser?.close();
     await server.close();

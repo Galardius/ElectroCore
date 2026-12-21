@@ -1,29 +1,27 @@
 # MECHANIX
 
-Adaptive Hebrew RTL maintenance, equipment, A4 inspection forms, troubleshooting guides, and vendor contacts portal built with React, TypeScript, and Vite.
+MECHANIX is a Hebrew RTL maintenance workspace for equipment, schedules, inspection forms, troubleshooting and contacts. One React and TypeScript application serves desktop and mobile. Drafts, records and preferences stay in browser storage. Tab coordination does not sync devices.
 
-## Commands
+## Getting started
 
-Requires Node.js `>=22.19.0` (pinned via `.node-version`) and Bun `1.4.5` (pinned via `packageManager` in `package.json`).
+Use Node.js 22.24.0 (see `.node-version`) and Bun 1.4.5 (see `package.json`). Run `bun install --frozen-lockfile` from the repository root. For interactive development, `bun run dev` starts Vite on port 3000 and listens on all interfaces.
 
-```bash
-bun install --frozen-lockfile   # Install locked dependencies (matches CI/Cloudflare)
-bun run dev                     # Start local dev server
-bun run build                   # Type-check and build production bundle + offline worker
-bun run lint                    # Run Oxlint
-bun run test                    # Run Node test suite
-```
+## Change workflow
 
-## Project Structure
+1. Locate the owning module below and follow [AGENTS.md](AGENTS.md) for scope and verification.
+2. Keep both layouts on the same data and state. Follow [RESPONSIVE.md](RESPONSIVE.md) for layout changes.
+3. Run the applicable checks. The build creates `dist/` and generates `dist/sw.js` from the final assets. Report browser and print coverage separately.
 
-- `src/app/` — Root application entry (`App.tsx`).
-- `src/styles/` — Design tokens (`tokens.css`), fonts (`fonts.css`), shared UI primitives (`primitives.css`), and unified A4 print styles (`print-a4.css`).
-- `src/content/` — Hebrew UI copy (`ui.he.json`).
-- `src/data/` — Single-source-of-truth JSON domain data (`equipment.json`, `checklists.json`, `schedules.json`, `troubleshooting.json`, `contacts.json`, `mobileCatalog.json`).
-- `src/domain/` — TypeScript interfaces (`types.ts`), contact link helpers (`contactLinks.ts`), and runtime JSON validators (`validateData.ts`).
-- `src/mobile/` — Unified responsive desktop + mobile workspace (`MobileApp.tsx`, `mobileController.ts`, `mobileDataBuilder.ts`, `mobileData.ts`, `mobileIcons.ts`, `mobileShell.ts`, `mobile.css`, `desktop.css`), backed by `src/data/*.json` with local on-device storage under `electrocore_*` keys.
-- `src/pwa/` — Installable offline PWA registration and service worker (`install.ts`, `worker.js`).
+| Area | Starting point |
+| --- | --- |
+| Application | `src/main.tsx` → `src/app/App.tsx` → `src/mobile/MobileApp.tsx` |
+| Workspace | `src/mobile/mobileShell.ts` for markup, `mobileController.ts` for behavior, `ScheduleBoard.tsx` for the calendar |
+| Data | `src/data/` → `src/domain/validateData.ts` and `src/mobile/mobileDataBuilder.ts` |
+| Copy and styles | `src/content/ui.he.json`, `src/styles/` and responsive CSS in `src/mobile/` |
+| Offline support | `src/pwa/install.ts`, `src/pwa/worker.js` and `scripts/build-worker.mjs` |
 
-## Deployment
+## Release and compatibility
 
-Pushes to `origin main` automatically build and deploy via Cloudflare Workers Builds. All routes (`/`, `/mobile`, `/mobile/`) are served by the unified SPA bundle (`wrangler.jsonc` `assets.not_found_handling: "single-page-application"`).
+A push to `origin/main` triggers Cloudflare Workers Builds. The SPA fallback in `wrangler.jsonc` serves the same application at `/`, `/mobile` and `/mobile/`.
+
+Use MECHANIX for product copy. The repository, Cloudflare Worker, agent skill and browser protocols retain legacy identifiers for compatibility. Changing storage keys, Web Locks, cache prefixes or worker messages requires a coordinated migration across installed versions.

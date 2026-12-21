@@ -1,5 +1,5 @@
 // Build first. Run with Playwright available to Node and Chrome installed.
-// Optional ELECTROCORE_PREVIOUS_DIST supplies a real earlier production bundle.
+// Optional MECHANIX_PREVIOUS_DIST supplies a real earlier production bundle.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,7 +7,7 @@ const http = require('node:http');
 const path = require('node:path');
 
 const dist = path.resolve('dist');
-const previous = path.resolve(process.env.ELECTROCORE_PREVIOUS_DIST || dist);
+const previous = path.resolve(process.env.MECHANIX_PREVIOUS_DIST || process.env.ELECTROCORE_PREVIOUS_DIST || dist);
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html',
   '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 let phase = 'previous';
