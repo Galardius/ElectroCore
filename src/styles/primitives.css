@@ -1,13 +1,17 @@
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+@layer components {
 /* ==========================================================================
    MECHANIX — Core UI Primitives & Typography Utilities
    Uses semantic tokens exclusively (zero hardcoded hex values).
    ========================================================================== */
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
 
 html {
   direction: rtl;
@@ -612,35 +616,11 @@ a:focus-visible,
 }
 
 /* Restrained Motion Keyframes & Route Transitions */
-@keyframes route-enter {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
 
-@keyframes route-enter-forward {
-  from { opacity: 0; transform: translate3d(-12px, 0, 0); }
-  to { opacity: 1; transform: none; }
-}
 
-@keyframes route-enter-backward {
-  from { opacity: 0; transform: translate3d(12px, 0, 0); }
-  to { opacity: 1; transform: none; }
-}
 
-@keyframes soft-fade-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
-}
 
-@keyframes popover-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
 
-@keyframes neu-shimmer {
-  0%, 100% { opacity: 0.56; }
-  50% { opacity: 0.88; }
-}
 
 .route-stage {
   animation: route-enter 200ms var(--ease-precision) backwards;
@@ -683,4 +663,31 @@ a:focus-visible,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+}
+
+@keyframes route-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes route-enter-forward {
+  from { opacity: 0; transform: translate3d(-12px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes route-enter-backward {
+  from { opacity: 0; transform: translate3d(12px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes soft-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes neu-shimmer {
+  0%, 100% { opacity: 0.56; }
+  50% { opacity: 0.88; }
 }

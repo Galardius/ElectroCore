@@ -1,3 +1,4 @@
+@layer components {
 /* Keep desktop-only additions hidden on mobile so the phone layout stays unchanged. */
 .quick-sub,
 .home-week-detail {
@@ -31,180 +32,15 @@
     line-height: var(--leading-none);
   }
 
-  /* ============================================================
-     FLOATING AEROSPACE NEUMORPHIC HEADER (Aligned with .view-panel)
-     ============================================================ */
-  .home-top-bar {
-    flex: none;
-    position: relative;
-    z-index: 30;
-    width: min(calc(100% - (var(--gutter) * 2)), var(--desktop-max));
-    height: auto;
-    min-height: 68px;
-    margin: 16px auto 0;
-    padding: 10px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: clamp(12px, 1.3vw, 20px);
-    background: var(--eh-surface);
-    border: 1px solid var(--eh-hairline);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--elev-raised);
-  }
-
-  .header-brand-group {
-    gap: 12px;
-    flex-shrink: 0;
-  }
-
-  .brand-logo {
-    height: 32px;
-  }
-
+  /* Header & top navigation are styled via Tailwind utilities in AppHeader.tsx / AppNav.tsx */
   .brand-wordmark {
     font-size: 1.125rem;
     letter-spacing: 0.16em;
   }
 
-  .header-brand-divider {
-    display: inline-block;
-    width: 1px;
-    height: 26px;
-    background: var(--eh-border-strong);
-    flex-shrink: 0;
-  }
-
-  /* Greeting & Date inside floating header */
-  .home-top-bar > .home-greeting-row {
-    display: flex;
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: 7px;
-    margin: 0;
-    padding: 0;
-    min-width: 0;
-    flex-shrink: 1;
-  }
-
-  .home-top-bar .home-greeting-row h1 {
-    font-size: var(--text-base);
-    font-weight: var(--fw-semibold);
-    letter-spacing: -0.01em;
-    color: var(--eh-text);
-    white-space: nowrap;
-  }
-
-  .home-top-bar .home-greeting-sep {
-    display: inline;
-  }
-
-  .home-top-bar .home-date-lbl {
-    font-size: var(--text-xs);
-    font-weight: var(--fw-regular);
-    color: var(--eh-text-muted);
-    white-space: nowrap;
-  }
-
-  /* Recessed search bar inside floating header */
-  .home-top-bar > #home-search-bar {
-    flex: 1 1 280px;
-    min-width: 240px;
-    max-width: 480px;
-    height: 44px;
-    margin: 0;
-    padding: 0 14px 0 4px;
-    border-radius: var(--radius-lg);
-    background: var(--eh-surface-in);
-    border: 1px solid var(--eh-hairline);
-    box-shadow: var(--elev-inset-sm);
-  }
-
-  .home-top-bar > #home-search-bar:focus-within {
-    border-color: var(--eh-input-focus-border);
-    box-shadow: var(--eh-input-focus-shadow);
-  }
-
-  .home-top-bar > .header-actions {
-    gap: 6px;
-    flex-shrink: 0;
-  }
-
-  /* Minimalist Text-Only Desktop Navigation */
-  .bottom-nav {
-    position: static;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    height: auto;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    flex-shrink: 0;
-  }
-
-  .bottom-nav-item {
-    position: relative;
-    flex-direction: row;
-    gap: 0;
-    height: var(--tap-min);
-    width: auto;
-    padding: 0 clamp(9px, 0.95vw, 14px);
-    font-size: var(--text-sm);
-    font-weight: var(--fw-medium);
-    color: var(--eh-text-muted);
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    box-shadow: none;
-    white-space: nowrap;
-  }
-
-  .bottom-nav-item .bn-icon {
-    display: none;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .bottom-nav-item:not(.active):hover {
-      background: transparent;
-      color: var(--eh-text);
-    }
-  }
-
-  .bottom-nav-item.active {
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-    color: var(--eh-text);
-    text-shadow: none;
-    font-weight: var(--fw-semibold);
-  }
-
-  /* Razor-thin 1.5px Cyber White LED underline */
-  .bottom-nav-item.active::after {
-    content: '';
-    position: absolute;
-    inset-inline: 18%;
-    bottom: 4px;
-    height: 1.5px;
-    border-radius: var(--radius-pill);
-    background: var(--eh-led-line-grad);
-    box-shadow: var(--eh-led-bloom-sm);
-  }
-
+  .bottom-nav-item.active::after,
   .bottom-nav-item.active::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: 2.5px;
-    width: 4px;
-    height: 4px;
-    transform: translateX(-50%);
-    border-radius: var(--radius-pill);
-    background: var(--led-white);
-    box-shadow: var(--eh-ind-dot-shadow);
+    content: none;
   }
 
   /* ============================================================
@@ -772,118 +608,12 @@
     gap: 12px;
     margin-top: 18px;
   }
-
-  /* ============================================================
-     CONTENT-AWARE DESKTOP MODALS & DIALOGS
-     Compact (460px) / Standard (620px) / Wide (840px)
-     ============================================================ */
-  .bottom-sheet {
-    width: min(620px, 92vw);
-    max-height: min(86dvh, 840px);
-    margin-inline: auto;
-    top: 50%;
-    bottom: auto;
-    background: var(--eh-surface-elevated);
-    border: 1px solid var(--eh-hairline);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--eh-float);
-    transform: translateY(-46%);
-    opacity: 0;
-    transition: opacity var(--dur-base) var(--ease-precision), transform var(--dur-base) var(--ease-precision), visibility var(--dur-base) var(--ease-precision);
-  }
-
-  /* Compact dialogs: profile/theme settings, contact details, single fault detail */
-  .bottom-sheet:has(.profile-tech-grid),
-  .bottom-sheet:has(.ct-actions),
-  .bottom-sheet:has(.action-chip-btn.full-width) {
-    width: min(460px, 92vw);
-  }
-
-  /* Wide dialogs: full equipment card, fault book list, expanded signature pad */
-  .bottom-sheet:has(.eq-spec-row),
-  .bottom-sheet:has(#faults-sheet-list),
-  .bottom-sheet:has(.sig-canvas.large) {
-    width: min(840px, 92vw);
-    max-height: min(90dvh, 900px);
-  }
-
-  .bottom-sheet:has(.eq-spec-row) .entries-card {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 0;
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-  }
-
-  .bottom-sheet:has(.eq-spec-row) .entry-row {
-    background: var(--eh-surface);
-    border: 1px solid var(--eh-hairline);
-    border-radius: var(--radius-md);
-    padding: 12px 14px;
-  }
-
-  .bottom-sheet:has(.eq-spec-row) .eq-card-kv {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 28px;
-  }
-
-  .bottom-sheet:has(.sig-canvas.large) .sig-canvas.large {
-    height: 280px;
-  }
-
-  .bottom-sheet.open {
-    transform: translateY(-50%);
-    opacity: 1;
-  }
-
-  .sheet-handle {
-    display: none;
-  }
-
-  .sheet-header {
-    padding: 20px 24px 16px;
-  }
-
-  .sheet-body {
-    padding: 18px 24px 24px;
-  }
-
-  .scanner-bottom-bar {
-    width: min(100%, 580px);
-    margin-inline: auto;
-  }
 }
 
 /* ============================================================
    BALANCED 2-ROW HEADER FOR 769px–1339px (1024px & 1280px)
    Single sleek row kicks in cleanly at 1340px+ (1366–2560px)
    ============================================================ */
-@media screen and (min-width: 769px) and (max-width: 1339px) {
-  .home-top-bar {
-    flex-wrap: wrap;
-    row-gap: 10px;
-    padding: 12px 18px;
-  }
-
-  .home-top-bar > .header-brand-group { order: 1; }
-  .home-top-bar > .home-greeting-row { order: 2; }
-  .home-top-bar > .header-actions { order: 3; margin-inline-start: auto; }
-  .home-top-bar > #home-search-bar {
-    order: 4;
-    flex: 1 1 280px;
-    min-width: min(100%, 260px);
-    max-width: 560px;
-  }
-  .home-top-bar > .bottom-nav {
-    order: 5;
-    flex: 0 1 auto;
-    margin-inline-start: auto;
-  }
-}
-
 @media screen and (min-width: 769px) and (max-width: 979px) {
   .home-top-bar .home-greeting-sep,
   .home-top-bar .home-date-lbl {
@@ -1389,4 +1119,6 @@
   .quick-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
 }
