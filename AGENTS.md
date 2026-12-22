@@ -16,7 +16,7 @@
 
 - Use the versions and clean install in [README.md](README.md). Keep `bun.lock` tracked and synchronized with `package.json` as the sole lockfile.
 - Documentation-only changes need no build. For code, JSON or CSS run `bunx tsc -b --noEmit && bun run build`. For domain, data, copy or mobile adapter changes also run `bun run test` and `bun run lint`.
-- Launch a browser, dev server or E2E runner only when explicitly requested. Distinguish automated checks from visual and physical print verification.
+- Keep `bun run dev` running on port 3000 after code, JSON or CSS changes so the preview stays updated (configured in `.agents/environment.json`). Launch a browser or E2E runner only when explicitly requested. Distinguish automated checks from visual and physical print verification.
 - Scope Git status to the task. Commit and push only when requested. Pushing to `origin/main` triggers deployment. Never run `wrangler deploy` manually or add GitHub Actions deployment workflows.
 
 ## Response

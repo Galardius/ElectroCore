@@ -27,7 +27,7 @@
   --accent-cyan: var(--pal-cyan);
   --accent-blue: var(--pal-blue);
   --accent-slate: var(--pal-slate);
-  --accent-text: var(--pal-blue);
+  --accent-text: #0066d6;
   --accent-text-strong: #0066d6;
   --accent-grad: linear-gradient(135deg, #007fff 0%, #1cc8ff 100%);
   --accent-grad-v: linear-gradient(180deg, #1cc8ff 0%, #007fff 100%);
@@ -135,7 +135,7 @@
 
   --eh-text: #152234;
   --eh-text-muted: #4b5d73;
-  --eh-text-subtle: #6b7c90;
+  --eh-text-subtle: #566578;
 
   /* Crisp Hairlines & Top White-LED Edge Highlight */
   --eh-hairline: rgba(100, 116, 139, 0.22);

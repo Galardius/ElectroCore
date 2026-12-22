@@ -1,5 +1,42 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getMobileIconSvg, type MobileIconName } from './mobileIcons';
+import {
+  Building2,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  Clock,
+  FileText,
+  Plus,
+  ShieldCheck,
+  Wrench,
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import './scheduleBoard.css';
 
 // ---------------------------------------------------------------------------
@@ -687,28 +724,6 @@ function formatDotTooltip(it: TreatmentItem): string {
   return `${typeLabel} ל${it.systemName}`;
 }
 
-function MxIcon({
-  name,
-  size = 16,
-  className = '',
-  ariaLabel,
-}: {
-  name: MobileIconName;
-  size?: number;
-  className?: string;
-  ariaLabel?: string;
-}) {
-  const html = useMemo(() => getMobileIconSvg(name, size), [name, size]);
-  return (
-    <span
-      className={`mx-icon-svg ${className}`.trim()}
-      aria-hidden={ariaLabel ? undefined : true}
-      aria-label={ariaLabel}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Main Component
 // ---------------------------------------------------------------------------
@@ -741,14 +756,6 @@ export default function ScheduleBoard() {
   const [newWeek, setNewWeek] = useState(currentWeek);
   const [newSystemId, setNewSystemId] = useState(SYSTEMS[0].id);
   const [newType, setNewType] = useState<TreatmentType>('monthly');
-  const [hoveredDot, setHoveredDot] = useState<{
-    label: string;
-    colorVar: string;
-    bgVar: string;
-    glowVar: string;
-    x: number;
-    y: number;
-  } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -999,9 +1006,15 @@ export default function ScheduleBoard() {
               );
             })}
             {typeFilter && (
-              <button type="button" className="mx-legend-reset" onClick={() => setTypeFilter(null)}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="mx-legend-reset max-md:min-h-11"
+                onClick={() => setTypeFilter(null)}
+              >
                 נקה סינון
-              </button>
+              </Button>
             )}
           </div>
         </section>
@@ -1011,66 +1024,65 @@ export default function ScheduleBoard() {
           <section className="mx-board" aria-label="לוח טיפולים חודשי">
             <div className="mx-board-head">
               <div className="mx-head-side">
-                <button
+                <Button
                   type="button"
-                  className="mx-add-btn"
+                  variant="outline"
+                  size="icon"
+                  className="mx-add-btn max-md:min-h-11 max-md:min-w-11"
                   onClick={openAddModal}
                   aria-label="הוסף טיפול"
                   title="הוסף טיפול"
                 >
-                  <MxIcon name="Plus" size={18} />
-                </button>
+                  <Plus size={18} aria-hidden="true" />
+                </Button>
               </div>
 
               <div className="mx-month-nav">
-                <button
+                <Button
                   type="button"
-                  className="mx-nav-arrow"
+                  variant="outline"
+                  size="icon"
+                  className="mx-nav-arrow max-md:min-h-11 max-md:min-w-11"
                   onClick={handlePrevMonth}
                   disabled={!canPrevMonth}
                   aria-label="חודש קודם"
                 >
-                  <MxIcon name="ChevronRight" size={18} />
-                </button>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </Button>
                 <div className="mx-month-label">
                   <span className="mx-month-name">{MONTHS_HE[activeMonth]}</span>
                   <span className="mx-month-year" dir="ltr">
                     {activeYear}
                   </span>
                 </div>
-                <button
+                <Button
                   type="button"
-                  className="mx-nav-arrow"
+                  variant="outline"
+                  size="icon"
+                  className="mx-nav-arrow max-md:min-h-11 max-md:min-w-11"
                   onClick={handleNextMonth}
                   disabled={!canNextMonth}
                   aria-label="חודש הבא"
                 >
-                  <MxIcon name="ChevronLeft" size={18} />
-                </button>
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </Button>
               </div>
 
               <div className="mx-head-side mx-head-view">
                 <span className="mx-view-label">תצוגה</span>
-                <div className="mx-view-switcher" role="tablist" aria-label="בחירת תצוגת לוח">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected="true"
-                    className="mx-switch-btn is-active"
-                    onClick={() => setView('monthly')}
-                  >
-                    חודשית
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected="false"
-                    className="mx-switch-btn"
-                    onClick={() => setView('annual')}
-                  >
-                    שנתית
-                  </button>
-                </div>
+                <Tabs value={view} onValueChange={(v) => setView(v as BoardView)} dir="rtl">
+                  <TabsList className="mx-view-switcher" aria-label="בחירת תצוגת לוח">
+                    <TabsTrigger
+                      value="monthly"
+                      className="mx-switch-btn is-active max-md:min-h-11"
+                    >
+                      חודשית
+                    </TabsTrigger>
+                    <TabsTrigger value="annual" className="mx-switch-btn max-md:min-h-11">
+                      שנתית
+                    </TabsTrigger>
+                  </TabsList>
+                </Tabs>
               </div>
             </div>
 
@@ -1122,11 +1134,10 @@ export default function ScheduleBoard() {
                                 </span>
                               )}
                               {item.completed && (
-                                <MxIcon
-                                  name="CircleCheck"
+                                <CircleCheck
                                   size={14}
                                   className="mx-event-check"
-                                  ariaLabel="הושלם"
+                                  aria-label="הושלם"
                                 />
                               )}
                             </button>
@@ -1146,65 +1157,64 @@ export default function ScheduleBoard() {
           <section className="mx-board mx-annual-board" aria-label="מפת טיפולים שנתית">
             <div className="mx-board-head mx-annual-head">
               <div className="mx-head-side">
-                <button
+                <Button
                   type="button"
-                  className="mx-add-btn"
+                  variant="outline"
+                  size="icon"
+                  className="mx-add-btn max-md:min-h-11 max-md:min-w-11"
                   onClick={openAddModal}
                   aria-label="הוסף טיפול"
                   title="הוסף טיפול"
                 >
-                  <MxIcon name="Plus" size={18} />
-                </button>
+                  <Plus size={18} aria-hidden="true" />
+                </Button>
               </div>
 
               <div className="mx-month-nav">
-                <button
+                <Button
                   type="button"
-                  className="mx-nav-arrow"
+                  variant="outline"
+                  size="icon"
+                  className="mx-nav-arrow max-md:min-h-11 max-md:min-w-11"
                   onClick={handlePrevYear}
                   disabled={!canPrevYear}
                   aria-label="שנה קודמת"
                 >
-                  <MxIcon name="ChevronRight" size={18} />
-                </button>
+                  <ChevronRight size={18} aria-hidden="true" />
+                </Button>
                 <div className="mx-month-label mx-year-only">
                   <span className="mx-month-year" dir="ltr">
                     {activeYear}
                   </span>
                 </div>
-                <button
+                <Button
                   type="button"
-                  className="mx-nav-arrow"
+                  variant="outline"
+                  size="icon"
+                  className="mx-nav-arrow max-md:min-h-11 max-md:min-w-11"
                   onClick={handleNextYear}
                   disabled={!canNextYear}
                   aria-label="שנה הבאה"
                 >
-                  <MxIcon name="ChevronLeft" size={18} />
-                </button>
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </Button>
               </div>
 
               <div className="mx-head-side mx-head-view">
                 <span className="mx-view-label">תצוגה</span>
-                <div className="mx-view-switcher" role="tablist" aria-label="בחירת תצוגת לוח">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected="false"
-                    className="mx-switch-btn"
-                    onClick={() => setView('monthly')}
-                  >
-                    חודשית
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected="true"
-                    className="mx-switch-btn is-active"
-                    onClick={() => setView('annual')}
-                  >
-                    שנתית
-                  </button>
-                </div>
+                <Tabs value={view} onValueChange={(v) => setView(v as BoardView)} dir="rtl">
+                  <TabsList className="mx-view-switcher" aria-label="בחירת תצוגת לוח">
+                    <TabsTrigger value="monthly" className="mx-switch-btn max-md:min-h-11">
+                      חודשית
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value="annual"
+                      className="mx-switch-btn is-active max-md:min-h-11"
+                    >
+                      שנתית
+                    </TabsTrigger>
+                  </TabsList>
+                </Tabs>
               </div>
             </div>
 
@@ -1253,44 +1263,42 @@ export default function ScheduleBoard() {
                                 {cellItems.map((it) => {
                                   const meta = TYPE_META[it.type];
                                   return (
-                                    <button
-                                      key={it.id}
-                                      type="button"
-                                      className={`mx-matrix-dot-btn ${it.completed ? 'is-done' : ''}`}
-                                      onMouseEnter={(e) => {
-                                        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-                                          return;
-                                        }
-                                        const rect = e.currentTarget.getBoundingClientRect();
-                                        setHoveredDot({
-                                          label: formatDotTooltip(it),
-                                          colorVar: meta.colorVar,
-                                          bgVar: meta.bgVar,
-                                          glowVar: meta.glowVar,
-                                          x: rect.left + rect.width / 2,
-                                          y: rect.top - 10,
-                                        });
-                                      }}
-                                      onMouseLeave={() => setHoveredDot(null)}
-                                      onClick={(e) => {
-                                        setHoveredDot(null);
-                                        if (window.matchMedia('(max-width: 640px)').matches) {
-                                          e.stopPropagation();
-                                          handleCellClick(sys.name, mIdx, cellItems);
-                                          return;
-                                        }
-                                        setSelectedTreatmentId(it.id);
-                                      }}
-                                      aria-label={`${it.systemName}, ${MONTHS_HE[mIdx]}, שבוע ${it.week}, ${meta.label}`}
-                                    >
-                                      <span
-                                        className="mx-matrix-dot"
+                                    <Tooltip key={it.id}>
+                                      <TooltipTrigger asChild>
+                                        <button
+                                          type="button"
+                                          className={`mx-matrix-dot-btn ${it.completed ? 'is-done' : ''}`}
+                                          onClick={(e) => {
+                                            if (window.matchMedia('(max-width: 640px)').matches) {
+                                              e.stopPropagation();
+                                              handleCellClick(sys.name, mIdx, cellItems);
+                                              return;
+                                            }
+                                            setSelectedTreatmentId(it.id);
+                                          }}
+                                          aria-label={`${it.systemName}, ${MONTHS_HE[mIdx]}, שבוע ${it.week}, ${meta.label}`}
+                                        >
+                                          <span
+                                            className="mx-matrix-dot"
+                                            style={{
+                                              backgroundColor: meta.colorVar,
+                                              boxShadow: meta.glowVar,
+                                            }}
+                                          />
+                                        </button>
+                                      </TooltipTrigger>
+                                      <TooltipContent
+                                        side="top"
+                                        dir="rtl"
+                                        className="mx-portal hidden sm:inline-flex border-[1.5px] bg-[var(--eh-surface-elevated)] px-3.5 py-1.5 text-center text-[12.5px] font-medium text-[var(--eh-text)]"
                                         style={{
-                                          backgroundColor: meta.colorVar,
+                                          borderColor: meta.colorVar,
                                           boxShadow: meta.glowVar,
                                         }}
-                                      />
-                                    </button>
+                                      >
+                                        {formatDotTooltip(it)}
+                                      </TooltipContent>
+                                    </Tooltip>
                                   );
                                 })}
                               </div>
@@ -1312,128 +1320,175 @@ export default function ScheduleBoard() {
       </div>
 
       {/* Add Treatment & External Coordination Modal */}
-      {addOpen && (
-        <div
-          className="mx-modal-backdrop"
-          onClick={() => setAddOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="mx-add-title"
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent
+          dir="rtl"
+          className={`mx-portal mx-dialog-content max-h-[90vh] overflow-y-auto rounded-[20px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)] shadow-[var(--modal-shadow)] ${addTab === 'coord' ? 'sm:max-w-[760px]' : 'sm:max-w-[492px]'}`}
         >
-          <div
-            className={`mx-modal ${addTab === 'coord' ? 'mx-modal-wide' : ''}`}
-            onClick={(e) => e.stopPropagation()}
+          <DialogHeader className="text-start">
+            <DialogTitle id="mx-add-title" className="mx-add-heading text-start">
+              {addTab === 'new' ? 'הוספת טיפול' : 'תיאום חיצוני ושעות עבודה'}
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              הוספת טיפול חדש ללוח או עדכון תיאום חיצוני ומועדי עוגן
+            </DialogDescription>
+          </DialogHeader>
+
+          <Tabs
+            value={addTab}
+            onValueChange={(v) => setAddTab(v as 'new' | 'coord')}
+            dir="rtl"
+            className="w-full"
           >
-            <div className="mx-modal-top">
-              <h2 id="mx-add-title" className="mx-add-heading">
-                {addTab === 'new' ? 'הוספת טיפול' : 'תיאום חיצוני ושעות עבודה'}
-              </h2>
-              <button
-                type="button"
-                className="mx-icon-btn"
-                onClick={() => setAddOpen(false)}
-                aria-label="סגור חלונית"
-              >
-                <MxIcon name="X" size={18} />
-              </button>
-            </div>
-
-            <div className="mx-view-switcher mx-add-tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={addTab === 'new'}
-                className={`mx-switch-btn ${addTab === 'new' ? 'is-active' : ''}`}
-                onClick={() => setAddTab('new')}
-              >
+            <TabsList className="mx-view-switcher mx-add-tabs w-full">
+              <TabsTrigger value="new" className="mx-switch-btn max-md:min-h-11">
                 הוספת טיפול
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={addTab === 'coord'}
-                className={`mx-switch-btn ${addTab === 'coord' ? 'is-active' : ''}`}
-                onClick={() => setAddTab('coord')}
-              >
+              </TabsTrigger>
+              <TabsTrigger value="coord" className="mx-switch-btn max-md:min-h-11">
                 תיאום חיצוני
-              </button>
-            </div>
+              </TabsTrigger>
+            </TabsList>
 
-            {addTab === 'new' ? (
+            <TabsContent value="new" className="mt-4">
               <form className="mx-add-panel-body" onSubmit={handleAddTreatment}>
                 <div className="mx-add-form-grid">
-                  <label className="mx-coord-field">
-                    <span>שנה</span>
-                    <select value={newYear} onChange={(e) => setNewYear(Number(e.target.value))}>
-                      {Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MIN_YEAR + i).map(
-                        (y) => (
-                          <option key={y} value={y}>
-                            {y}
-                          </option>
-                        ),
-                      )}
-                    </select>
-                  </label>
-
-                  <label className="mx-coord-field">
-                    <span>חודש</span>
-                    <select value={newMonth} onChange={(e) => setNewMonth(Number(e.target.value))}>
-                      {MONTHS_HE.map((mName, idx) => (
-                        <option key={mName} value={idx}>
-                          {mName}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="mx-coord-field">
-                    <span>שבוע</span>
-                    <select value={newWeek} onChange={(e) => setNewWeek(Number(e.target.value))}>
-                      {[1, 2, 3, 4].map((w) => (
-                        <option key={w} value={w}>
-                          שבוע {w}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="mx-coord-field">
-                    <span>ציוד</span>
-                    <select value={newSystemId} onChange={(e) => setNewSystemId(e.target.value)}>
-                      {SYSTEMS.map((sys) => (
-                        <option key={sys.id} value={sys.id}>
-                          {sys.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="mx-coord-field mx-add-full">
-                    <span>סוג טיפול</span>
-                    <select
-                      value={newType}
-                      onChange={(e) => setNewType(e.target.value as TreatmentType)}
+                  <div className="mx-coord-field">
+                    <label htmlFor="mx-new-year">שנה</label>
+                    <Select
+                      dir="rtl"
+                      value={String(newYear)}
+                      onValueChange={(v) => setNewYear(Number(v))}
                     >
-                      {TYPE_ORDER.map((key) => (
-                        <option key={key} value={key}>
-                          {TYPE_META[key].label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      <SelectTrigger
+                        id="mx-new-year"
+                        className="w-full text-base md:text-sm max-md:min-h-11"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent dir="rtl" className="mx-portal">
+                        {Array.from(
+                          { length: MAX_YEAR - MIN_YEAR + 1 },
+                          (_, i) => MIN_YEAR + i,
+                        ).map((y) => (
+                          <SelectItem key={y} value={String(y)}>
+                            <span dir="ltr">{y}</span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="mx-coord-field">
+                    <label htmlFor="mx-new-month">חודש</label>
+                    <Select
+                      dir="rtl"
+                      value={String(newMonth)}
+                      onValueChange={(v) => setNewMonth(Number(v))}
+                    >
+                      <SelectTrigger
+                        id="mx-new-month"
+                        className="w-full text-base md:text-sm max-md:min-h-11"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent dir="rtl" className="mx-portal">
+                        {MONTHS_HE.map((mName, idx) => (
+                          <SelectItem key={mName} value={String(idx)}>
+                            {mName}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="mx-coord-field">
+                    <label htmlFor="mx-new-week">שבוע</label>
+                    <Select
+                      dir="rtl"
+                      value={String(newWeek)}
+                      onValueChange={(v) => setNewWeek(Number(v))}
+                    >
+                      <SelectTrigger
+                        id="mx-new-week"
+                        className="w-full text-base md:text-sm max-md:min-h-11"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent dir="rtl" className="mx-portal">
+                        {[1, 2, 3, 4].map((w) => (
+                          <SelectItem key={w} value={String(w)}>
+                            שבוע <span dir="ltr">{w}</span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="mx-coord-field">
+                    <label htmlFor="mx-new-system">ציוד</label>
+                    <Select
+                      dir="rtl"
+                      value={newSystemId}
+                      onValueChange={(v) => setNewSystemId(v)}
+                    >
+                      <SelectTrigger
+                        id="mx-new-system"
+                        className="w-full text-base md:text-sm max-md:min-h-11"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent dir="rtl" className="mx-portal">
+                        {SYSTEMS.map((sys) => (
+                          <SelectItem key={sys.id} value={sys.id}>
+                            {sys.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="mx-coord-field mx-add-full">
+                    <label htmlFor="mx-new-type">סוג טיפול</label>
+                    <Select
+                      dir="rtl"
+                      value={newType}
+                      onValueChange={(v) => setNewType(v as TreatmentType)}
+                    >
+                      <SelectTrigger
+                        id="mx-new-type"
+                        className="w-full text-base md:text-sm max-md:min-h-11"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent dir="rtl" className="mx-portal">
+                        {TYPE_ORDER.map((key) => (
+                          <SelectItem key={key} value={key}>
+                            {TYPE_META[key].label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
 
-                <div className="mx-modal-actions">
-                  <button type="submit" className="mx-primary-btn">
-                    <MxIcon name="Plus" size={16} />
+                <DialogFooter className="mx-modal-actions mt-2 flex-row gap-2 sm:justify-start">
+                  <Button type="submit" className="mx-primary-btn max-md:min-h-11">
+                    <Plus size={16} aria-hidden="true" />
                     <span>הוסף ללוח</span>
-                  </button>
-                  <button type="button" className="mx-ghost-btn" onClick={() => setAddOpen(false)}>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="mx-ghost-btn max-md:min-h-11"
+                    onClick={() => setAddOpen(false)}
+                  >
                     ביטול
-                  </button>
-                </div>
+                  </Button>
+                </DialogFooter>
               </form>
-            ) : (
+            </TabsContent>
+
+            <TabsContent value="coord" className="mt-4">
               <div className="mx-add-panel-body">
                 <div className="mx-coord-block">
                   <div className="mx-coord-block-head">
@@ -1446,74 +1501,111 @@ export default function ScheduleBoard() {
                       </span>
                     </div>
                     {!compressorUnscheduled && (
-                      <button
+                      <Button
                         type="button"
-                        className="mx-legend-reset"
+                        variant="ghost"
+                        size="sm"
+                        className="mx-legend-reset max-md:min-h-11"
                         onClick={() => updateCompressorService({ year: null, month: null })}
                       >
                         נקה שיבוץ
-                      </button>
+                      </Button>
                     )}
                   </div>
 
                   <div className="mx-add-form-grid">
-                    <label className="mx-coord-field">
-                      <span>סוג טיפול</span>
-                      <select
+                    <div className="mx-coord-field">
+                      <label htmlFor="mx-comp-tier">סוג טיפול</label>
+                      <Select
+                        dir="rtl"
                         value={stored.compressorService.tier}
-                        onChange={(e) =>
-                          updateCompressorService({ tier: e.target.value as '4000' | '8000' })
+                        onValueChange={(v) =>
+                          updateCompressorService({ tier: v as '4000' | '8000' })
                         }
                       >
-                        <option value="4000">4,000 שעות</option>
-                        <option value="8000">8,000 שעות</option>
-                      </select>
-                    </label>
+                        <SelectTrigger
+                          id="mx-comp-tier"
+                          className="w-full text-base md:text-sm max-md:min-h-11"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent dir="rtl" className="mx-portal">
+                          <SelectItem value="4000">4,000 שעות</SelectItem>
+                          <SelectItem value="8000">8,000 שעות</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                    <label className="mx-coord-field">
-                      <span>חודש משובץ</span>
-                      <select
-                        value={stored.compressorService.month ?? ''}
-                        onChange={(e) =>
+                    <div className="mx-coord-field">
+                      <label htmlFor="mx-comp-month">חודש משובץ</label>
+                      <Select
+                        dir="rtl"
+                        value={
+                          stored.compressorService.month === null
+                            ? '__none__'
+                            : String(stored.compressorService.month)
+                        }
+                        onValueChange={(v) =>
                           updateCompressorService({
-                            month: e.target.value === '' ? null : Number(e.target.value),
+                            month: v === '__none__' ? null : Number(v),
                             year:
-                              e.target.value === ''
+                              v === '__none__'
                                 ? null
-                                : stored.compressorService.year ?? activeYear,
+                                : (stored.compressorService.year ?? activeYear),
                           })
                         }
                       >
-                        <option value="">לא משובץ</option>
-                        {MONTHS_HE.map((mName, idx) => (
-                          <option key={mName} value={idx}>
-                            {mName}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        <SelectTrigger
+                          id="mx-comp-month"
+                          className="w-full text-base md:text-sm max-md:min-h-11"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent dir="rtl" className="mx-portal">
+                          <SelectItem value="__none__">לא משובץ</SelectItem>
+                          {MONTHS_HE.map((mName, idx) => (
+                            <SelectItem key={mName} value={String(idx)}>
+                              {mName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                    <label className="mx-coord-field mx-add-full">
-                      <span>שנה משובצת</span>
-                      <select
-                        value={stored.compressorService.year ?? ''}
-                        onChange={(e) =>
+                    <div className="mx-coord-field mx-add-full">
+                      <label htmlFor="mx-comp-year">שנה משובצת</label>
+                      <Select
+                        dir="rtl"
+                        value={
+                          stored.compressorService.year === null
+                            ? '__none__'
+                            : String(stored.compressorService.year)
+                        }
+                        onValueChange={(v) =>
                           updateCompressorService({
-                            year: e.target.value === '' ? null : Number(e.target.value),
+                            year: v === '__none__' ? null : Number(v),
                           })
                         }
                       >
-                        <option value="">—</option>
-                        {Array.from(
-                          { length: MAX_YEAR - MIN_YEAR + 1 },
-                          (_, i) => MIN_YEAR + i,
-                        ).map((y) => (
-                          <option key={y} value={y}>
-                            {y}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        <SelectTrigger
+                          id="mx-comp-year"
+                          className="w-full text-base md:text-sm max-md:min-h-11"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent dir="rtl" className="mx-portal">
+                          <SelectItem value="__none__">—</SelectItem>
+                          {Array.from(
+                            { length: MAX_YEAR - MIN_YEAR + 1 },
+                            (_, i) => MIN_YEAR + i,
+                          ).map((y) => (
+                            <SelectItem key={y} value={String(y)}>
+                              <span dir="ltr">{y}</span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                 </div>
 
@@ -1546,35 +1638,51 @@ export default function ScheduleBoard() {
                             </span>
                           </div>
                           <div className="mx-anchor-controls">
-                            <select
-                              aria-label={`חודש עוגן ${rule.title}`}
-                              value={anchor.month}
-                              onChange={(e) =>
-                                updateRollingAnchor(rule.key, anchor.year, Number(e.target.value))
+                            <Select
+                              dir="rtl"
+                              value={String(anchor.month)}
+                              onValueChange={(v) =>
+                                updateRollingAnchor(rule.key, anchor.year, Number(v))
                               }
                             >
-                              {MONTHS_HE.map((mName, idx) => (
-                                <option key={mName} value={idx}>
-                                  {mName}
-                                </option>
-                              ))}
-                            </select>
-                            <select
-                              aria-label={`שנת עוגן ${rule.title}`}
-                              value={anchor.year}
-                              onChange={(e) =>
-                                updateRollingAnchor(rule.key, Number(e.target.value), anchor.month)
+                              <SelectTrigger
+                                aria-label={`חודש עוגן ${rule.title}`}
+                                className="min-w-[110px] text-base md:text-sm max-md:min-h-11"
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent dir="rtl" className="mx-portal">
+                                {MONTHS_HE.map((mName, idx) => (
+                                  <SelectItem key={mName} value={String(idx)}>
+                                    {mName}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <Select
+                              dir="rtl"
+                              value={String(anchor.year)}
+                              onValueChange={(v) =>
+                                updateRollingAnchor(rule.key, Number(v), anchor.month)
                               }
                             >
-                              {Array.from(
-                                { length: MAX_YEAR - MIN_YEAR + 1 },
-                                (_, i) => MIN_YEAR + i,
-                              ).map((y) => (
-                                <option key={y} value={y}>
-                                  {y}
-                                </option>
-                              ))}
-                            </select>
+                              <SelectTrigger
+                                aria-label={`שנת עוגן ${rule.title}`}
+                                className="min-w-[84px] text-base md:text-sm max-md:min-h-11"
+                              >
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent dir="rtl" className="mx-portal">
+                                {Array.from(
+                                  { length: MAX_YEAR - MIN_YEAR + 1 },
+                                  (_, i) => MIN_YEAR + i,
+                                ).map((y) => (
+                                  <SelectItem key={y} value={String(y)}>
+                                    <span dir="ltr">{y}</span>
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
                           </div>
                         </div>
                       );
@@ -1582,105 +1690,109 @@ export default function ScheduleBoard() {
                   </div>
                 </div>
 
-                <div className="mx-modal-actions">
-                  <button
+                <DialogFooter className="mx-modal-actions mt-2">
+                  <Button
                     type="button"
-                    className="mx-ghost-btn mx-add-full"
+                    variant="outline"
+                    className="mx-ghost-btn mx-add-full max-md:min-h-11"
                     onClick={() => setAddOpen(false)}
                   >
                     סגור
-                  </button>
-                </div>
+                  </Button>
+                </DialogFooter>
               </div>
-            )}
-          </div>
-        </div>
-      )}
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
 
       {/* Mobile Cell Treatments Bottom Sheet */}
-      {selectedCell && selectedCellItems.length > 0 && (
-        <div
-          className="mx-sheet-backdrop"
-          onClick={() => setSelectedCell(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="mx-sheet-title"
+      <Sheet
+        open={Boolean(selectedCell && selectedCellItems.length > 0)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedCell(null);
+        }}
+      >
+        <SheetContent
+          side="bottom"
+          dir="rtl"
+          className="mx-portal max-h-[82vh] overflow-y-auto rounded-t-[20px] border-t border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 pb-7 pt-3 text-[var(--text-primary)]"
         >
-          <div className="mx-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="mx-sheet-handle" aria-hidden="true" />
-            <div className="mx-sheet-head">
-              <div>
-                <h2 id="mx-sheet-title">{selectedCell.systemName}</h2>
-                <p>
-                  {MONTHS_HE[selectedCell.monthIdx]} {activeYear} · {selectedCellItems.length}{' '}
+          <div className="mx-sheet-handle mx-auto mb-2" aria-hidden="true" />
+          <SheetHeader className="text-start">
+            <SheetTitle id="mx-sheet-title">{selectedCell?.systemName}</SheetTitle>
+            <SheetDescription>
+              {selectedCell ? (
+                <>
+                  {MONTHS_HE[selectedCell.monthIdx]} <span dir="ltr">{activeYear}</span> ·{' '}
+                  <span dir="ltr">{selectedCellItems.length}</span>{' '}
                   {selectedCellItems.length === 1 ? 'טיפול' : 'טיפולים'}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="mx-icon-btn"
-                onClick={() => setSelectedCell(null)}
-                aria-label="סגור"
-              >
-                <MxIcon name="X" size={18} />
-              </button>
-            </div>
+                </>
+              ) : null}
+            </SheetDescription>
+          </SheetHeader>
 
-            <div className="mx-sheet-list">
-              {selectedCellItems.map((it) => {
-                const meta = TYPE_META[it.type];
-                return (
-                  <button
-                    key={it.id}
-                    type="button"
-                    className={`mx-sheet-row ${it.completed ? 'is-done' : ''}`}
-                    onClick={() => {
-                      setSelectedCell(null);
-                      setSelectedTreatmentId(it.id);
+          <div className="mx-sheet-list mt-3">
+            {selectedCellItems.map((it) => {
+              const meta = TYPE_META[it.type];
+              return (
+                <button
+                  key={it.id}
+                  type="button"
+                  className={`mx-sheet-row ${it.completed ? 'is-done' : ''}`}
+                  onClick={() => {
+                    setSelectedCell(null);
+                    setSelectedTreatmentId(it.id);
+                  }}
+                >
+                  <span
+                    className="mx-led-dot mx-sheet-dot"
+                    style={{
+                      backgroundColor: meta.colorVar,
+                      boxShadow: meta.glowVar,
                     }}
-                  >
-                    <span
-                      className="mx-led-dot mx-sheet-dot"
-                      style={{
-                        backgroundColor: meta.colorVar,
-                        boxShadow: meta.glowVar,
-                      }}
-                    />
-                    <div className="mx-sheet-row-body">
-                      <div className="mx-sheet-row-top">
-                        <strong>{it.title}</strong>
-                        {it.completed ? (
-                          <span className="mx-sheet-status is-done">הושלם</span>
-                        ) : it.requiresCoordination ? (
-                          <span className="mx-sheet-status is-coord">תיאום</span>
-                        ) : null}
-                      </div>
-                      <span className="mx-sheet-row-sub">
-                        {meta.label} · {it.owner} · שבוע {it.week}
-                      </span>
+                  />
+                  <div className="mx-sheet-row-body">
+                    <div className="mx-sheet-row-top">
+                      <strong>{it.title}</strong>
+                      {it.completed ? (
+                        <Badge variant="outline" className="mx-sheet-status is-done">
+                          הושלם
+                        </Badge>
+                      ) : it.requiresCoordination ? (
+                        <Badge variant="outline" className="mx-sheet-status is-coord">
+                          תיאום
+                        </Badge>
+                      ) : null}
                     </div>
-                    <MxIcon name="ChevronLeft" size={16} className="mx-sheet-chev" />
-                  </button>
-                );
-              })}
-            </div>
+                    <span className="mx-sheet-row-sub">
+                      {meta.label} · {it.owner} · שבוע <span dir="ltr">{it.week}</span>
+                    </span>
+                  </div>
+                  <ChevronLeft size={16} className="mx-sheet-chev" aria-hidden="true" />
+                </button>
+              );
+            })}
           </div>
-        </div>
-      )}
+        </SheetContent>
+      </Sheet>
 
       {/* Treatment Details Modal */}
-      {selectedTreatment && (
-        <div
-          className="mx-modal-backdrop"
-          onClick={() => setSelectedTreatmentId(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="mx-modal-title"
+      <Dialog
+        open={Boolean(selectedTreatment)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedTreatmentId(null);
+        }}
+      >
+        <DialogContent
+          dir="rtl"
+          className="mx-portal max-h-[90vh] overflow-y-auto rounded-[20px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)] shadow-[var(--modal-shadow)] sm:max-w-[492px]"
         >
-          <div className="mx-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="mx-modal-top">
-              <div className="mx-modal-badge-row">
-                <span
+          {selectedTreatment && (
+            <>
+              <div className="flex flex-wrap items-center gap-2 pe-8">
+                <Badge
+                  variant="outline"
                   className="mx-modal-type-pill"
                   style={{
                     color: TYPE_META[selectedTreatment.type].colorVar,
@@ -1696,149 +1808,133 @@ export default function ScheduleBoard() {
                     }}
                   />
                   {TYPE_META[selectedTreatment.type].label}
-                </span>
-                <span className={`mx-status-chip ${selectedTreatment.completed ? 'is-done' : ''}`}>
+                </Badge>
+                <Badge
+                  variant="outline"
+                  className={`mx-status-chip ${selectedTreatment.completed ? 'is-done' : ''}`}
+                >
                   {selectedTreatment.completed ? 'הושלם' : 'מתוכנן'}
-                </span>
+                </Badge>
                 {selectedTreatment.requiresCoordination && !selectedTreatment.completed && (
-                  <span className="mx-status-chip is-coord">דורש תיאום</span>
+                  <Badge variant="outline" className="mx-status-chip is-coord">
+                    דורש תיאום
+                  </Badge>
                 )}
               </div>
-              <button
-                type="button"
-                className="mx-icon-btn"
-                onClick={() => setSelectedTreatmentId(null)}
-                aria-label="סגור חלונית"
-              >
-                <MxIcon name="X" size={18} />
-              </button>
-            </div>
 
-            <div className="mx-modal-heading">
-              <h2 id="mx-modal-title">{selectedTreatment.systemName}</h2>
-              <p>
-                {selectedTreatment.title}
-                {selectedTreatment.intervalLabel ? ` · ${selectedTreatment.intervalLabel}` : ''}
-              </p>
-            </div>
+              <DialogHeader className="text-start">
+                <DialogTitle id="mx-modal-title">{selectedTreatment.systemName}</DialogTitle>
+                <DialogDescription>
+                  {selectedTreatment.title}
+                  {selectedTreatment.intervalLabel ? ` · ${selectedTreatment.intervalLabel}` : ''}
+                </DialogDescription>
+              </DialogHeader>
 
-            <div className="mx-detail-grid">
-              <div className="mx-detail-item">
-                <MxIcon name="Clock" size={15} className="mx-detail-icon" />
-                <div>
-                  <span className="mx-detail-label">מועד משוער</span>
-                  <span className="mx-detail-value">
-                    שבוע <span dir="ltr">{selectedTreatment.week}</span> ·{' '}
-                    {MONTHS_HE[selectedTreatment.month]}{' '}
-                    <span dir="ltr">{selectedTreatment.year}</span>
+              <div className="mx-detail-grid">
+                <div className="mx-detail-item">
+                  <Clock size={15} className="mx-detail-icon" aria-hidden="true" />
+                  <div>
+                    <span className="mx-detail-label">מועד משוער</span>
+                    <span className="mx-detail-value">
+                      שבוע <span dir="ltr">{selectedTreatment.week}</span> ·{' '}
+                      {MONTHS_HE[selectedTreatment.month]}{' '}
+                      <span dir="ltr">{selectedTreatment.year}</span>
+                    </span>
+                  </div>
+                </div>
+                <div className="mx-detail-item">
+                  <Building2 size={15} className="mx-detail-icon" aria-hidden="true" />
+                  <div>
+                    <span className="mx-detail-label">מיקום</span>
+                    <span className="mx-detail-value">{selectedTreatment.location}</span>
+                  </div>
+                </div>
+                <div className="mx-detail-item">
+                  <Wrench size={15} className="mx-detail-icon" aria-hidden="true" />
+                  <div>
+                    <span className="mx-detail-label">גורם מבצע</span>
+                    <span className="mx-detail-value">{selectedTreatment.owner}</span>
+                  </div>
+                </div>
+                <div className="mx-detail-item">
+                  <ShieldCheck size={15} className="mx-detail-icon" aria-hidden="true" />
+                  <div>
+                    <span className="mx-detail-label">היקף</span>
+                    <span className="mx-detail-value">{selectedTreatment.units}</span>
+                  </div>
+                </div>
+              </div>
+
+              {selectedTreatment.notes && (
+                <div className="mx-modal-notes">
+                  <FileText size={14} className="mx-detail-icon" aria-hidden="true" />
+                  <p>{selectedTreatment.notes}</p>
+                </div>
+              )}
+
+              <div className="mx-modal-custom-note">
+                <label htmlFor="mx-item-note-input">הערה ידנית / תיעוד שעות עבודה ותיאום</label>
+                <Textarea
+                  id="mx-item-note-input"
+                  rows={2}
+                  className="text-base md:text-sm min-h-20"
+                  placeholder="לדוגמה: תואם לתאריך..., קריאת שעות..., הערת טכנאי..."
+                  value={stored.itemNotes[selectedTreatment.id] || ''}
+                  onChange={(e) => updateItemNote(selectedTreatment.id, e.target.value)}
+                />
+              </div>
+
+              {selectedTreatment.checklist.length > 0 && (
+                <div className="mx-checklist">
+                  <div className="mx-checklist-title">סעיפי ביצוע עיקריים</div>
+                  <div className="mx-checklist-list">
+                    {selectedTreatment.checklist.map((step, idx) => {
+                      const checked =
+                        selectedTreatment.completed ||
+                        Boolean(stored.checkedSteps[`${selectedTreatment.id}:${idx}`]);
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          className={`mx-check-row ${checked ? 'is-checked' : ''}`}
+                          onClick={() => toggleChecklistStep(selectedTreatment.id, idx)}
+                        >
+                          <span className="mx-checkbox">
+                            {checked && <CircleCheck size={13} aria-hidden="true" />}
+                          </span>
+                          <span>{step}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <DialogFooter className="mx-modal-actions mt-2 flex-row gap-2 sm:justify-start">
+                <Button
+                  type="button"
+                  variant={selectedTreatment.completed ? 'secondary' : 'default'}
+                  className={`mx-primary-btn max-md:min-h-11 ${selectedTreatment.completed ? 'is-secondary' : ''}`}
+                  onClick={() => toggleTreatmentComplete(selectedTreatment.id)}
+                >
+                  <CircleCheck size={16} aria-hidden="true" />
+                  <span>
+                    {selectedTreatment.completed ? 'החזר לסטטוס ממתין' : 'סמן טיפול כהושלם'}
                   </span>
-                </div>
-              </div>
-              <div className="mx-detail-item">
-                <MxIcon name="Building2" size={15} className="mx-detail-icon" />
-                <div>
-                  <span className="mx-detail-label">מיקום</span>
-                  <span className="mx-detail-value">{selectedTreatment.location}</span>
-                </div>
-              </div>
-              <div className="mx-detail-item">
-                <MxIcon name="Wrench" size={15} className="mx-detail-icon" />
-                <div>
-                  <span className="mx-detail-label">גורם מבצע</span>
-                  <span className="mx-detail-value">{selectedTreatment.owner}</span>
-                </div>
-              </div>
-              <div className="mx-detail-item">
-                <MxIcon name="ShieldCheck" size={15} className="mx-detail-icon" />
-                <div>
-                  <span className="mx-detail-label">היקף</span>
-                  <span className="mx-detail-value">{selectedTreatment.units}</span>
-                </div>
-              </div>
-            </div>
-
-            {selectedTreatment.notes && (
-              <div className="mx-modal-notes">
-                <MxIcon name="FileText" size={14} className="mx-detail-icon" />
-                <p>{selectedTreatment.notes}</p>
-              </div>
-            )}
-
-            <div className="mx-modal-custom-note">
-              <label htmlFor="mx-item-note-input">הערה ידנית / תיעוד שעות עבודה ותיאום</label>
-              <textarea
-                id="mx-item-note-input"
-                rows={2}
-                placeholder="לדוגמה: תואם לתאריך..., קריאת שעות..., הערת טכנאי..."
-                value={stored.itemNotes[selectedTreatment.id] || ''}
-                onChange={(e) => updateItemNote(selectedTreatment.id, e.target.value)}
-              />
-            </div>
-
-            {selectedTreatment.checklist.length > 0 && (
-              <div className="mx-checklist">
-                <div className="mx-checklist-title">סעיפי ביצוע עיקריים</div>
-                <div className="mx-checklist-list">
-                  {selectedTreatment.checklist.map((step, idx) => {
-                    const checked =
-                      selectedTreatment.completed ||
-                      Boolean(stored.checkedSteps[`${selectedTreatment.id}:${idx}`]);
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        className={`mx-check-row ${checked ? 'is-checked' : ''}`}
-                        onClick={() => toggleChecklistStep(selectedTreatment.id, idx)}
-                      >
-                        <span className="mx-checkbox">
-                          {checked && <MxIcon name="CircleCheck" size={13} />}
-                        </span>
-                        <span>{step}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            <div className="mx-modal-actions">
-              <button
-                type="button"
-                className={`mx-primary-btn ${selectedTreatment.completed ? 'is-secondary' : ''}`}
-                onClick={() => toggleTreatmentComplete(selectedTreatment.id)}
-              >
-                <MxIcon name="CircleCheck" size={16} />
-                <span>
-                  {selectedTreatment.completed ? 'החזר לסטטוס ממתין' : 'סמן טיפול כהושלם'}
-                </span>
-              </button>
-              <button
-                type="button"
-                className="mx-ghost-btn"
-                onClick={() => setSelectedTreatmentId(null)}
-              >
-                סגור
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Instant color-matched dot tooltip (desktop hover) */}
-      {hoveredDot && (
-        <div
-          className="mx-dot-tooltip"
-          style={{
-            left: hoveredDot.x,
-            top: hoveredDot.y,
-            borderColor: hoveredDot.colorVar,
-            boxShadow: hoveredDot.glowVar,
-          }}
-          role="tooltip"
-        >
-          {hoveredDot.label}
-        </div>
-      )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mx-ghost-btn max-md:min-h-11"
+                  onClick={() => setSelectedTreatmentId(null)}
+                >
+                  סגור
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Subtle Toast */}
       {toast && (

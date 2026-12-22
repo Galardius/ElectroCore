@@ -124,7 +124,7 @@ async function run() {
     await click(a, '#home-avatar');
     await click(a, '.profile-tech-btn:not(.active)');
     await b.waitForFunction(id => !JSON.parse(localStorage.electrocore_drafts)[id].sig, one);
-    await b.waitForFunction(() => document.querySelector('#app-toast').classList.contains('show'));
+    await b.waitForFunction(() => Boolean(document.querySelector('[data-sonner-toast]')));
     assert.equal(await notes(b).inputValue(), 'live handoff');
     await click(a, '#home-avatar');
     await click(a, '.profile-theme-btn');

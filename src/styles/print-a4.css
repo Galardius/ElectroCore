@@ -28,12 +28,21 @@
     print-color-adjust: exact;
   }
 
-  /* Hide application chrome and interactive controls */
+  /* Hide application chrome, interactive controls, and portaled overlays */
   .app-header-bar,
   .app-footer,
   .toast,
   .no-print,
-  .ec-mobile-root .app-shell {
+  .ec-mobile-root .app-shell,
+  #ec-splash,
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"],
+  [data-slot="sheet-overlay"],
+  [data-slot="sheet-content"],
+  [data-slot="select-content"],
+  [data-slot="tooltip-content"],
+  [data-sonner-toaster],
+  [data-radix-popper-content-wrapper] {
     display: none !important;
   }
 
