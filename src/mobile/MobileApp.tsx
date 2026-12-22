@@ -262,7 +262,7 @@ export default function Workspace() {
                   fallback={
                     <div
                       dir="rtl"
-                      className="flex min-h-[320px] items-center justify-center text-sm text-[var(--eh-text-muted)]"
+                      className="flex min-h-[var(--measure-320px)] items-center justify-center text-sm text-[var(--eh-text-muted)]"
                       role="status"
                     >
                       טוען לוח טיפולים...

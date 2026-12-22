@@ -140,19 +140,19 @@ export function ScannerDialog({ open, onOpenChange, onDetected }: ScannerDialogP
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         dir="rtl"
-        className="mx-portal max-h-[92vh] overflow-y-auto rounded-[20px] border border-[var(--eh-border-strong)] bg-[var(--eh-surface)] p-5 text-[var(--eh-text)] shadow-[var(--eh-float)] sm:max-w-[460px]"
+        className="mx-portal max-h-[var(--measure-92vh)] overflow-y-auto rounded-[var(--curve-20px)] border border-[var(--eh-border-strong)] bg-[var(--eh-surface)] p-5 text-[var(--eh-text)] shadow-[var(--eh-float)] sm:max-w-[var(--measure-460px)]"
       >
         <DialogHeader className="text-start">
           <DialogTitle className="flex items-center gap-2 text-start text-base font-semibold">
-            <Camera size={18} className="text-[var(--accent-text)]" aria-hidden="true" />
+            <Camera size="var(--icon-md)" className="text-[var(--accent-text)]" aria-hidden="true" />
             <span>סריקת ברקוד מכשיר</span>
           </DialogTitle>
-          <DialogDescription className="text-start text-[13px] text-[var(--eh-text-muted)]">
+          <DialogDescription className="text-start text-[length:var(--type-13px)] text-[var(--eh-text-muted)]">
             {status}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[var(--eh-border-strong)] bg-black">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[var(--eh-border-strong)] bg-[var(--camera-surface)]">
           <video
             ref={videoRef}
             id="scanner-video"
@@ -163,7 +163,7 @@ export function ScannerDialog({ open, onOpenChange, onDetected }: ScannerDialogP
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-6 rounded-xl border-2 border-[var(--accent-cyan,#1cc8ff)]/75 shadow-[0_0_0_9999px_rgba(0,0,0,0.32)]"
+            className="pointer-events-none absolute inset-6 rounded-xl border-2 border-[var(--accent-cyan)]/75 shadow-[var(--scanner-mask)]"
           />
         </div>
 
@@ -198,7 +198,7 @@ export function ScannerDialog({ open, onOpenChange, onDetected }: ScannerDialogP
             className="min-h-11 w-full justify-center gap-2"
             onClick={handleDemo}
           >
-            <ScanBarcode size={16} aria-hidden="true" />
+            <ScanBarcode size="var(--icon-sm)" aria-hidden="true" />
             <span>
               בדיקת זיהוי מהירה: אוטוקלב <span dir="ltr">11</span> (<span dir="ltr">17120550</span>)
             </span>

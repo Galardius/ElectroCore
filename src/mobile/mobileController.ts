@@ -268,7 +268,7 @@ function esc(v) {
       document.documentElement.setAttribute('data-theme', state.theme);
       document.documentElement.setAttribute('data-mobile-theme', state.theme);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#191a1d' : '#e7edf3');
+      if (metaTheme) metaTheme.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--eh-bg').trim());
       emitHomeSnapshot();
       refreshIcons();
       if (shouldAnimate) {
@@ -597,32 +597,32 @@ function esc(v) {
       };
       const items = form.items || [];
       $('#a4-sheet').innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111;padding-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:var(--print-2px) solid var(--print-ink);padding-bottom:var(--print-8px);">
           <div>
-            <div style="font-size:18px;font-weight:800;">מרכז רפואי ברזילי — אלקטרו-מכניקה</div>
-            <div style="font-size:14px;font-weight:600;margin-top:2px;">${stripHtml(form.title)}</div>
+            <div style="font-size:var(--print-18px);font-weight:var(--fw-800);">מרכז רפואי ברזילי — אלקטרו-מכניקה</div>
+            <div style="font-size:var(--print-14px);font-weight:var(--fw-semibold);margin-top:var(--print-2px);">${stripHtml(form.title)}</div>
           </div>
-          <div style="border:1.5px solid #111;padding:4px 10px;border-radius:6px;font-weight:700;">${esc(form.freq)}</div>
+          <div style="border:var(--print-1_5px) solid var(--print-ink);padding:var(--print-4px) var(--print-10px);border-radius:var(--print-6px);font-weight:var(--fw-bold);">${esc(form.freq)}</div>
         </div>
-        ${form.params && form.params.length ? `<div style="margin-top:10px;padding:8px;border:1px solid #999;font-size:11px;"><strong>קריטריוני בדיקה:</strong> ${form.params.map(esc).join(' · ')}</div>` : ''}
+        ${form.params && form.params.length ? `<div style="margin-top:var(--print-10px);padding:var(--print-8px);border:var(--print-1px) solid var(--print-rule);font-size:var(--print-11px);"><strong>קריטריוני בדיקה:</strong> ${form.params.map(esc).join(' · ')}</div>` : ''}
         <table>
-          <thead><tr><th style="width:32px">#</th><th>פריט / מיקום</th><th style="width:65px">בוצע</th></tr></thead>
+          <thead><tr><th style="width:var(--print-32px)">#</th><th>פריט / מיקום</th><th style="width:var(--print-65px)">בוצע</th></tr></thead>
           <tbody>
             ${items.map((it, i) => `
               <tr>
                 <td>${i + 1}</td>
                 <td>${it}</td>
-                <td style="text-align:center;font-weight:700;">${saved.checked && saved.checked[i] ? '✓' : ''}</td>
+                <td style="text-align:center;font-weight:var(--fw-bold);">${saved.checked && saved.checked[i] ? '✓' : ''}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
-        <div class="print-notes" style="margin-top:12px;border:1px solid #999;padding:8px;min-height:48px;">
+        <div class="print-notes" style="margin-top:var(--print-12px);border:var(--print-1px) solid var(--print-rule);padding:var(--print-8px);min-height:var(--print-48px);">
           <strong>הערות:</strong> ${esc(saved.notes || '—')}
         </div>
-        <div class="print-signoff" style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px;">
+        <div class="print-signoff" style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:var(--print-18px);">
           <div><strong>שם טכנאי:</strong> ${esc(saved.tech || state.activeTech)} &nbsp;&nbsp; <strong>תאריך:</strong> ${esc(saved.date || formatTodayHe())}</div>
-          <div>${saved.sig ? `<img src="${esc(saved.sig)}" style="height:46px;border-bottom:1px solid #111;" alt="חתימה">` : 'חתימה: ________________'}</div>
+          <div>${saved.sig ? `<img src="${esc(saved.sig)}" style="height:var(--print-46px);border-bottom:var(--print-1px) solid var(--print-ink);" alt="חתימה">` : 'חתימה: ________________'}</div>
         </div>
       `;
       showToast('מוכן להדפסה / שמירה כ-PDF');

@@ -1,25 +1,14 @@
-# MECHANIX responsive interface
+# Adaptive RTL workspace
 
-Use one RTL workspace for all screen sizes. Keep data, actions, state, keyboard access and navigation history consistent across widths.
+Follow the [token board](DESIGN-SYSTEM.md) before visual changes. Use the same data, actions, state, keyboard access and history at every width. Adapt composition to available space. Keep print separate.
 
-## Ownership
+## Current behavior
 
-- Define shared values in `src/styles/tokens.css`. Keep light and graphite theme values scoped to `.ec-mobile-root` and its dark attribute. Use semantic variables in components.
-- Start with compact styles in `src/mobile/mobile.css`. Extend the same controls in `src/mobile/desktop.css`. Keep screen rules independent from `src/styles/print-a4.css`.
-- Keep Hebrew labels in `src/content/ui.he.json`. Avoid inline style overrides for type, spacing and target size.
+- mobile/MobileApp.tsx under src/ uses 769px for wide mode. Bottom navigation and sheets give way to top navigation and centered dialogs. Check src/mobile/desktop.css and scheduleBoard.css around 980px and any local thresholds. Keep installation visibility independent of navigation.
+- Start with compact layouts in shared components or src/mobile/mobile.css. Extend in desktop.css. Prefer intrinsic grids or container queries where content drives layout. Preserve ordered calendar columns.
+- Use logical spacing, safe-area insets and readable Hebrew wrapping. Keep identifiers legible in mixed-direction text. Preserve visible keyboard focus, reduced motion and dialog focus return.
+- Aim for at least --tap-min (currently 44px) on both axes of touch targets. Check the actual hit area after flex shrink. A small icon or compact button variant alone does not guarantee this. Keep input text at least 16px to avoid unwanted zoom.
 
-## Component rules
+## Requested visual verification
 
-- Use Rubik, logical spacing, RTL order and existing safe-area insets. Preserve LTR identifiers. Respect reduced motion.
-- Use the shared spacing scale, typically 8–16px between controls. Use `--gutter` for workspace edges.
-- Aim for 15–16px body text, 13–14px metadata and fluid headings. Keep form inputs at least 16px. Allow long Hebrew labels to wrap. Check dense calendar and navigation labels separately.
-- Give interactive targets at least `--tap-min` (44px) on both axes. Icons can remain smaller. Check flex shrink, crowded rows, focus visibility and adjacent targets.
-- Choose layout changes based on available content space. Prefer intrinsic grids for independent cards and container queries for local changes. Keep ordered calendar columns aligned.
-
-## Current layout
-
-Bottom navigation and bottom sheets are the default. Top navigation and centered dialogs start at 769px. The compact desktop range ends before 980px. Check component-specific thresholds in `desktop.css` and `scheduleBoard.css` before changing layout. Keep installation visibility independent of navigation.
-
-## Verification
-
-Follow [AGENTS.md](AGENTS.md) for local checks and browser authorization. When visual testing is requested, cover 320, 360, 390, 768, 769, 979, 980, 1024, 1440 and 1920 CSS pixels. Check both themes and 200% zoom. Inspect navigation, search with clear and scan actions, calendar cells, contact actions, drafts, signatures and dialogs for clipping, overlap and lost controls. Verify A4 preview separately. Report untested cases.
+For local changes check the affected view, both themes and nearby breakpoints. For broad layout changes cover 320, 360, 390, 768, 769, 979, 980, 1024, 1440 and 1920 CSS pixels and 200% zoom. Check long labels, navigation, search, clear and scan actions, calendar, contacts, drafts, signatures and dialogs for clipped or lost controls. Report actual coverage and gaps. Follow [AGENTS.md](AGENTS.md) for authorization.

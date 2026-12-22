@@ -63,9 +63,9 @@ export function ProfileSheet({
         }}
       >
         {payload.theme === 'light' ? (
-          <Moon className="size-[18px]" aria-hidden="true" />
+          <Moon className="size-[var(--icon-md)]" aria-hidden="true" />
         ) : (
-          <Sun className="size-[18px]" aria-hidden="true" />
+          <Sun className="size-[var(--icon-md)]" aria-hidden="true" />
         )}
         <span>{nextThemeLabel}</span>
       </Button>
@@ -79,7 +79,7 @@ export function ProfileSheet({
           actions.close();
         }}
       >
-        <Smartphone className="size-[18px]" aria-hidden="true" />
+        <Smartphone className="size-[var(--icon-md)]" aria-hidden="true" />
         <span>התאמה אוטומטית למכשיר {payload.autoTheme ? '(פעיל)' : ''}</span>
       </Button>
 

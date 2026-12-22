@@ -65,9 +65,9 @@ const EQUIPMENT_ICON_MAP: Record<string, LucideIcon> = {
   'washing-machine': WashingMachine,
 };
 
-function EquipmentIcon({ name, size }: { name: string; size: number }) {
+function EquipmentIcon({ name, size }: { name: string; size: string }) {
   const Icon = EQUIPMENT_ICON_MAP[name] ?? Grid3x3;
-  return <Icon size={size} strokeWidth={1.75} aria-hidden="true" />;
+  return <Icon size={size} strokeWidth="var(--icon-stroke)" aria-hidden="true" />;
 }
 
 export interface EquipmentViewProps {
@@ -99,7 +99,7 @@ export function EquipmentView({
           aria-label="חזור"
           onClick={onBack}
         >
-          <ArrowRight className="size-[18px]" aria-hidden="true" />
+          <ArrowRight className="size-[var(--icon-md)]" aria-hidden="true" />
         </Button>
         <h1 id="eq-page-title">{snapshot.pageTitle}</h1>
         <span />
@@ -167,7 +167,7 @@ export function EquipmentView({
                   onClick={() => onOpenGroup(g.id, g.catId)}
                 >
                   <span className="eq12-icon">
-                    <EquipmentIcon name={g.icon} size={22} />
+                    <EquipmentIcon name={g.icon} size="var(--icon-lg)" />
                   </span>
                   <strong>{g.label}</strong>
                 </button>
@@ -192,7 +192,7 @@ export function EquipmentView({
                 onClick={() => onOpenGroup(g.id)}
               >
                 <span className={snapshot.isFourGrid ? 'eq4-icon' : 'eq12-icon'}>
-                  <EquipmentIcon name={g.icon} size={snapshot.isFourGrid ? 26 : 22} />
+                  <EquipmentIcon name={g.icon} size={snapshot.isFourGrid ? 'var(--icon-xl)' : 'var(--icon-lg)'} />
                 </span>
                 <strong>{g.label}</strong>
               </button>
@@ -210,7 +210,7 @@ export function EquipmentView({
                 onClick={() => onOpenTopCat(cat.id)}
               >
                 <span className="eq4-icon">
-                  <EquipmentIcon name={cat.icon} size={26} />
+                  <EquipmentIcon name={cat.icon} size="var(--icon-xl)" />
                 </span>
                 <strong>{cat.label}</strong>
                 <span className="eq-preview" aria-hidden="true">

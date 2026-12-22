@@ -95,10 +95,11 @@ function InlineSignaturePad({
       canvas.width = Math.round(logicalWidth * dpr);
       canvas.height = Math.round(logicalHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.lineWidth = 2.2;
+      const tokens = getComputedStyle(canvas);
+      ctx.lineWidth = Number(tokens.getPropertyValue('--signature-width'));
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#0f1d2c';
+      ctx.strokeStyle = tokens.getPropertyValue('--signature-ink').trim();
       drawSig(sig, logicalWidth, logicalHeight);
     };
 
@@ -230,7 +231,7 @@ export function InspectionsView({
             aria-label="חזור"
             onClick={onBack}
           >
-            <ArrowRight className="size-[18px]" aria-hidden="true" />
+            <ArrowRight className="size-[var(--icon-md)]" aria-hidden="true" />
           </Button>
           <h1 id="insp-header-title">{snapshot.headerTitle}</h1>
           <span />
@@ -389,7 +390,7 @@ export function InspectionsView({
 
           <Card className="insp-exec-card block">
             <div className="mb-2.5 flex items-center justify-between gap-2">
-              <div className="text-[15px] font-extrabold text-[var(--text)]">{exec.title}</div>
+              <div className="text-[length:var(--type-15px)] font-extrabold text-[var(--text)]">{exec.title}</div>
               <Badge variant="outline" className={cn('insp-freq-outline', exec.freqClass)}>
                 {exec.freq}
               </Badge>
@@ -446,7 +447,7 @@ export function InspectionsView({
                         });
                       }}
                     >
-                      <MessageSquarePlus className="size-[18px]" aria-hidden="true" />
+                      <MessageSquarePlus className="size-[var(--icon-md)]" aria-hidden="true" />
                     </Button>
                   </div>
                 );
@@ -513,7 +514,7 @@ export function InspectionsView({
                 id="insp-save-btn"
                 onClick={onSaveForm}
               >
-                <Save className="size-[18px]" aria-hidden="true" />
+                <Save className="size-[var(--icon-md)]" aria-hidden="true" />
                 <span>חתימה ושמירה</span>
               </Button>
               <Button

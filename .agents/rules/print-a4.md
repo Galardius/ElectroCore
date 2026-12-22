@@ -1,10 +1,11 @@
 ---
 trigger: glob
-globs: src/styles/print-a4.css, src/mobile/mobileShell.ts, src/mobile/mobileController.ts
-description: A4 print isolation rules for MECHANIX print layouts.
+globs: src/styles/print-a4.css, src/mobile/MobileApp.tsx, src/mobile/mobileController.ts
+description: A4 output ownership and verification.
 ---
 
-# A4 Print Isolation
+# A4 printing
 
-- Keep print styles strictly in `src/styles/print-a4.css` (`@media print` outputs only `#a4-sheet` in clean high-contrast print ink).
-- Keep the sheet in `mobileShell.ts` and populate it in `mobileController.ts`. Exclude interactive controls. Follow [verification rules](../../AGENTS.md) and report preview and physical printing separately.
+- Keep #a4-sheet in src/mobile/MobileApp.tsx and populate it in src/mobile/mobileController.ts. Escape dynamic text before HTML insertion. Preserve RTL, identifiers, item order and signatures.
+- Isolate print styles in src/styles/print-a4.css. Print only the sheet, without controls or overlays. Keep high contrast independent of screen theme.
+- When authorized, check A4 preview for long values, clipping, page breaks and signature placement. Report preview and physical printing separately. Follow [verification](../../AGENTS.md).

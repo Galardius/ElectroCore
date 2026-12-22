@@ -102,13 +102,13 @@ export function LocationSheet({
 
       {payload.inventory?.map((r, idx) => (
         <div key={`${r.desc}-${idx}`} className="sheet-block">
-          <div className="mb-1 text-[14.5px] font-bold">{r.desc}</div>
-          <div className="text-[12.5px] text-[var(--text-secondary)]">
+          <div className="mb-1 text-[length:var(--type-14_5px)] font-bold">{r.desc}</div>
+          <div className="text-[length:var(--type-12_5px)] text-[var(--text-secondary)]">
             כמות: <span className="ltr">{r.qty}</span>
             {r.vendor ? ` · ספק: ${r.vendor}` : ''}
           </div>
           {r.notes && (
-            <p className="mt-1.5 text-[12.5px] text-[var(--text-muted)]">{r.notes}</p>
+            <p className="mt-1.5 text-[length:var(--type-12_5px)] text-[var(--text-muted)]">{r.notes}</p>
           )}
         </div>
       ))}
@@ -121,11 +121,11 @@ export function DomainSheet({ payload }: { payload: DomainSheetPayload }) {
     <div className="flex flex-col gap-3">
       {payload.items.map((it, idx) => (
         <div key={`${it.name}-${idx}`} className="sheet-block">
-          <div className="mb-1 text-[14.5px] font-bold">{it.name}</div>
-          <div className="mb-1 text-[12.5px] text-[var(--text-secondary)]">
+          <div className="mb-1 text-[length:var(--type-14_5px)] font-bold">{it.name}</div>
+          <div className="mb-1 text-[length:var(--type-12_5px)] text-[var(--text-secondary)]">
             מיקום: {it.loc} · ספק: {it.vendor}
           </div>
-          <p className="text-[12.5px] text-[var(--text-muted)]">{it.note}</p>
+          <p className="text-[length:var(--type-12_5px)] text-[var(--text-muted)]">{it.note}</p>
         </div>
       ))}
     </div>
@@ -146,7 +146,7 @@ export function ContactSheet({
         {hasMeta ? (
           <>
             {payload.phones.map((p) => (
-              <div key={p} className="ltr text-[15px] font-bold">
+              <div key={p} className="ltr text-[length:var(--type-15px)] font-bold">
                 <a
                   href={`tel:${p.replace(/[^0-9+*]/g, '')}`}
                   className="text-inherit no-underline"
@@ -156,7 +156,7 @@ export function ContactSheet({
               </div>
             ))}
             {payload.email && (
-              <div className="ltr mt-1 text-[13.5px] text-[var(--text-secondary)]">
+              <div className="ltr mt-1 text-[length:var(--type-13_5px)] text-[var(--text-secondary)]">
                 {payload.email}
               </div>
             )}
@@ -178,7 +178,7 @@ export function ContactSheet({
                 actions.notifyContactAction('חיוג', payload.contactName, payload.rawPhone)
               }
             >
-              <Phone className="size-[18px]" aria-hidden="true" />
+              <Phone className="size-[var(--icon-md)]" aria-hidden="true" />
             </a>
           )}
           {payload.canWa && (
@@ -192,7 +192,7 @@ export function ContactSheet({
                 actions.notifyContactAction('וואטסאפ', payload.contactName, payload.rawPhone)
               }
             >
-              <MessageCircle className="size-[18px]" aria-hidden="true" />
+              <MessageCircle className="size-[var(--icon-md)]" aria-hidden="true" />
             </a>
           )}
           {payload.canMail && (
@@ -204,7 +204,7 @@ export function ContactSheet({
                 actions.notifyContactAction('אימייל', payload.contactName, payload.email || '')
               }
             >
-              <Mail className="size-[18px]" aria-hidden="true" />
+              <Mail className="size-[var(--icon-md)]" aria-hidden="true" />
             </a>
           )}
         </div>
@@ -254,7 +254,7 @@ export function FaultListSheet({
                 onClick={() => actions.openFaultDetail(f.id)}
               >
                 <span className="entry-icon">
-                  <Wrench className="size-[18px]" aria-hidden="true" />
+                  <Wrench className="size-[var(--icon-md)]" aria-hidden="true" />
                 </span>
                 <span className="entry-text">
                   <span className="entry-title">
@@ -262,7 +262,7 @@ export function FaultListSheet({
                   </span>
                   <span className="entry-sub">{f.symptom}</span>
                 </span>
-                <ChevronLeft className="entry-chev size-[18px]" aria-hidden="true" />
+                <ChevronLeft className="entry-chev size-[var(--icon-md)]" aria-hidden="true" />
               </button>
             </div>
           ))}
@@ -322,13 +322,13 @@ export function EquipmentCardSheet({
           onClick={() => actions.copySerial(card.serial)}
         >
           <span className="entry-icon">
-            <Copy className="size-[18px]" aria-hidden="true" />
+            <Copy className="size-[var(--icon-md)]" aria-hidden="true" />
           </span>
           <span className="entry-text">
             <span className="entry-title">העתקת מספר סידורי</span>
             <span className="entry-sub ltr-val font-mono">{card.serial}</span>
           </span>
-          <ChevronLeft className="entry-chev size-[18px]" aria-hidden="true" />
+          <ChevronLeft className="entry-chev size-[var(--icon-md)]" aria-hidden="true" />
         </button>
         <Separator />
         <button
@@ -340,13 +340,13 @@ export function EquipmentCardSheet({
           }}
         >
           <span className="entry-icon">
-            <ClipboardCheck className="size-[18px]" aria-hidden="true" />
+            <ClipboardCheck className="size-[var(--icon-md)]" aria-hidden="true" />
           </span>
           <span className="entry-text">
             <span className="entry-title">ביקורת חודשית</span>
             <span className="entry-sub">טופס אוטוקלבים</span>
           </span>
-          <ChevronLeft className="entry-chev size-[18px]" aria-hidden="true" />
+          <ChevronLeft className="entry-chev size-[var(--icon-md)]" aria-hidden="true" />
         </button>
         <Separator />
         <button
@@ -355,13 +355,13 @@ export function EquipmentCardSheet({
           onClick={() => actions.openRecords('autoclave')}
         >
           <span className="entry-icon">
-            <FileClock className="size-[18px]" aria-hidden="true" />
+            <FileClock className="size-[var(--icon-md)]" aria-hidden="true" />
           </span>
           <span className="entry-text">
             <span className="entry-title">היסטוריית טפסים</span>
             <span className="entry-sub">כל האוטוקלבים</span>
           </span>
-          <ChevronLeft className="entry-chev size-[18px]" aria-hidden="true" />
+          <ChevronLeft className="entry-chev size-[var(--icon-md)]" aria-hidden="true" />
         </button>
         <Separator />
         <button
@@ -370,13 +370,13 @@ export function EquipmentCardSheet({
           onClick={() => actions.searchContactByName(card.vendor)}
         >
           <span className="entry-icon">
-            <Phone className="size-[18px]" aria-hidden="true" />
+            <Phone className="size-[var(--icon-md)]" aria-hidden="true" />
           </span>
           <span className="entry-text">
             <span className="entry-title">פרטי ספק</span>
             <span className="entry-sub">{card.vendor}</span>
           </span>
-          <ChevronLeft className="entry-chev size-[18px]" aria-hidden="true" />
+          <ChevronLeft className="entry-chev size-[var(--icon-md)]" aria-hidden="true" />
         </button>
       </Card>
 
@@ -441,7 +441,7 @@ export function EquipmentCardSheet({
           {payload.faults.map((f, idx) => (
             <div
               key={`${f.code || 'fault'}-${idx}`}
-              className="border-b border-[var(--border)] py-2 text-[13px] last:border-b-0"
+              className="border-b border-[var(--border)] py-2 text-[length:var(--type-13px)] last:border-b-0"
             >
               <div className="mb-0.5 font-bold text-[var(--text)]">
                 {f.code ? (

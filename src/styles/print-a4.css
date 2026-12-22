@@ -18,9 +18,9 @@
 
   html,
   body {
-    background: #FFFFFF !important;
+    background: var(--print-paper) !important;
     background-image: none !important;
-    color: #0F172A !important;
+    color: var(--print-text) !important;
     padding: 0 !important;
     margin: 0 !important;
     min-height: auto !important;
@@ -50,8 +50,8 @@
     position: static !important;
     height: auto !important;
     overflow: visible !important;
-    background: #FFFFFF !important;
-    color: #0F172A !important;
+    background: var(--print-paper) !important;
+    color: var(--print-text) !important;
   }
 
   .ec-mobile-root .mobile-print-sheet {
@@ -77,33 +77,33 @@
     margin: 0 !important;
     padding: 0 !important;
     border-radius: 0 !important;
-    border-top: 2px solid #0F172A !important;
-    background: #FFFFFF !important;
-    color: #0F172A !important;
+    border-top: var(--print-2px) solid var(--print-text) !important;
+    background: var(--print-paper) !important;
+    color: var(--print-text) !important;
     break-inside: auto;
   }
 
   #a4-sheet.mobile-print-sheet {
     border-top: none !important;
-    padding: 6mm !important;
-    font-size: 12px !important;
+    padding: var(--print-6mm) !important;
+    font-size: var(--print-12px) !important;
   }
 
   #a4-sheet.mobile-print-sheet table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 12px;
+    margin-top: var(--print-12px);
   }
 
   #a4-sheet.mobile-print-sheet th,
   #a4-sheet.mobile-print-sheet td {
-    border: 1px solid #222222;
-    padding: 6px 8px;
+    border: var(--print-1px) solid var(--print-grid);
+    padding: var(--print-6px) var(--print-8px);
     text-align: right;
   }
 
   #a4-sheet.mobile-print-sheet:has(tbody tr:nth-child(20)) :is(th, td) {
-    padding-block: 3px;
+    padding-block: var(--print-3px);
   }
 
   #a4-sheet .print-notes {
@@ -113,7 +113,7 @@
   }
 
   #a4-sheet .print-signoff img {
-    max-width: 65mm;
+    max-width: var(--print-65mm);
     object-fit: contain;
   }
 

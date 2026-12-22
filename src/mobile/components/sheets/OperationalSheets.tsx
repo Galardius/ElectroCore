@@ -38,13 +38,13 @@ export function TaskSheet({
             }}
           >
             <span className="entry-icon">
-              <ClipboardList className="size-[18px]" aria-hidden="true" />
+              <ClipboardList className="size-[var(--icon-md)]" aria-hidden="true" />
             </span>
             <span className="entry-text">
               <span className="entry-title">פתיחת טופס ביקורת</span>
               <span className="entry-sub">{payload.linkedForm.tab}</span>
             </span>
-            <ChevronLeft className="entry-chev size-[18px]" aria-hidden="true" />
+            <ChevronLeft className="entry-chev size-[var(--icon-md)]" aria-hidden="true" />
           </button>
         </Card>
       )}
@@ -122,13 +122,13 @@ export function AlertsSheet({
                   }}
                 >
                   <span className="entry-icon">
-                    <ClipboardList className="size-[18px]" aria-hidden="true" />
+                    <ClipboardList className="size-[var(--icon-md)]" aria-hidden="true" />
                   </span>
                   <span className="entry-text">
                     <span className="entry-title">{f.tab}</span>
                     <span className="entry-sub">{f.freq} · לחץ לביצוע וחתימה</span>
                   </span>
-                  <ChevronLeft className="entry-chev size-[18px]" aria-hidden="true" />
+                  <ChevronLeft className="entry-chev size-[var(--icon-md)]" aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -154,7 +154,7 @@ export function AlertsSheet({
                   }}
                 >
                   <span className="entry-icon">
-                    <CircleCheck className="size-[18px]" aria-hidden="true" />
+                    <CircleCheck className="size-[var(--icon-md)]" aria-hidden="true" />
                   </span>
                   <span className="entry-text">
                     <span className="entry-title">{f.tab}</span>
@@ -162,7 +162,7 @@ export function AlertsSheet({
                       נחתם ע״י {f.tech} · <span dir="ltr">{f.date}</span>
                     </span>
                   </span>
-                  <ChevronLeft className="entry-chev size-[18px]" aria-hidden="true" />
+                  <ChevronLeft className="entry-chev size-[var(--icon-md)]" aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -195,13 +195,13 @@ export function RecordsSheet({
             onClick={() => actions.printSavedRecord(r.index)}
           >
             <span className="entry-icon">
-              <Printer className="size-[18px]" aria-hidden="true" />
+              <Printer className="size-[var(--icon-md)]" aria-hidden="true" />
             </span>
             <span className="entry-text">
               <span className="entry-title">{r.title}</span>
               <span className="entry-sub">{r.subtitle}</span>
             </span>
-            <ChevronLeft className="entry-chev size-[18px]" aria-hidden="true" />
+            <ChevronLeft className="entry-chev size-[var(--icon-md)]" aria-hidden="true" />
           </button>
         </div>
       ))}
@@ -232,7 +232,7 @@ export function GuidesSheet({
           onClick={() => actions.openEquipmentCard('17120550')}
         >
           <span className="entry-icon">
-            <BookOpenText className="size-[18px]" aria-hidden="true" />
+            <BookOpenText className="size-[var(--icon-md)]" aria-hidden="true" />
           </span>
           <span className="entry-text">
             <span className="entry-title">
@@ -240,7 +240,7 @@ export function GuidesSheet({
             </span>
             <span className="entry-sub">צפייה בכרטיס הציוד המלא</span>
           </span>
-          <ChevronLeft className="entry-chev size-[18px]" aria-hidden="true" />
+          <ChevronLeft className="entry-chev size-[var(--icon-md)]" aria-hidden="true" />
         </button>
       </Card>
     </div>

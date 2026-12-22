@@ -43,7 +43,7 @@ export interface AppHeaderProps {
 }
 
 function SearchIcon({ kind }: { kind: SearchHitKind }) {
-  const cls = 'size-[18px] shrink-0 text-[var(--eh-text-muted)]';
+  const cls = 'size-[var(--icon-md)] shrink-0 text-[var(--eh-text-muted)]';
   switch (kind) {
     case 'card':
       return <Cpu className={cls} aria-hidden="true" />;
@@ -135,7 +135,7 @@ export function AppHeader({
               aria-label="התראות"
               className="circle-btn relative min-h-11 min-w-11 border-0 bg-transparent shadow-none hover:bg-[var(--eh-surface-hover)] md:size-9 md:min-h-9 md:min-w-9"
             >
-              <Bell className="size-[18px]" aria-hidden="true" />
+              <Bell className="size-[var(--icon-md)]" aria-hidden="true" />
               <span
                 className={cn('notif-badge', snapshot.hasAlerts && 'visible')}
                 id="alerts-dot"
@@ -152,9 +152,9 @@ export function AppHeader({
               className="circle-btn theme-toggle-btn min-h-11 min-w-11 border-0 bg-transparent shadow-none hover:bg-[var(--eh-surface-hover)] md:size-9 md:min-h-9 md:min-w-9"
             >
               {isDark ? (
-                <Sun className="size-[18px]" aria-hidden="true" />
+                <Sun className="size-[var(--icon-md)]" aria-hidden="true" />
               ) : (
-                <Moon className="size-[18px]" aria-hidden="true" />
+                <Moon className="size-[var(--icon-md)]" aria-hidden="true" />
               )}
             </Button>
             <Button
@@ -167,7 +167,7 @@ export function AppHeader({
               aria-label={`הגדרות תצוגה וטכנאי (${snapshot.techName})`}
               className="avatar-btn min-h-11 min-w-11 border-0 bg-[var(--eh-surface-in)] shadow-none hover:bg-[var(--eh-surface-hover)] md:size-9 md:min-h-9 md:min-w-9"
             >
-              <User className="size-[18px]" aria-hidden="true" />
+              <User className="size-[var(--icon-md)]" aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -186,7 +186,7 @@ export function AppHeader({
           <div className="home-greeting-row m-0 mb-2.5 flex min-w-0 items-baseline gap-2 p-0 md:mb-0">
             <h1
               id="home-greeting"
-              className="m-0 text-[18px] leading-tight font-semibold tracking-tight text-[var(--eh-text)] md:text-[19px]"
+              className="m-0 text-[length:var(--type-18px)] leading-tight font-semibold tracking-tight text-[var(--eh-text)] md:text-[length:var(--type-19px)]"
             >
               שלום, {snapshot.techName}
             </h1>
@@ -194,7 +194,7 @@ export function AppHeader({
               ·
             </span>
             <span
-              className="home-date-lbl text-[13px] font-normal whitespace-nowrap text-[var(--eh-text-muted)]"
+              className="home-date-lbl text-[length:var(--type-13px)] font-normal whitespace-nowrap text-[var(--eh-text-muted)]"
               id="home-date"
             >
               {snapshot.dateStr}
@@ -260,7 +260,7 @@ export function AppHeader({
               onClick={onOpenScanner}
               className="search-tool-btn min-h-11 min-w-11 md:size-8 md:min-h-8 md:min-w-8"
             >
-              <ScanBarcode className="size-[17px]" aria-hidden="true" />
+              <ScanBarcode className="size-[var(--icon-17px)]" aria-hidden="true" />
             </Button>
             <Button
               type="button"
@@ -274,7 +274,7 @@ export function AppHeader({
                 voiceRecording && 'recording',
               )}
             >
-              <Mic className="size-[17px]" aria-hidden="true" />
+              <Mic className="size-[var(--icon-17px)]" aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -292,7 +292,7 @@ export function AppHeader({
           {showHistory ? (
             <div className="search-history-box" id="search-history-box">
               <div className="search-history-head mb-1.5 flex items-center justify-between px-1">
-                <span className="text-[12.5px] font-semibold text-[var(--eh-text-muted)]">
+                <span className="text-[length:var(--type-12_5px)] font-semibold text-[var(--eh-text-muted)]">
                   חיפושים אחרונים
                 </span>
                 <Button
@@ -321,7 +321,7 @@ export function AppHeader({
                     }}
                   >
                     <span className="entry-icon shrink-0">
-                      <Clock className="size-[17px]" aria-hidden="true" />
+                      <Clock className="size-[var(--icon-17px)]" aria-hidden="true" />
                     </span>
                     <span className="entry-text min-w-0 flex-1">
                       <span className="entry-title">{q}</span>
@@ -337,7 +337,7 @@ export function AppHeader({
             </div>
           ) : (
             <div>
-              <h2 className="mb-1.5 px-1 text-[12.5px] font-semibold text-[var(--eh-text-muted)]">
+              <h2 className="mb-1.5 px-1 text-[length:var(--type-12_5px)] font-semibold text-[var(--eh-text-muted)]">
                 תוצאות חיפוש (<span dir="ltr">{searchResults.length}</span>)
               </h2>
               <div className="divide-y divide-[var(--eh-border)] overflow-hidden rounded-xl border border-[var(--eh-border-strong)] bg-[var(--eh-surface)] shadow-md">

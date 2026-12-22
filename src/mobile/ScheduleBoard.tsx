@@ -1033,7 +1033,7 @@ export default function ScheduleBoard() {
                   aria-label="הוסף טיפול"
                   title="הוסף טיפול"
                 >
-                  <Plus size={18} aria-hidden="true" />
+                  <Plus size="var(--icon-md)" aria-hidden="true" />
                 </Button>
               </div>
 
@@ -1047,7 +1047,7 @@ export default function ScheduleBoard() {
                   disabled={!canPrevMonth}
                   aria-label="חודש קודם"
                 >
-                  <ChevronRight size={18} aria-hidden="true" />
+                  <ChevronRight size="var(--icon-md)" aria-hidden="true" />
                 </Button>
                 <div className="mx-month-label">
                   <span className="mx-month-name">{MONTHS_HE[activeMonth]}</span>
@@ -1064,7 +1064,7 @@ export default function ScheduleBoard() {
                   disabled={!canNextMonth}
                   aria-label="חודש הבא"
                 >
-                  <ChevronLeft size={18} aria-hidden="true" />
+                  <ChevronLeft size="var(--icon-md)" aria-hidden="true" />
                 </Button>
               </div>
 
@@ -1135,7 +1135,7 @@ export default function ScheduleBoard() {
                               )}
                               {item.completed && (
                                 <CircleCheck
-                                  size={14}
+                                  size="var(--icon-14px)"
                                   className="mx-event-check"
                                   aria-label="הושלם"
                                 />
@@ -1166,7 +1166,7 @@ export default function ScheduleBoard() {
                   aria-label="הוסף טיפול"
                   title="הוסף טיפול"
                 >
-                  <Plus size={18} aria-hidden="true" />
+                  <Plus size="var(--icon-md)" aria-hidden="true" />
                 </Button>
               </div>
 
@@ -1180,7 +1180,7 @@ export default function ScheduleBoard() {
                   disabled={!canPrevYear}
                   aria-label="שנה קודמת"
                 >
-                  <ChevronRight size={18} aria-hidden="true" />
+                  <ChevronRight size="var(--icon-md)" aria-hidden="true" />
                 </Button>
                 <div className="mx-month-label mx-year-only">
                   <span className="mx-month-year" dir="ltr">
@@ -1196,7 +1196,7 @@ export default function ScheduleBoard() {
                   disabled={!canNextYear}
                   aria-label="שנה הבאה"
                 >
-                  <ChevronLeft size={18} aria-hidden="true" />
+                  <ChevronLeft size="var(--icon-md)" aria-hidden="true" />
                 </Button>
               </div>
 
@@ -1290,7 +1290,7 @@ export default function ScheduleBoard() {
                                       <TooltipContent
                                         side="top"
                                         dir="rtl"
-                                        className="mx-portal hidden sm:inline-flex border-[1.5px] bg-[var(--eh-surface-elevated)] px-3.5 py-1.5 text-center text-[12.5px] font-medium text-[var(--eh-text)]"
+                                        className="mx-portal hidden sm:inline-flex border-[length:var(--line-1_5px)] bg-[var(--eh-surface-elevated)] px-3.5 py-1.5 text-center text-[length:var(--type-12_5px)] font-medium text-[var(--eh-text)]"
                                         style={{
                                           borderColor: meta.colorVar,
                                           boxShadow: meta.glowVar,
@@ -1323,7 +1323,7 @@ export default function ScheduleBoard() {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent
           dir="rtl"
-          className={`mx-portal mx-dialog-content max-h-[90vh] overflow-y-auto rounded-[20px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)] shadow-[var(--modal-shadow)] ${addTab === 'coord' ? 'sm:max-w-[760px]' : 'sm:max-w-[492px]'}`}
+          className={`mx-portal mx-dialog-content max-h-[var(--measure-90vh)] overflow-y-auto rounded-[var(--curve-20px)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)] shadow-[var(--modal-shadow)] ${addTab === 'coord' ? 'sm:max-w-[var(--measure-760px)]' : 'sm:max-w-[var(--measure-492px)]'}`}
         >
           <DialogHeader className="text-start">
             <DialogTitle id="mx-add-title" className="mx-add-heading text-start">
@@ -1473,7 +1473,7 @@ export default function ScheduleBoard() {
 
                 <DialogFooter className="mx-modal-actions mt-2 flex-row gap-2 sm:justify-start">
                   <Button type="submit" className="mx-primary-btn max-md:min-h-11">
-                    <Plus size={16} aria-hidden="true" />
+                    <Plus size="var(--icon-sm)" aria-hidden="true" />
                     <span>הוסף ללוח</span>
                   </Button>
                   <Button
@@ -1647,7 +1647,7 @@ export default function ScheduleBoard() {
                             >
                               <SelectTrigger
                                 aria-label={`חודש עוגן ${rule.title}`}
-                                className="min-w-[110px] text-base md:text-sm max-md:min-h-11"
+                                className="min-w-[var(--measure-110px)] text-base md:text-sm max-md:min-h-11"
                               >
                                 <SelectValue />
                               </SelectTrigger>
@@ -1668,7 +1668,7 @@ export default function ScheduleBoard() {
                             >
                               <SelectTrigger
                                 aria-label={`שנת עוגן ${rule.title}`}
-                                className="min-w-[84px] text-base md:text-sm max-md:min-h-11"
+                                className="min-w-[var(--measure-84px)] text-base md:text-sm max-md:min-h-11"
                               >
                                 <SelectValue />
                               </SelectTrigger>
@@ -1716,7 +1716,7 @@ export default function ScheduleBoard() {
         <SheetContent
           side="bottom"
           dir="rtl"
-          className="mx-portal max-h-[82vh] overflow-y-auto rounded-t-[20px] border-t border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 pb-7 pt-3 text-[var(--text-primary)]"
+          className="mx-portal max-h-[var(--measure-82vh)] overflow-y-auto rounded-t-[var(--curve-20px)] border-t border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 pb-7 pt-3 text-[var(--text-primary)]"
         >
           <div className="mx-sheet-handle mx-auto mb-2" aria-hidden="true" />
           <SheetHeader className="text-start">
@@ -1769,7 +1769,7 @@ export default function ScheduleBoard() {
                       {meta.label} · {it.owner} · שבוע <span dir="ltr">{it.week}</span>
                     </span>
                   </div>
-                  <ChevronLeft size={16} className="mx-sheet-chev" aria-hidden="true" />
+                  <ChevronLeft size="var(--icon-sm)" className="mx-sheet-chev" aria-hidden="true" />
                 </button>
               );
             })}
@@ -1786,7 +1786,7 @@ export default function ScheduleBoard() {
       >
         <DialogContent
           dir="rtl"
-          className="mx-portal max-h-[90vh] overflow-y-auto rounded-[20px] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)] shadow-[var(--modal-shadow)] sm:max-w-[492px]"
+          className="mx-portal max-h-[var(--measure-90vh)] overflow-y-auto rounded-[var(--curve-20px)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)] shadow-[var(--modal-shadow)] sm:max-w-[var(--measure-492px)]"
         >
           {selectedTreatment && (
             <>
@@ -1832,7 +1832,7 @@ export default function ScheduleBoard() {
 
               <div className="mx-detail-grid">
                 <div className="mx-detail-item">
-                  <Clock size={15} className="mx-detail-icon" aria-hidden="true" />
+                  <Clock size="var(--icon-15px)" className="mx-detail-icon" aria-hidden="true" />
                   <div>
                     <span className="mx-detail-label">מועד משוער</span>
                     <span className="mx-detail-value">
@@ -1843,21 +1843,21 @@ export default function ScheduleBoard() {
                   </div>
                 </div>
                 <div className="mx-detail-item">
-                  <Building2 size={15} className="mx-detail-icon" aria-hidden="true" />
+                  <Building2 size="var(--icon-15px)" className="mx-detail-icon" aria-hidden="true" />
                   <div>
                     <span className="mx-detail-label">מיקום</span>
                     <span className="mx-detail-value">{selectedTreatment.location}</span>
                   </div>
                 </div>
                 <div className="mx-detail-item">
-                  <Wrench size={15} className="mx-detail-icon" aria-hidden="true" />
+                  <Wrench size="var(--icon-15px)" className="mx-detail-icon" aria-hidden="true" />
                   <div>
                     <span className="mx-detail-label">גורם מבצע</span>
                     <span className="mx-detail-value">{selectedTreatment.owner}</span>
                   </div>
                 </div>
                 <div className="mx-detail-item">
-                  <ShieldCheck size={15} className="mx-detail-icon" aria-hidden="true" />
+                  <ShieldCheck size="var(--icon-15px)" className="mx-detail-icon" aria-hidden="true" />
                   <div>
                     <span className="mx-detail-label">היקף</span>
                     <span className="mx-detail-value">{selectedTreatment.units}</span>
@@ -1867,7 +1867,7 @@ export default function ScheduleBoard() {
 
               {selectedTreatment.notes && (
                 <div className="mx-modal-notes">
-                  <FileText size={14} className="mx-detail-icon" aria-hidden="true" />
+                  <FileText size="var(--icon-14px)" className="mx-detail-icon" aria-hidden="true" />
                   <p>{selectedTreatment.notes}</p>
                 </div>
               )}
@@ -1900,7 +1900,7 @@ export default function ScheduleBoard() {
                           onClick={() => toggleChecklistStep(selectedTreatment.id, idx)}
                         >
                           <span className="mx-checkbox">
-                            {checked && <CircleCheck size={13} aria-hidden="true" />}
+                            {checked && <CircleCheck size="var(--icon-13px)" aria-hidden="true" />}
                           </span>
                           <span>{step}</span>
                         </button>
@@ -1917,7 +1917,7 @@ export default function ScheduleBoard() {
                   className={`mx-primary-btn max-md:min-h-11 ${selectedTreatment.completed ? 'is-secondary' : ''}`}
                   onClick={() => toggleTreatmentComplete(selectedTreatment.id)}
                 >
-                  <CircleCheck size={16} aria-hidden="true" />
+                  <CircleCheck size="var(--icon-sm)" aria-hidden="true" />
                   <span>
                     {selectedTreatment.completed ? 'החזר לסטטוס ממתין' : 'סמן טיפול כהושלם'}
                   </span>

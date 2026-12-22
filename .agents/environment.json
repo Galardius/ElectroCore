@@ -1,9 +1,9 @@
 {
-  "install": "set -euo pipefail; sed -i '/case \\$- in/,/esac/d' \"$HOME/.bashrc\" 2>/dev/null || true; if [ \"$(bun --version 2>/dev/null || true)\" != \"1.4.5\" ] && [ \"$(\"$HOME/.bun/bin/bun\" --version 2>/dev/null || true)\" != \"1.4.5\" ]; then BUN_INSTALL=\"$HOME/.bun\" curl -fsSL https://bun.sh/install | BUN_INSTALL=\"$HOME/.bun\" bash -s \"bun-v1.4.5\"; fi; if [ -x \"$HOME/.bun/bin/bun\" ]; then grep -qxF 'export BUN_INSTALL=\"$HOME/.bun\"' \"$HOME/.bashrc\" || echo 'export BUN_INSTALL=\"$HOME/.bun\"' >> \"$HOME/.bashrc\"; grep -qxF 'export PATH=\"$BUN_INSTALL/bin:$PATH\"' \"$HOME/.bashrc\" || echo 'export PATH=\"$BUN_INSTALL/bin:$PATH\"' >> \"$HOME/.bashrc\"; export BUN_INSTALL=\"$HOME/.bun\"; export PATH=\"$BUN_INSTALL/bin:$PATH\"; fi; bun install --frozen-lockfile",
+  "install": "set -euo pipefail; npm exec --yes --package=node@22.24.0 --package=bun@1.4.5 -- bun install --frozen-lockfile",
   "terminals": [
     {
       "name": "dev",
-      "command": "bun run dev"
+      "command": "npm exec --yes --package=node@22.24.0 --package=bun@1.4.5 -- bun run dev"
     }
   ]
 }

@@ -51,10 +51,11 @@ export function SignatureSheet({
       canvas.width = Math.round(logicalWidth * dpr);
       canvas.height = Math.round(logicalHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.lineWidth = 2.2;
+      const tokens = getComputedStyle(canvas);
+      ctx.lineWidth = Number(tokens.getPropertyValue('--signature-width'));
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#0f1d2c';
+      ctx.strokeStyle = tokens.getPropertyValue('--signature-ink').trim();
 
       if (snapshot) {
         drawDataUrl(snapshot, logicalWidth, logicalHeight);
@@ -137,7 +138,7 @@ export function SignatureSheet({
       <canvas
         ref={canvasRef}
         id="large-sign"
-        className="sig-canvas large min-h-[200px] w-full touch-none rounded-xl border border-[var(--eh-border-strong)] bg-white"
+        className="sig-canvas large min-h-[var(--measure-200px)] w-full touch-none rounded-xl border border-[var(--eh-border-strong)] bg-[var(--signature-paper)]"
       />
       <div className="flex gap-2">
         <Button

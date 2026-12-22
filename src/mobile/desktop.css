@@ -18,7 +18,6 @@
 /* The same controls stay mounted as the workspace changes width. */
 @media screen and (min-width: 769px) {
   .ec-mobile-root {
-    --desktop-max: 1480px;
     color-scheme: light;
   }
 
@@ -34,8 +33,8 @@
 
   /* Header & top navigation are styled via Tailwind utilities in AppHeader.tsx / AppNav.tsx */
   .brand-wordmark {
-    font-size: 1.125rem;
-    letter-spacing: 0.16em;
+    font-size: var(--type-1_125rem);
+    letter-spacing: var(--tracking-0_16em);
   }
 
   .bottom-nav-item.active::after,
@@ -47,7 +46,7 @@
      SCROLLABLE WORKSPACE & UNIFIED PAGE SHELL
      ============================================================ */
   .app-scroll {
-    padding: 24px var(--gutter) 56px;
+    padding: var(--space-xl) var(--gutter) var(--space-56px);
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     scrollbar-gutter: stable;
@@ -68,22 +67,22 @@
   /* Unified Page Headers & Internal Search Bars */
   .view-header {
     min-height: var(--tap-min);
-    margin-bottom: 20px;
+    margin-bottom: var(--space-20px);
     gap: var(--space-lg);
   }
 
   .view-header h1 {
     font-size: var(--text-page);
     font-weight: var(--fw-bold);
-    letter-spacing: -0.015em;
+    letter-spacing: var(--tracking-neg-0_015em);
     line-height: var(--leading-tight);
     text-align: start;
     white-space: normal;
   }
 
   .insp-sticky-header {
-    top: -24px;
-    padding-block: 12px;
+    top: var(--measure-neg-24px);
+    padding-block: var(--space-md);
   }
 
   .insp-sticky-header .view-header {
@@ -96,16 +95,16 @@
   }
 
   .search-bar {
-    height: 46px;
-    max-width: 620px;
-    margin: 0 auto 24px;
+    height: var(--measure-46px);
+    max-width: var(--measure-620px);
+    margin: 0 auto var(--space-xl);
   }
 
   #view-equipment.active,
   #view-team.active {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
-    gap: 18px 24px;
+    grid-template-columns: minmax(0, 1fr) minmax(var(--measure-280px), var(--measure-420px));
+    gap: var(--space-18px) var(--space-xl);
     align-items: center;
   }
 
@@ -132,7 +131,7 @@
   #insp-list-stage:not([hidden]) {
     display: grid;
     align-items: center;
-    gap: 18px 20px;
+    gap: var(--space-18px) var(--space-20px);
   }
 
   #view-schedule.active {
@@ -169,7 +168,7 @@
   #btn-open-records {
     display: flex;
     width: fit-content;
-    margin: 0 auto 16px;
+    margin: 0 auto var(--space-lg);
   }
 
   /* ============================================================
@@ -187,19 +186,19 @@
   .home-overview {
     display: grid;
     grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
-    gap: clamp(18px, 2vw, 28px);
+    gap: clamp(var(--space-18px), var(--space-2vw), var(--space-28px));
     align-items: stretch;
   }
 
   .hero-banner {
-    min-height: clamp(210px, 24vh, 268px);
-    padding: clamp(24px, 2.4vw, 34px);
+    min-height: clamp(var(--measure-210px), var(--measure-24vh), var(--measure-268px));
+    padding: clamp(var(--space-xl), var(--space-2_4vw), var(--space-34px));
     justify-content: center;
   }
 
   .hero-banner > svg {
     left: 4%;
-    width: clamp(128px, 32%, 220px);
+    width: clamp(var(--measure-128px), 32%, var(--measure-220px));
   }
 
   .hero-count,
@@ -208,21 +207,21 @@
   }
 
   .hero-progress {
-    width: min(260px, 56%);
-    height: 8px;
-    margin-top: 14px;
+    width: min(var(--measure-260px), 56%);
+    height: var(--measure-8px);
+    margin-top: var(--space-14px);
   }
 
   .hero-cta {
-    margin-top: 20px;
-    padding-inline: 18px;
+    margin-top: var(--space-20px);
+    padding-inline: var(--space-18px);
   }
 
   .section-title {
     font-size: var(--text-lg);
     font-weight: var(--fw-semibold);
-    letter-spacing: -0.01em;
-    margin: 26px 0 12px;
+    letter-spacing: var(--tracking-neg-0_01em);
+    margin: var(--space-26px) 0 var(--space-md);
   }
 
   .home-shortcuts {
@@ -236,14 +235,14 @@
 
   .quick-grid {
     flex: 1;
-    gap: 12px;
+    gap: var(--space-md);
   }
 
   .quick-btn {
-    min-height: 82px;
+    min-height: var(--measure-82px);
     font-size: var(--text-base);
-    padding: 16px 20px;
-    gap: 14px;
+    padding: var(--space-lg) var(--space-20px);
+    gap: var(--space-14px);
     justify-content: flex-start;
   }
 
@@ -254,15 +253,15 @@
 
   .quick-sub {
     display: block;
-    margin-top: 3px;
+    margin-top: var(--space-3px);
     font-size: var(--text-xs);
     font-weight: var(--fw-regular);
     color: var(--eh-text-muted);
   }
 
   .quick-icon {
-    width: 36px;
-    height: 36px;
+    width: var(--measure-36px);
+    height: var(--measure-36px);
   }
 
   /* Unified Card Grids (Home Recent, Inspections, Monthly Schedule) */
@@ -271,7 +270,7 @@
   #mw-monthly-body {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: var(--space-14px);
   }
 
   #view-home .entries-card,
@@ -288,9 +287,9 @@
   .insp-list-card .insp-row,
   #mw-monthly-body .m-week-row {
     min-width: 0;
-    padding: 16px 18px;
+    padding: var(--space-lg) var(--space-18px);
     background: var(--eh-surface);
-    border: 1px solid var(--eh-hairline);
+    border: var(--line-1px) solid var(--eh-hairline);
     border-radius: var(--radius-lg);
     box-shadow: var(--elev-raised-sm);
     transition: var(--transition-tactile);
@@ -315,33 +314,33 @@
      ============================================================ */
   .eq4-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+    gap: var(--space-18px);
   }
 
   .eq12-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--measure-172px)), 1fr));
     gap: var(--space-lg);
   }
 
   .eq4-card {
-    min-height: 184px;
-    padding: 24px 18px 20px;
+    min-height: var(--measure-184px);
+    padding: var(--space-xl) var(--space-18px) var(--space-20px);
     justify-content: flex-start;
   }
 
   .eq4-icon {
-    width: 42px;
-    height: 42px;
+    width: var(--measure-42px);
+    height: var(--measure-42px);
   }
 
   .eq12-card {
-    min-height: 138px;
-    padding: 18px 12px 15px;
+    min-height: var(--measure-138px);
+    padding: var(--space-18px) var(--space-md) var(--space-15px);
   }
 
   .eq-list-card {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--measure-290px)), 1fr));
     gap: var(--space-md);
     background: none;
     border: 0;
@@ -350,10 +349,10 @@
   }
 
   .eq-list-card .loc-row {
-    min-height: 54px;
-    padding: 14px 18px;
+    min-height: var(--measure-54px);
+    padding: var(--space-14px) var(--space-18px);
     background: var(--eh-surface);
-    border: 1px solid var(--eh-hairline);
+    border: var(--line-1px) solid var(--eh-hairline);
     border-radius: var(--radius-md);
     box-shadow: var(--elev-raised-sm);
     font-size: var(--text-base);
@@ -372,7 +371,7 @@
 
   .contacts-list-card {
     columns: 2;
-    column-gap: 20px;
+    column-gap: var(--space-20px);
     background: transparent;
     box-shadow: none;
     padding: 0;
@@ -381,10 +380,10 @@
 
   .contact-group {
     break-inside: avoid;
-    margin-bottom: 18px;
-    padding: 6px 18px 10px;
+    margin-bottom: var(--space-18px);
+    padding: var(--space-6px) var(--space-18px) var(--space-10px);
     border-radius: var(--radius-lg);
-    border: 1px solid var(--eh-hairline);
+    border: var(--line-1px) solid var(--eh-hairline);
     background: var(--eh-surface);
     box-shadow: var(--elev-raised-sm);
   }
@@ -395,15 +394,15 @@
     justify-content: space-between;
     gap: var(--space-sm);
     padding-block: var(--space-md);
-    border-bottom: 1px solid var(--eh-border);
+    border-bottom: var(--line-1px) solid var(--eh-border);
     font-size: var(--text-base);
     font-weight: var(--fw-semibold);
   }
 
   .contact-count {
     display: inline-block;
-    min-width: 2.1em;
-    padding: 3px 9px;
+    min-width: var(--measure-2_1em);
+    padding: var(--space-3px) var(--space-9px);
     border-radius: var(--radius-pill);
     background: var(--accent-soft);
     color: var(--accent-text);
@@ -418,18 +417,18 @@
   }
 
   .ct-row {
-    padding: 6px 0;
-    gap: 6px;
+    padding: var(--space-6px) 0;
+    gap: var(--space-6px);
   }
 
   .ct-phone-txt {
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.01em;
+    letter-spacing: var(--tracking-0_01em);
     font-weight: var(--fw-medium);
   }
 
   .ct-actions {
-    gap: 2px;
+    gap: var(--space-2px);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -446,19 +445,19 @@
      SCHEDULE BOARD (ANNUAL & MONTHLY PROPORTIONS)
      ============================================================ */
   .flat-month-stepper {
-    max-width: 440px;
+    max-width: var(--measure-440px);
     margin-inline: auto;
   }
 
   #mw-annual-card .mw-board-card,
   .mw-board-card {
-    padding: 16px 20px;
+    padding: var(--space-lg) var(--space-20px);
   }
 
   .mw-head {
-    grid-template-columns: 96px repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    padding: 8px 6px 12px;
+    grid-template-columns: var(--measure-96px) repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-6px) var(--space-md);
   }
 
   .mw-head span {
@@ -467,9 +466,9 @@
   }
 
   .mw-row {
-    grid-template-columns: 96px repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    padding: 10px 6px;
+    grid-template-columns: var(--measure-96px) repeat(4, minmax(0, 1fr));
+    gap: var(--space-sm);
+    padding: var(--space-10px) var(--space-6px);
     align-items: center;
     border-radius: var(--radius-sm);
     transition: background-color var(--dur-fast) var(--ease-precision);
@@ -482,8 +481,8 @@
   }
 
   .mw-row.current-month {
-    margin: 4px -8px;
-    padding: 12px 14px;
+    margin: var(--space-xs) var(--space-neg-8px);
+    padding: var(--space-md) var(--space-14px);
     background: var(--eh-surface-active);
     border: var(--eh-led-border);
     box-shadow: var(--eh-led-bloom-sm);
@@ -492,16 +491,16 @@
   .mw-month-btn {
     font-size: var(--text-sm);
     font-weight: var(--fw-semibold);
-    padding: 6px 4px;
+    padding: var(--space-6px) var(--space-xs);
   }
 
   .mw-cell {
-    gap: 5px;
+    gap: var(--space-5px);
   }
 
   .mw-chip {
-    min-height: 40px;
-    padding: 6px 10px;
+    min-height: var(--measure-40px);
+    padding: var(--space-6px) var(--space-10px);
     font-size: var(--text-xs);
     line-height: var(--leading-tight);
     justify-content: flex-start;
@@ -524,13 +523,13 @@
   }
 
   .m-week-items {
-    gap: 8px;
+    gap: var(--space-sm);
   }
 
   .m-treat-chip {
-    min-height: 34px;
+    min-height: var(--measure-34px);
     font-size: var(--text-xs);
-    padding: 5px 11px;
+    padding: var(--space-5px) var(--space-11px);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -545,7 +544,7 @@
      INSPECTION LIST & EXECUTION FORMS
      ============================================================ */
   .insp-list-card {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--measure-330px)), 1fr));
   }
 
   .insp-row-title {
@@ -555,33 +554,33 @@
 
   #insp-exec-stage,
   .insp-sticky-header:has(+ #insp-list-stage[hidden]) {
-    max-width: 840px;
+    max-width: var(--measure-840px);
     margin-inline: auto;
   }
 
   .insp-exec-card {
-    padding: 22px 24px;
+    padding: var(--space-22px) var(--space-xl);
   }
 
   .insp-params-box {
-    padding: 12px 16px;
+    padding: var(--space-md) var(--space-lg);
     font-size: var(--text-sm);
     line-height: var(--leading-body);
-    margin-bottom: 16px;
+    margin-bottom: var(--space-lg);
   }
 
   .checklist-grid {
-    gap: 8px;
+    gap: var(--space-sm);
   }
 
   .check-row-wrap {
-    grid-template-columns: minmax(0, 1fr) 44px;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) var(--measure-44px);
+    gap: var(--space-sm);
   }
 
   .check-item {
-    min-height: 52px;
-    padding: 12px 16px;
+    min-height: var(--measure-52px);
+    padding: var(--space-md) var(--space-lg);
     font-size: var(--text-base);
     line-height: var(--leading-snug);
   }
@@ -594,19 +593,19 @@
   }
 
   .insp-notes-area {
-    min-height: 108px;
-    padding: 12px 14px;
+    min-height: var(--measure-108px);
+    padding: var(--space-md) var(--space-14px);
     font-size: var(--text-base);
     line-height: var(--leading-body);
   }
 
   .ec-mobile-root .sig-canvas {
-    height: 156px;
+    height: var(--measure-156px);
   }
 
   .insp-actions-bar {
-    gap: 12px;
-    margin-top: 18px;
+    gap: var(--space-md);
+    margin-top: var(--space-18px);
   }
 }
 
@@ -625,7 +624,7 @@
   }
 
   .home-schedule .section-title {
-    margin-block: 18px 10px;
+    margin-block: var(--space-18px) var(--space-10px);
   }
 
   .eq4-grid {
@@ -634,24 +633,24 @@
 
   .eq4-card {
     min-height: 0;
-    padding: 16px;
+    padding: var(--space-lg);
     gap: var(--space-sm);
   }
 
   .quick-btn {
     min-height: 0;
     font-size: var(--text-sm);
-    padding: 12px;
+    padding: var(--space-md);
     gap: var(--space-sm);
   }
 
   .quick-icon {
-    width: 32px;
-    height: 32px;
+    width: var(--measure-32px);
+    height: var(--measure-32px);
   }
 
   .hero-banner {
-    min-height: 196px;
+    min-height: var(--measure-196px);
   }
 
   .hero-banner > svg {
@@ -664,8 +663,8 @@
 
   #view-equipment.active,
   #view-team.active {
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 46%);
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(var(--measure-240px), 46%);
+    gap: var(--space-lg);
   }
 
   #insp-list-stage:not([hidden]) {
@@ -679,8 +678,8 @@
 
   .mw-head,
   .mw-row {
-    grid-template-columns: 74px repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: var(--measure-74px) repeat(4, minmax(0, 1fr));
+    gap: var(--space-6px);
   }
 }
 
@@ -692,10 +691,6 @@
 }
 
 @media screen and (min-width: 1440px) {
-  .ec-mobile-root {
-    --desktop-max: 1740px;
-    --gutter: clamp(32px, 3.2vw, 64px);
-  }
 
   .contacts-list-card {
     columns: 4;
@@ -706,18 +701,18 @@
 @media screen and (min-width: 1340px) {
   .home-top-bar {
     flex-wrap: nowrap;
-    gap: clamp(10px, 1vw, 18px);
-    padding-inline: 18px;
+    gap: clamp(var(--space-10px), var(--space-1vw), var(--space-18px));
+    padding-inline: var(--space-18px);
   }
 
   .home-top-bar > #home-search-bar {
-    flex: 1 1 240px;
-    min-width: 210px;
-    max-width: 440px;
+    flex: 1 1 var(--measure-240px);
+    min-width: var(--measure-210px);
+    max-width: var(--measure-440px);
   }
 
   .bottom-nav-item {
-    padding: 0 clamp(9px, 0.85vw, 14px);
+    padding: 0 clamp(var(--space-9px), var(--space-0_85vw), var(--space-14px));
   }
 }
 
@@ -730,7 +725,7 @@
     max-width: 32ch;
     color: var(--eh-text-muted);
     font-size: var(--text-sm);
-    line-height: 1.65;
+    line-height: var(--line-height-1_65);
     text-wrap: balance;
   }
 
@@ -749,9 +744,9 @@
     flex-direction: column;
     gap: var(--space-md);
     margin: 0;
-    padding: 16px 18px;
+    padding: var(--space-lg) var(--space-18px);
     background: var(--eh-surface);
-    border: 1px solid var(--eh-hairline);
+    border: var(--line-1px) solid var(--eh-hairline);
     border-radius: var(--radius-lg);
     box-shadow: var(--elev-raised-sm);
     cursor: pointer;
@@ -760,7 +755,7 @@
 
   @media (max-width: 979px) {
     #home-weeks .m-week-row {
-      padding: 12px;
+      padding: var(--space-md);
       gap: var(--space-sm);
     }
   }
@@ -773,7 +768,7 @@
   }
 
   #home-weeks .mw-current-week:not(.is-selected) {
-    border: 1px solid var(--eh-hairline);
+    border: var(--line-1px) solid var(--eh-hairline);
     background: var(--eh-surface);
     box-shadow: var(--elev-raised-sm);
   }
@@ -786,17 +781,17 @@
 
   .home-lower-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
-    gap: clamp(20px, 2.4vw, 32px);
+    grid-template-columns: minmax(0, 1.65fr) minmax(var(--measure-300px), 1fr);
+    gap: clamp(var(--space-20px), var(--space-2_4vw), var(--space-2xl));
     align-items: start;
-    margin-top: 28px;
+    margin-top: var(--space-28px);
   }
 
   .home-week-detail {
     display: block;
     min-width: 0;
-    padding-inline-end: 24px;
-    border-inline-end: 1px solid var(--eh-hairline);
+    padding-inline-end: var(--space-xl);
+    border-inline-end: var(--line-1px) solid var(--eh-hairline);
   }
 
   .home-section-head {
@@ -804,7 +799,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-md);
-    margin-bottom: 12px;
+    margin-bottom: var(--space-md);
     width: 100%;
   }
 
@@ -815,29 +810,29 @@
   }
 
   .home-recent-col .section-title {
-    margin: 0 0 12px;
+    margin: 0 0 var(--space-md);
   }
 
   .home-now-tag {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 2px 9px;
-    margin-inline-start: 8px;
+    gap: var(--space-5px);
+    padding: var(--space-2px) var(--space-9px);
+    margin-inline-start: var(--space-sm);
     border-radius: var(--radius-pill);
     font-size: var(--text-2xs);
     font-weight: var(--fw-semibold);
     color: var(--accent-text);
     background: var(--accent-soft);
-    border: 1px solid var(--eh-led-hairline);
+    border: var(--line-1px) solid var(--eh-led-hairline);
     box-shadow: var(--elev-flat);
     vertical-align: middle;
   }
 
   .home-now-tag::before {
     content: '';
-    width: 6px;
-    height: 6px;
+    width: var(--measure-6px);
+    height: var(--measure-6px);
     border-radius: var(--radius-pill);
     background: var(--pal-cyan);
     box-shadow: var(--eh-ind-dot-shadow);
@@ -849,10 +844,10 @@
     min-height: var(--tap-min);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
+    gap: var(--space-6px);
+    padding: var(--space-6px) var(--space-14px);
     border-radius: var(--radius-md);
-    border: 1px solid var(--eh-hairline);
+    border: var(--line-1px) solid var(--eh-hairline);
     background: var(--eh-button-bg);
     color: var(--eh-text);
     font-size: var(--text-xs);
@@ -878,7 +873,7 @@
 
   .home-week-tasks {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--measure-295px)), 1fr));
     gap: var(--space-md);
   }
 
@@ -886,10 +881,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: var(--space-14px);
     width: 100%;
-    padding: 15px 18px;
-    border: 1px solid var(--eh-hairline);
+    padding: var(--space-15px) var(--space-18px);
+    border: var(--line-1px) solid var(--eh-hairline);
     border-radius: var(--radius-lg);
     background: var(--eh-surface);
     box-shadow: var(--elev-raised-sm);
@@ -917,7 +912,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: var(--space-xs);
     min-width: 0;
     flex: 1;
     text-align: right;
@@ -927,20 +922,20 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-sm);
     max-width: 100%;
   }
 
   .home-task-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6px);
     flex-shrink: 0;
-    padding: 2px 10px;
+    padding: var(--space-2px) var(--space-10px);
     border-radius: var(--radius-pill);
     background: var(--eh-freq-pill-bg);
     color: var(--eh-freq-pill-text);
-    border: 1px solid var(--eh-freq-pill-border);
+    border: var(--line-1px) solid var(--eh-freq-pill-border);
     box-shadow: var(--elev-flat);
     font-size: var(--text-2xs);
     font-weight: var(--fw-medium);
@@ -949,8 +944,8 @@
 
   .home-task-badge::before {
     content: '';
-    width: 7px;
-    height: 7px;
+    width: var(--measure-7px);
+    height: var(--measure-7px);
     border-radius: var(--radius-pill);
     background: var(--freq-color, var(--eh-text-subtle));
     flex-shrink: 0;
@@ -975,9 +970,9 @@
 
   .home-week-empty {
     grid-column: 1 / -1;
-    padding: 20px;
+    padding: var(--space-20px);
     border-radius: var(--radius-lg);
-    border: 1px dashed var(--eh-border-strong);
+    border: var(--line-1px) dashed var(--eh-border-strong);
     color: var(--eh-text-muted);
     font-size: var(--text-sm);
     text-align: center;
@@ -1001,7 +996,7 @@
     flex-direction: row;
     width: 100%;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10px);
     padding: 0;
   }
 
@@ -1025,7 +1020,7 @@
    ============================================================ */
 @media screen and (min-width: 1200px) {
   .app-scroll {
-    padding: 28px var(--gutter) 64px;
+    padding: var(--space-28px) var(--gutter) var(--space-64px);
   }
 
   #home-weeks,
@@ -1044,7 +1039,7 @@
     align-items: center;
     gap: var(--space-sm);
     padding: 0 0 var(--space-md);
-    border-bottom: 1px solid var(--eh-border);
+    border-bottom: var(--line-1px) solid var(--eh-border);
   }
 
   #mw-monthly-body .m-week-label strong {
@@ -1056,17 +1051,17 @@
   }
 
   .quick-btn {
-    padding-inline: 22px;
+    padding-inline: var(--space-22px);
     font-size: var(--text-md);
   }
 
   .quick-icon {
-    width: 38px;
-    height: 38px;
+    width: var(--measure-38px);
+    height: var(--measure-38px);
   }
 
   .eq4-card {
-    min-height: 204px;
+    min-height: var(--measure-204px);
   }
 
   .eq4-card strong {

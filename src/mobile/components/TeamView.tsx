@@ -37,7 +37,7 @@ export function TeamView({
           aria-label="חזור"
           onClick={onBack}
         >
-          <ArrowRight className="size-[18px]" aria-hidden="true" />
+          <ArrowRight className="size-[var(--icon-md)]" aria-hidden="true" />
         </Button>
         <h1>אנשי קשר</h1>
         <Button
@@ -109,7 +109,7 @@ export function TeamView({
                       aria-pressed={c.isFav}
                       onClick={() => onToggleFavorite(c.favKey, !c.isFav)}
                     >
-                      <Star className="size-[18px]" aria-hidden="true" />
+                      <Star className="size-[var(--icon-md)]" aria-hidden="true" />
                     </Button>
                     <div className="ct-main">
                       <button
@@ -130,7 +130,7 @@ export function TeamView({
                             aria-label={`חיוג אל ${c.name}`}
                             onClick={() => onContactAction('חיוג', c.name, c.phone)}
                           >
-                            <Phone className="size-[18px]" aria-hidden="true" />
+                            <Phone className="size-[var(--icon-md)]" aria-hidden="true" />
                           </a>
                         )}
                         {c.canWa && (
@@ -142,7 +142,7 @@ export function TeamView({
                             aria-label={`וואטסאפ אל ${c.name}`}
                             onClick={() => onContactAction('וואטסאפ', c.name, c.phone)}
                           >
-                            <MessageCircle className="size-[18px]" aria-hidden="true" />
+                            <MessageCircle className="size-[var(--icon-md)]" aria-hidden="true" />
                           </a>
                         )}
                         {c.canMail && (
@@ -152,7 +152,7 @@ export function TeamView({
                             aria-label={`אימייל אל ${c.name}`}
                             onClick={() => onContactAction('אימייל', c.name, c.email)}
                           >
-                            <Mail className="size-[18px]" aria-hidden="true" />
+                            <Mail className="size-[var(--icon-md)]" aria-hidden="true" />
                           </a>
                         )}
                       </div>
