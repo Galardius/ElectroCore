@@ -656,14 +656,37 @@ function esc(v) {
         return matchFreq && (!q || txt.includes(q));
       });
 
-      const listRows = filtered.map(f => ({
-        id: f.id,
-        title: stripHtml(f.tab || f.title),
-        freq: f.freq,
-        freqClass: freqClassForHebrew(f.freq),
-        isSigned: !!state.savedInspections[f.id],
-        hasDraft: !!(state.inspDrafts[f.id] && state.inspDrafts[f.id].time),
-      }));
+      const classifyFormCategory = (f: typeof MASTER_FORMS[number]): string => {
+        const text = `${stripHtml(f.tab || '')} ${stripHtml(f.title || '')} ${f.location || ''}`;
+        if (/מטבח|מדיח|מזון|קיטור|בישול|מזווה|חימום/.test(text)) return 'מטבח';
+        if (/אוטוקלב|עיקור|שטיפה|אולטרה|חיטוי|סטריל|Miele/i.test(text)) return 'עיקור וחיטוי';
+        if (/מדחס|משאב|מנדף|מפוח|מיזוג|אוויר|מעלי|דלת|לחץ|תשתית|אוסמוזה|מים/.test(text)) return 'תשתיות';
+        return 'מחלקות';
+      };
+
+      const freqKeyForHebrew = (freq: string): 'm' | 'q' | 'y' | 'x' => {
+        if (freq.includes('חיצוני') || freq.includes('מוסמך')) return 'x';
+        if (freq.includes('חודשי')) return 'm';
+        if (freq.includes('רבעוני') || freq.includes('תלת')) return 'q';
+        return 'y';
+      };
+
+      const dueSet = new Set(dueIds);
+      const listRows = filtered.map(f => {
+        const savedRec = state.savedInspections[f.id];
+        return {
+          id: f.id,
+          title: stripHtml(f.tab || f.title),
+          category: classifyFormCategory(f),
+          freq: f.freq,
+          freqKey: freqKeyForHebrew(f.freq),
+          freqClass: freqClassForHebrew(f.freq),
+          isDueNow: dueSet.has(f.id),
+          isSigned: !!savedRec,
+          hasDraft: !!(state.inspDrafts[f.id] && state.inspDrafts[f.id].time),
+          lastSignedDate: savedRec?.date || '—',
+        };
+      });
 
       if (state.activeInspId && state.activeView === 'inspections') {
         const form = formById(state.activeInspId);
@@ -918,8 +941,103 @@ function esc(v) {
       return locs.filter(l => !q || `${l.name} ${l.detail}`.toLowerCase().includes(q));
     }
 
+    function buildEquipmentTelemetryAndCatalog() {
+      const due = getDueFormIdsForCurrentMonth();
+      const done = due.filter(id => !!state.savedInspections[id]).length;
+      const pendingInspections = Math.max(0, due.length - done);
+
+      const groupMeta = new Map<string, { catId: string; catLabel: string; groupId: string; groupLabel: string; formDate: string }>();
+      EQ_HIERARCHY.forEach(cat => {
+        cat.items.forEach(it => {
+          const invKey = it.inventoryGroup ?? it.label;
+          const catForms = GROUP_TO_FORM_MAP[invKey] || GROUP_TO_FORM_MAP[it.label] || {};
+          let formDate = '—';
+          for (const fid of Object.values(catForms)) {
+            const rec = state.savedInspections[fid];
+            if (rec?.date) {
+              formDate = rec.date;
+              break;
+            }
+          }
+          groupMeta.set(invKey, {
+            catId: cat.id,
+            catLabel: cat.label,
+            groupId: it.id,
+            groupLabel: it.label,
+            formDate,
+          });
+        });
+      });
+
+      const tableRows = FULL_INVENTORY.map((row, idx) => {
+        const meta = groupMeta.get(row.group);
+        const catId = meta?.catId ?? EQ_HIERARCHY[0]?.id ?? 'all';
+        const catLabel = meta?.catLabel ?? row.domain;
+        const groupId = meta?.groupId ?? '';
+        const groupLabel = meta?.groupLabel ?? row.group;
+        return {
+          key: `${row.num}-${idx}`,
+          name: row.desc,
+          catId,
+          catLabel,
+          groupId,
+          groupLabel,
+          location: row.location,
+          qty: row.qty,
+          vendor: row.vendor || '—',
+          notes: row.notes || '',
+          status: 'operational' as const,
+          statusLabel: 'תקין ופעיל',
+          lastService: meta?.formDate ?? '—',
+        };
+      });
+
+      const topCategories = EQ_HIERARCHY.map(cat => {
+        const subCategories = cat.items.map(item => {
+          const count = item.isBeds
+            ? FULL_BEDS.length
+            : FULL_INVENTORY.filter(r => r.group === (item.inventoryGroup ?? item.label)).length;
+          return {
+            id: item.id,
+            label: item.label,
+            icon: item.icon,
+            count,
+          };
+        });
+        const count = subCategories.reduce((sum, s) => sum + s.count, 0);
+        return {
+          id: cat.id,
+          label: cat.label,
+          icon: cat.icon,
+          preview: cat.items.map(item => item.label).join(' · '),
+          count,
+          faultCount: 0,
+          subCategories,
+        };
+      });
+
+      const total = tableRows.length;
+      const faults = 0;
+      const operational = Math.max(0, total - faults);
+      const operationalPct = total > 0 ? Math.round((operational / total) * 100) : 100;
+
+      return {
+        telemetry: {
+          total,
+          operational,
+          operationalPct,
+          faults,
+          pendingInspections,
+          faultGuideCount: FAULT_BOOK.length,
+        },
+        topCategories,
+        tableRows,
+      };
+    }
+
     function emitEquipmentSnapshot() {
       const q = state.eqSearch.trim().toLowerCase();
+      const { telemetry, topCategories, tableRows } = buildEquipmentTelemetryAndCatalog();
 
       if (state.selectedEquipGroup) {
         const grp = findEquipGroupById(state.selectedEquipGroup);
@@ -928,7 +1046,8 @@ function esc(v) {
           pageTitle: grp ? grp.label : 'ציוד',
           search: state.eqSearch,
           level: 'locations',
-          topCategories: [],
+          selectedCatId: state.selectedTopCat || undefined,
+          topCategories,
           gridItems: [],
           isFourGrid: false,
           locations: filtered.map((l, idx) => ({
@@ -936,6 +1055,8 @@ function esc(v) {
             name: l.name,
             detail: l.detail,
           })),
+          telemetry,
+          tableRows,
         });
         return;
       }
@@ -951,7 +1072,8 @@ function esc(v) {
             : 'ציוד',
           search: state.eqSearch,
           level: 'search',
-          topCategories: [],
+          selectedCatId: state.selectedTopCat || undefined,
+          topCategories,
           gridItems: matches.map(g => ({
             id: g.id,
             label: g.label,
@@ -960,6 +1082,8 @@ function esc(v) {
           })),
           isFourGrid: false,
           locations: [],
+          telemetry,
+          tableRows,
         });
         return;
       }
@@ -971,7 +1095,8 @@ function esc(v) {
           pageTitle: cat ? cat.label : 'ציוד',
           search: state.eqSearch,
           level: 'category',
-          topCategories: [],
+          selectedCatId: state.selectedTopCat,
+          topCategories,
           gridItems: items.map(g => ({
             id: g.id,
             label: g.label,
@@ -979,6 +1104,8 @@ function esc(v) {
           })),
           isFourGrid: items.length === 4,
           locations: [],
+          telemetry,
+          tableRows,
         });
         return;
       }
@@ -987,15 +1114,12 @@ function esc(v) {
         pageTitle: 'ציוד',
         search: state.eqSearch,
         level: 'top',
-        topCategories: EQ_HIERARCHY.map(cat => ({
-          id: cat.id,
-          label: cat.label,
-          icon: cat.icon,
-          preview: cat.items.map(item => item.label).join(' · '),
-        })),
+        topCategories,
         gridItems: [],
         isFourGrid: true,
         locations: [],
+        telemetry,
+        tableRows,
       });
     }
 

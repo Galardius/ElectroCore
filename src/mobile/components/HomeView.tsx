@@ -78,16 +78,22 @@ export function HomeView({ snapshot: s, hidden, api }: HomeViewProps) {
     <div id="home-main-content" className="dashboard" dir="rtl">
       <section className="dash-panel dash-summary">
         <button type="button" className="dash-month" onClick={() => api?.jumpToCurrentMonthSchedule()}>
-          <span className="dash-ring" style={{ backgroundImage: `conic-gradient(var(--dash-fill) ${s.progressPct}%, var(--dash-soft) 0)` }}>
-            <b dir="ltr">{s.progressPct}%</b>
+          <span
+            className="dash-ring"
+            style={{
+              backgroundImage: `conic-gradient(var(--pal-blue) 0%, var(--pal-cyan) ${s.progressPct}%, var(--dash-shade) 0)`,
+              boxShadow: s.progressPct > 0 ? 'var(--led-glow-active)' : undefined,
+            }}
+          >
+            <b className="num-mono" dir="ltr">{s.progressPct}%</b>
           </span>
           <span>
             <strong>{copy.monthly}</strong>
-            <small>{s.monthName} {s.year} · {copy.local}</small>
+            <small>{s.monthName} <span className="num-mono" dir="ltr">{s.year}</span> · {copy.local}</small>
             <span className="dash-stats">
-              <span><b>{s.dueCount}</b> {copy.total}</span>
-              <span><b>{s.doneCount}</b> {copy.signed}</span>
-              <span><b>{s.dueCount - s.doneCount}</b> {copy.pending}</span>
+              <span><b className="num-mono" dir="ltr">{s.dueCount}</b> {copy.total}</span>
+              <span><b className="num-mono" dir="ltr">{s.doneCount}</b> {copy.signed}</span>
+              <span><b className="num-mono" dir="ltr">{s.dueCount - s.doneCount}</b> {copy.pending}</span>
             </span>
           </span>
         </button>
@@ -119,15 +125,15 @@ export function HomeView({ snapshot: s, hidden, api }: HomeViewProps) {
             <button type="button" key={row.week} aria-controls="home-week-detail"
               aria-pressed={row.week === s.selectedWeek} aria-current={row.isCurrent ? 'date' : undefined}
               onClick={() => api?.selectHomeWeek(row.week)}>
-              {copy.week} {row.week}
-              <small>{row.chips.length ? `${row.chips.length} ${copy.tasks}` : copy.free}</small>
+              {copy.week} <span className="num-mono" dir="ltr">{row.week}</span>
+              <small>{row.chips.length ? <><span className="num-mono" dir="ltr">{row.chips.length}</span> {copy.tasks}</> : copy.free}</small>
             </button>
           ))}
         </div>
         <div id="home-week-detail" aria-live="polite">
           <div className="dash-heading">
-            <h3>{s.isSelectedWeekCurrent ? copy.current : `${copy.week} ${s.selectedWeek}`} · <bdi dir="ltr">{first}–{last}</bdi> {s.monthName}</h3>
-            <small>{s.selectedWeekTasks.length} {copy.tasks}</small>
+            <h3>{s.isSelectedWeekCurrent ? copy.current : <>{copy.week} <span className="num-mono" dir="ltr">{s.selectedWeek}</span></>} · <bdi className="num-mono" dir="ltr">{first}–{last}</bdi> {s.monthName}</h3>
+            <small><span className="num-mono" dir="ltr">{s.selectedWeekTasks.length}</span> {copy.tasks}</small>
           </div>
           {s.selectedWeekTasks.map(task => (
             <HomeEntry key={task.id} id={task.id} title={task.groupLabel}
@@ -151,7 +157,7 @@ export function HomeView({ snapshot: s, hidden, api }: HomeViewProps) {
               <span className="dash-icon"><FilePenLine aria-hidden="true" /></span>
               <span className="dash-text">
                 <bdi>{draft.title}</bdi>
-                <small>{draft.checkedCount} {copy.of} {draft.totalCount} {copy.checked}</small>
+                <small><span className="num-mono" dir="ltr">{draft.checkedCount}</span> {copy.of} <span className="num-mono" dir="ltr">{draft.totalCount}</span> {copy.checked}</small>
               </span>
             </span>
             <span className="dash-track"><span style={{ width: `${draft.totalCount ? Math.min(100, draft.checkedCount / draft.totalCount * 100) : 0}%` }} /></span>

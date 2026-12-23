@@ -1,10 +1,14 @@
 export interface InspectionsListRow {
   id: string;
   title: string;
+  category?: string;
   freq: string;
+  freqKey?: 'm' | 'q' | 'y' | 'x';
   freqClass: string;
+  isDueNow?: boolean;
   isSigned: boolean;
   hasDraft: boolean;
+  lastSignedDate?: string;
 }
 
 export interface InspectionsExecState {
@@ -46,11 +50,21 @@ export interface EquipmentCategoryItem {
   catId?: string;
 }
 
+export interface EquipmentSubCategoryChip {
+  id: string;
+  label: string;
+  icon: string;
+  count: number;
+}
+
 export interface EquipmentTopCategory {
   id: string;
   label: string;
   icon: string;
   preview: string;
+  count: number;
+  faultCount: number;
+  subCategories: EquipmentSubCategoryChip[];
 }
 
 export interface EquipmentLocationRow {
@@ -59,14 +73,42 @@ export interface EquipmentLocationRow {
   detail: string;
 }
 
+export interface EquipmentTableRow {
+  key: string;
+  name: string;
+  catId: string;
+  catLabel: string;
+  groupId: string;
+  groupLabel: string;
+  location: string;
+  qty: number;
+  vendor: string;
+  notes: string;
+  status: 'operational' | 'fault' | 'pending';
+  statusLabel: string;
+  lastService: string;
+}
+
+export interface EquipmentTelemetry {
+  total: number;
+  operational: number;
+  operationalPct: number;
+  faults: number;
+  pendingInspections: number;
+  faultGuideCount: number;
+}
+
 export interface EquipmentSnapshot {
   pageTitle: string;
   search: string;
   level: 'top' | 'category' | 'locations' | 'search';
+  selectedCatId?: string;
   topCategories: EquipmentTopCategory[];
   gridItems: EquipmentCategoryItem[];
   isFourGrid: boolean;
   locations: EquipmentLocationRow[];
+  telemetry?: EquipmentTelemetry;
+  tableRows?: EquipmentTableRow[];
 }
 
 export interface TeamContactRow {

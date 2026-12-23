@@ -100,15 +100,15 @@ export function AppHeader({
     <>
       <header
         className={cn(
-          'home-top-bar sticky top-0 z-30 h-auto w-full shrink-0 border-b border-[var(--eh-border-strong)] bg-[var(--eh-surface)]/95 backdrop-blur-md',
+          'home-top-bar sticky top-0 z-30 h-auto w-full shrink-0 border-b border-[var(--eh-hairline)] bg-[var(--eh-frosted-nav)] backdrop-blur-md',
           'm-0 rounded-none border-x-0 border-t-0 shadow-none',
         )}
         dir="rtl"
       >
         <div
           className={cn(
-            'mx-auto flex h-14 w-full items-center justify-between gap-2 px-[var(--gutter)]',
-            'min-[769px]:grid min-[769px]:h-[var(--measure-68px)] min-[769px]:max-w-[var(--desktop-max)] min-[769px]:grid-cols-[1fr_auto_1fr] min-[769px]:gap-4',
+            'mx-auto flex h-14 w-full max-w-[1840px] items-center justify-between gap-2 px-4 sm:px-6 xl:px-10',
+            'min-[769px]:grid min-[769px]:h-[var(--measure-68px)] min-[769px]:grid-cols-[1fr_auto_1fr] min-[769px]:gap-4',
           )}
         >
           {/* Start zone (right in RTL): Brand wordmark */}
@@ -178,9 +178,9 @@ export function AppHeader({
       {snapshot.activeView === 'home' && (
         <div
           className={cn(
-            'mx-auto w-full px-[var(--gutter)] pt-3 pb-3',
+            'mx-auto w-full max-w-[1840px] px-4 pt-3 pb-3 sm:px-6 xl:px-10',
             isWideScreen &&
-              'flex max-w-[var(--desktop-max)] flex-wrap items-center justify-between gap-3 pt-4 pb-0',
+              'flex flex-wrap items-center justify-between gap-3 pt-4 pb-0',
           )}
           dir="rtl"
         >
@@ -204,7 +204,7 @@ export function AppHeader({
 
           <div
             id="home-search-bar"
-            className="search-bar m-0 w-full min-[769px]:max-w-md min-[769px]:flex-1"
+            className="search-bar m-0 w-full rounded-[20px] border border-[var(--eh-hairline)] bg-[var(--eh-surface-in)] shadow-[var(--elev-inset)] min-[769px]:max-w-md min-[769px]:flex-1"
           >
             <Search
               className="size-4 shrink-0 text-[var(--eh-text-muted)]"
@@ -252,9 +252,9 @@ export function AppHeader({
                 id="btn-home-scan"
                 aria-label="סריקת ברקוד"
                 onClick={onOpenScanner}
-                className="search-tool-btn min-h-11 min-w-11 min-[769px]:size-8 min-[769px]:min-h-8 min-[769px]:min-w-8"
+                className="search-tool-btn size-10 min-h-11 min-w-11 rounded-xl border border-[var(--eh-hairline)] bg-[var(--eh-surface)] text-[var(--eh-text)] shadow-[var(--elev-raised-sm)] transition-all active:scale-95 active:shadow-[var(--elev-inset-sm)] md:hidden"
               >
-                <ScanBarcode className="size-[var(--icon-17px)]" aria-hidden="true" />
+                <ScanBarcode className="size-[var(--icon-17px)]" strokeWidth={1.9} aria-hidden="true" />
               </Button>
               <Button
                 type="button"
@@ -279,8 +279,7 @@ export function AppHeader({
         <div
           id="search-results-wrap"
           className={cn(
-            'mx-auto w-full px-[var(--gutter)] pt-2 pb-3',
-            isWideScreen && 'max-w-[var(--desktop-max)]',
+            'mx-auto w-full max-w-[1840px] px-4 pt-2 pb-3 sm:px-6 xl:px-10',
           )}
           dir="rtl"
         >
@@ -333,7 +332,7 @@ export function AppHeader({
           ) : (
             <div>
               <h2 className="mb-1.5 px-1 text-[length:var(--type-12_5px)] font-semibold text-[var(--eh-text-muted)]">
-                תוצאות חיפוש (<span dir="ltr">{searchResults.length}</span>)
+                תוצאות חיפוש (<span className="num-mono" dir="ltr">{searchResults.length}</span>)
               </h2>
               <div className="divide-y divide-[var(--eh-border)] overflow-hidden rounded-xl border border-[var(--eh-border-strong)] bg-[var(--eh-surface)] shadow-md">
                 {searchResults.map((item) => (

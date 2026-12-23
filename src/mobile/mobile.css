@@ -225,7 +225,7 @@
       font-weight: var(--fw-bold);
       letter-spacing: var(--tracking-neg-0_02em);
       color: var(--text);
-      text-align: center;
+      text-align: start;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -395,6 +395,7 @@
       border: none;
       outline: none;
       background: transparent;
+      text-align: start;
       font-size: var(--type-16px);
       color: var(--text);
     }

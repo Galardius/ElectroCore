@@ -46,10 +46,16 @@
      SCROLLABLE WORKSPACE & UNIFIED PAGE SHELL
      ============================================================ */
   .app-scroll {
-    padding: var(--workspace-inset) var(--gutter) var(--space-56px);
+    padding: var(--workspace-inset) 1.5rem var(--space-56px);
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     scrollbar-gutter: stable;
+  }
+
+  @media screen and (min-width: 1280px) {
+    .app-scroll {
+      padding-inline: 2.5rem;
+    }
   }
 
   .app-scroll::-webkit-scrollbar {
@@ -60,7 +66,7 @@
 
   .view-panel {
     width: 100%;
-    max-width: var(--desktop-max);
+    max-width: 1840px;
     margin-inline: auto;
   }
 
@@ -87,6 +93,12 @@
     margin-bottom: var(--space-xs);
   }
 
+  .insp-sticky-header.insp-list-mode .view-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
   .insp-sticky-header.insp-list-mode .insp-back-btn {
     display: none;
   }
@@ -107,10 +119,8 @@
 
   #view-equipment.active,
   #view-team.active {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(var(--measure-280px), var(--measure-420px));
-    gap: var(--space-18px) var(--space-xl);
-    align-items: center;
+    display: block;
+    width: 100%;
   }
 
   #btn-home-scan {
@@ -349,11 +359,15 @@
     min-width: var(--measure-2_1em);
     padding: var(--space-3px) var(--space-9px);
     border-radius: var(--radius-pill);
-    background: var(--accent-soft);
-    color: var(--accent-text);
+    background: var(--eh-surface-in);
+    border: var(--line-1px) solid var(--eh-hairline);
+    color: var(--eh-text);
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
     font-weight: var(--fw-semibold);
     font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
     text-align: center;
   }
 
@@ -367,7 +381,10 @@
   }
 
   .ct-phone-txt {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
     letter-spacing: var(--tracking-0_01em);
     font-weight: var(--fw-medium);
   }
@@ -588,8 +605,8 @@
 
   #view-equipment.active,
   #view-team.active {
-    grid-template-columns: minmax(0, 1fr) minmax(var(--measure-240px), 46%);
-    gap: var(--space-lg);
+    display: block;
+    width: 100%;
   }
 
   #insp-list-stage:not([hidden]) {

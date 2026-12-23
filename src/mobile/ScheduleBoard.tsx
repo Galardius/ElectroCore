@@ -118,6 +118,7 @@ interface StoredScheduleState {
   checkedSteps: Record<string, boolean>;
   itemNotes: Record<string, string>;
   rollingAnchors: Record<string, { year: number; month: number }>;
+  dayOverrides?: Record<string, number>;
   compressorService: VariableCompressorService;
   customTreatments: CustomTreatment[];
 }
@@ -344,6 +345,7 @@ function loadScheduleState(): StoredScheduleState {
     checkedSteps: {},
     itemNotes: {},
     rollingAnchors: {},
+    dayOverrides: {},
     compressorService: DEFAULT_COMPRESSOR_SERVICE,
     customTreatments: [],
   };
@@ -356,6 +358,7 @@ function loadScheduleState(): StoredScheduleState {
       checkedSteps: parsed.checkedSteps || {},
       itemNotes: parsed.itemNotes || {},
       rollingAnchors: parsed.rollingAnchors || {},
+      dayOverrides: parsed.dayOverrides || {},
       compressorService: {
         ...DEFAULT_COMPRESSOR_SERVICE,
         ...(parsed.compressorService || {}),
@@ -719,7 +722,13 @@ function formatDotTooltip(it: TreatmentItem): string {
 // Main Component
 // ---------------------------------------------------------------------------
 
-export default function ScheduleBoard() {
+const WEEKDAYS_HE = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+
+export interface ScheduleBoardProps {
+  onOpenInspections?: () => void;
+}
+
+export default function ScheduleBoard({ onOpenInspections }: ScheduleBoardProps = {}) {
   const [today] = useState(() => new Date());
   const currentYear = today.getFullYear();
   const currentMonth = today.getMonth();
@@ -733,6 +742,7 @@ export default function ScheduleBoard() {
   const [activeMonth, setActiveMonth] = useState(currentMonth);
   const [typeFilter, setTypeFilter] = useState<TreatmentType | null>(null);
   const [selectedTreatmentId, setSelectedTreatmentId] = useState<string | null>(null);
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [selectedCell, setSelectedCell] = useState<{
     systemName: string;
     monthIdx: number;
@@ -815,26 +825,101 @@ export default function ScheduleBoard() {
   const isViewingCurrentYear = activeYear === currentYear;
   const isViewingCurrentMonth = isViewingCurrentYear && activeMonth === currentMonth;
 
+  const handleJumpToday = () => {
+    setActiveYear(Math.min(MAX_YEAR, Math.max(MIN_YEAR, currentYear)));
+    setActiveMonth(currentMonth);
+    setView('monthly');
+  };
+
   const yearTreatments = useMemo(
     () => treatments.filter((t) => t.year === activeYear && (!typeFilter || t.type === typeFilter)),
     [treatments, activeYear, typeFilter],
   );
 
-  const monthWeeks = useMemo(() => {
-    const groups: Record<number, TreatmentItem[]> = { 1: [], 2: [], 3: [], 4: [] };
-    yearTreatments
+  const daysInActiveMonth = useMemo(
+    () => new Date(activeYear, activeMonth + 1, 0).getDate(),
+    [activeYear, activeMonth],
+  );
+
+  const firstWeekdayOffset = useMemo(
+    () => new Date(activeYear, activeMonth, 1).getDay(),
+    [activeYear, activeMonth],
+  );
+
+  const dayItemsMap = useMemo(() => {
+    const map: Record<number, TreatmentItem[]> = {};
+    const monthItems = yearTreatments
       .filter((t) => t.month === activeMonth)
-      .forEach((t) => {
-        const w = Math.min(4, Math.max(1, t.week));
-        groups[w].push(t);
-      });
-    [1, 2, 3, 4].forEach((w) => {
-      groups[w].sort(
-        (a, b) => TYPE_RANK[a.type] - TYPE_RANK[b.type] || a.systemName.localeCompare(b.systemName, 'he'),
+      .sort(
+        (a, b) =>
+          TYPE_RANK[a.type] - TYPE_RANK[b.type] ||
+          a.systemName.localeCompare(b.systemName, 'he'),
       );
+
+    const overrides = stored.dayOverrides || {};
+    const weekWorkdayCounters: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+    monthItems.forEach((item) => {
+      let targetDay: number;
+      const override = overrides[item.id];
+      if (typeof override === 'number' && override >= 1 && override <= daysInActiveMonth) {
+        targetDay = override;
+      } else {
+        const w = Math.min(4, Math.max(1, item.week));
+        const startDay = (w - 1) * 7 + 1;
+        const endDay = w === 4 ? daysInActiveMonth : Math.min(daysInActiveMonth, startDay + 6);
+        const workdays: number[] = [];
+        for (let d = startDay; d <= endDay; d++) {
+          const dow = new Date(activeYear, activeMonth, d).getDay();
+          if (dow <= 4) workdays.push(d);
+        }
+        const pool = workdays.length > 0 ? workdays : [startDay];
+        const idx = weekWorkdayCounters[w] % pool.length;
+        weekWorkdayCounters[w] += 1;
+        targetDay = pool[idx];
+      }
+      if (!map[targetDay]) map[targetDay] = [];
+      map[targetDay].push(item);
     });
-    return groups;
-  }, [yearTreatments, activeMonth]);
+
+    return map;
+  }, [yearTreatments, activeMonth, activeYear, daysInActiveMonth, stored.dayOverrides]);
+
+  const calendarCells = useMemo(() => {
+    const cells: Array<{ day: number | null; key: string }> = [];
+    for (let i = 0; i < firstWeekdayOffset; i++) {
+      cells.push({ day: null, key: `pad-start-${i}` });
+    }
+    for (let d = 1; d <= daysInActiveMonth; d++) {
+      cells.push({ day: d, key: `day-${d}` });
+    }
+    const rem = cells.length % 7;
+    if (rem !== 0) {
+      for (let i = 0; i < 7 - rem; i++) {
+        cells.push({ day: null, key: `pad-end-${i}` });
+      }
+    }
+    return cells;
+  }, [firstWeekdayOffset, daysInActiveMonth]);
+
+  const selectedDayItems = useMemo(
+    () => (selectedDay !== null ? dayItemsMap[selectedDay] || [] : []),
+    [selectedDay, dayItemsMap],
+  );
+
+  const updateTreatmentDay = (id: string, day: number) => {
+    const clamped = Math.min(daysInActiveMonth, Math.max(1, day));
+    setStored((prev) => ({
+      ...prev,
+      dayOverrides: { ...(prev.dayOverrides || {}), [id]: clamped },
+    }));
+    showToast(`הטיפול הועבר ליום ${clamped} בחודש`);
+  };
+
+  const getTreatmentAssignedDay = (id: string): number => {
+    const found = Object.entries(dayItemsMap).find(([, list]) => list.some((it) => it.id === id));
+    return found ? Number(found[0]) : 1;
+  };
 
   const annualMatrix = useMemo(() => {
     const map: Record<string, TreatmentItem[][]> = {};
@@ -1008,39 +1093,50 @@ export default function ScheduleBoard() {
           </div>
         </section>
 
-        {/* ================= VIEW 1: MONTHLY BOARD ================= */}
+        {/* ================= VIEW 1: MONTHLY CALENDAR GRID ================= */}
         {view === 'monthly' && (
-          <section className="mx-board" aria-label="לוח טיפולים חודשי">
-            <div className="mx-board-head">
-              <div className="mx-head-side">
+          <section className="mx-board w-full max-w-[1840px] rounded-[20px] border border-[var(--eh-hairline)] bg-[var(--eh-surface)] p-4 shadow-[var(--elev-raised)] sm:p-5 dark:border-white/[0.07]" aria-label="לוח טיפולים חודשי">
+            <div className="mx-board-head flex flex-wrap items-center justify-between gap-3 pb-4">
+              <div className="mx-head-side flex items-center gap-2">
                 <Button
                   type="button"
-                  variant="outline"
                   size="icon"
-                  className="mx-add-btn max-md:min-h-11 max-md:min-w-11"
+                  className="min-h-10 min-w-10 rounded-xl border-0 text-white shadow-[var(--led-glow-active)] transition-transform active:scale-95"
+                  style={{ background: 'var(--accent-grad)' }}
                   onClick={openAddModal}
                   aria-label="הוסף טיפול"
                   title="הוסף טיפול"
                 >
                   <Plus size="var(--icon-md)" aria-hidden="true" />
                 </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="min-h-10 rounded-xl border border-[var(--eh-hairline)] bg-[var(--eh-surface)] px-3.5 text-xs font-semibold shadow-[var(--elev-raised-sm)] hover:border-[var(--eh-led-hairline)] hover:text-[var(--accent-text)] dark:border-white/[0.08]"
+                  onClick={handleJumpToday}
+                >
+                  היום
+                </Button>
               </div>
 
-              <div className="mx-month-nav">
+              <div className="mx-month-nav flex items-center gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   size="icon"
-                  className="mx-nav-arrow max-md:min-h-11 max-md:min-w-11"
+                  className="mx-nav-arrow min-h-10 min-w-10 rounded-xl border border-[var(--eh-hairline)] bg-[var(--eh-surface)] shadow-[var(--elev-raised-sm)] dark:border-white/[0.08]"
                   onClick={handlePrevMonth}
                   disabled={!canPrevMonth}
                   aria-label="חודש קודם"
                 >
                   <ChevronRight size="var(--icon-md)" aria-hidden="true" />
                 </Button>
-                <div className="mx-month-label">
-                  <span className="mx-month-name">{MONTHS_HE[activeMonth]}</span>
-                  <span className="mx-month-year" dir="ltr">
+                <div className="mx-month-label flex items-baseline gap-2 px-2">
+                  <span className="mx-month-name font-sans text-lg font-bold text-[var(--eh-text)] sm:text-xl">
+                    {MONTHS_HE[activeMonth]}
+                  </span>
+                  <span className="mx-month-year num-mono text-lg font-bold text-[var(--eh-text)] sm:text-xl" dir="ltr">
                     {activeYear}
                   </span>
                 </div>
@@ -1048,7 +1144,7 @@ export default function ScheduleBoard() {
                   type="button"
                   variant="outline"
                   size="icon"
-                  className="mx-nav-arrow max-md:min-h-11 max-md:min-w-11"
+                  className="mx-nav-arrow min-h-10 min-w-10 rounded-xl border border-[var(--eh-hairline)] bg-[var(--eh-surface)] shadow-[var(--elev-raised-sm)] dark:border-white/[0.08]"
                   onClick={handleNextMonth}
                   disabled={!canNextMonth}
                   aria-label="חודש הבא"
@@ -1058,7 +1154,7 @@ export default function ScheduleBoard() {
               </div>
 
               <div className="mx-head-side mx-head-view">
-                <span className="mx-view-label">תצוגה</span>
+                <span className="mx-view-label hidden sm:inline">תצוגה</span>
                 <Tabs value={view} onValueChange={(v) => setView(v as BoardView)} dir="rtl">
                   <TabsList className="mx-view-switcher" aria-label="בחירת תצוגת לוח">
                     <TabsTrigger
@@ -1075,68 +1171,235 @@ export default function ScheduleBoard() {
               </div>
             </div>
 
-            <div className="mx-weeks-grid">
-              {[1, 2, 3, 4].map((weekNum) => {
-                const isCurrentWeek = isViewingCurrentMonth && weekNum === currentWeek;
-                const items = monthWeeks[weekNum];
-                return (
-                  <div
-                    key={weekNum}
-                    className={`mx-week-col ${isCurrentWeek ? 'is-current-week' : ''}`}
-                  >
-                    <div className="mx-week-header">
-                      <span className="mx-week-num" dir="ltr" aria-label={`שבוע ${weekNum}`}>
-                        {weekNum}
-                      </span>
-                      {isCurrentWeek ? (
-                        <span className="mx-week-now">נוכחי</span>
-                      ) : (
-                        <span className="mx-week-now-spacer" aria-hidden="true" />
-                      )}
+            {/* Mobile Compact Month Grid + Vertical Task Agenda (< md) */}
+            <div className="flex flex-col gap-4 md:hidden">
+              <div className="overflow-hidden rounded-[16px] border border-[var(--eh-hairline)] dark:border-white/[0.07]">
+                <div className="grid grid-cols-7 bg-[var(--eh-surface-in)]">
+                  {WEEKDAYS_HE.map((wd) => (
+                    <div
+                      key={`m-wd-${wd}`}
+                      className="py-2 text-center font-sans text-[11px] font-semibold text-[var(--eh-text-muted)]"
+                    >
+                      {wd}
                     </div>
+                  ))}
+                </div>
+                <div className="grid grid-cols-7 gap-px bg-[var(--eh-hairline)] dark:bg-white/[0.07]">
+                  {calendarCells.map((cell) => {
+                    if (cell.day === null) {
+                      return (
+                        <div
+                          key={`m-${cell.key}`}
+                          className="h-12 bg-[var(--eh-surface-in)]/60"
+                          aria-hidden="true"
+                        />
+                      );
+                    }
+                    const d = cell.day;
+                    const isToday = isViewingCurrentMonth && d === today.getDate();
+                    const items = dayItemsMap[d] || [];
+                    return (
+                      <button
+                        key={`m-${cell.key}`}
+                        type="button"
+                        onClick={() => {
+                          setSelectedTreatmentId(null);
+                          setSelectedDay(d);
+                        }}
+                        className="flex h-12 flex-col items-center justify-center gap-1 bg-[var(--eh-surface)] active:bg-[var(--eh-surface-hover)]"
+                      >
+                        <span
+                          className={`num-mono inline-flex size-6 items-center justify-center rounded-full text-xs font-bold ${
+                            isToday ? 'text-white' : 'text-[var(--eh-text)]'
+                          }`}
+                          style={
+                            isToday
+                              ? {
+                                  background: 'var(--accent-grad)',
+                                  boxShadow: 'var(--led-glow-active)',
+                                }
+                              : undefined
+                          }
+                          dir="ltr"
+                        >
+                          {d}
+                        </span>
+                        <span className="flex h-1.5 items-center gap-0.5">
+                          {items.slice(0, 3).map((it) => (
+                            <span
+                              key={`m-dot-${it.id}`}
+                              className="size-1.5 rounded-full"
+                              style={{ backgroundColor: TYPE_META[it.type].colorVar }}
+                            />
+                          ))}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-                    <div className="mx-week-list">
-                      {items.length === 0 ? (
-                        <div className="mx-week-empty">אין טיפולים מתוכננים</div>
-                      ) : (
-                        items.map((item) => {
-                          const meta = TYPE_META[item.type];
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              className={`mx-event-row ${item.completed ? 'is-done' : ''}`}
-                              onClick={() => setSelectedTreatmentId(item.id)}
-                              title={`${item.systemName} — ${item.title} (${item.owner})`}
-                            >
-                              <span
-                                className="mx-led-dot"
-                                style={{
-                                  backgroundColor: meta.colorVar,
-                                  boxShadow: meta.glowVar,
-                                }}
-                              />
-                              <span className="mx-event-system">{item.systemName}</span>
-                              {item.requiresCoordination && !item.completed && (
-                                <span className="mx-event-coord-tag" aria-label="דורש תיאום">
-                                  תיאום
-                                </span>
-                              )}
-                              {item.completed && (
-                                <CircleCheck
-                                  size="var(--icon-14px)"
-                                  className="mx-event-check"
-                                  aria-label="הושלם"
-                                />
-                              )}
-                            </button>
-                          );
-                        })
-                      )}
+              <div className="flex flex-col gap-2">
+                {Object.entries(dayItemsMap)
+                  .sort(([a], [b]) => Number(a) - Number(b))
+                  .flatMap(([dayNum, list]) =>
+                    list.map((item) => {
+                      const meta = TYPE_META[item.type];
+                      return (
+                        <button
+                          key={`m-row-${item.id}`}
+                          type="button"
+                          onClick={() => {
+                            setSelectedDay(null);
+                            setSelectedTreatmentId(item.id);
+                          }}
+                          className="flex w-full items-center gap-3 rounded-2xl border border-[var(--eh-hairline)] bg-[var(--eh-surface-in)] px-3.5 py-3 text-start transition-colors active:bg-[var(--eh-surface-hover)] dark:border-white/[0.06]"
+                        >
+                          <span
+                            className="num-mono inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--eh-hairline)] bg-[var(--eh-surface)] text-xs font-bold text-[var(--eh-text)]"
+                            dir="ltr"
+                          >
+                            {dayNum}
+                          </span>
+                          <span
+                            className="size-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: meta.colorVar }}
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className={`truncate text-sm font-semibold text-[var(--eh-text)] ${item.completed ? 'line-through opacity-55' : ''}`}>
+                              {item.systemName}
+                            </div>
+                            <div className="truncate text-xs text-[var(--eh-text-muted)]">
+                              {meta.label} · {item.owner}
+                            </div>
+                          </div>
+                          {item.requiresCoordination && !item.completed && (
+                            <span className="shrink-0 rounded-full border border-[var(--eh-hairline)] bg-[var(--eh-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--eh-text-muted)]">
+                              תיאום
+                            </span>
+                          )}
+                        </button>
+                      );
+                    }),
+                  )}
+              </div>
+            </div>
+
+            {/* Desktop Full-Width 7-Column Hebrew Monthly Calendar Grid (md:) */}
+            <div className="hidden overflow-x-auto pb-1 md:block">
+              <div className="w-full min-w-[720px]">
+                {/* Weekday headers */}
+                <div className="grid grid-cols-7 gap-px overflow-hidden rounded-t-[16px] border border-b-0 border-[var(--eh-hairline)] bg-[var(--eh-hairline)] dark:border-white/[0.07] dark:bg-white/[0.07]">
+                  {WEEKDAYS_HE.map((wd) => (
+                    <div
+                      key={wd}
+                      className="bg-[var(--eh-surface-in)] py-2.5 text-center font-sans text-xs font-semibold text-[var(--eh-text-muted)] sm:text-sm"
+                    >
+                      {wd}
                     </div>
-                  </div>
-                );
-              })}
+                  ))}
+                </div>
+
+                {/* Day cells */}
+                <div className="grid grid-cols-7 gap-px overflow-hidden rounded-b-[16px] border border-[var(--eh-hairline)] bg-[var(--eh-hairline)] dark:border-white/[0.07] dark:bg-white/[0.07]">
+                  {calendarCells.map((cell) => {
+                    if (cell.day === null) {
+                      return (
+                        <div
+                          key={cell.key}
+                          className="min-h-[120px] bg-[var(--eh-surface-in)]/60"
+                          aria-hidden="true"
+                        />
+                      );
+                    }
+                    const d = cell.day;
+                    const isToday = isViewingCurrentMonth && d === today.getDate();
+                    const items = dayItemsMap[d] || [];
+                    return (
+                      <div
+                        key={cell.key}
+                        onClick={() => {
+                          setSelectedTreatmentId(null);
+                          setSelectedDay(d);
+                        }}
+                        className="flex min-h-[120px] cursor-pointer flex-col gap-1.5 bg-[var(--eh-surface)] p-2 text-start transition-colors hover:bg-[var(--eh-surface-hover)]"
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedTreatmentId(null);
+                              setSelectedDay(d);
+                            }}
+                            aria-label={`יום ${d} ${MONTHS_HE[activeMonth]}`}
+                            className={`num-mono inline-flex size-7 items-center justify-center rounded-full text-xs font-bold transition-transform hover:scale-105 ${
+                              isToday ? 'text-white' : 'text-[var(--eh-text)]'
+                            }`}
+                            style={
+                              isToday
+                                ? {
+                                    background: 'var(--accent-grad)',
+                                    boxShadow: 'var(--led-glow-active)',
+                                  }
+                                : undefined
+                            }
+                            dir="ltr"
+                          >
+                            {d}
+                          </button>
+                          {items.length > 0 && (
+                            <span className="num-mono text-[10px] font-medium text-[var(--eh-text-muted)]" dir="ltr">
+                              {items.length}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                          {items.map((item) => {
+                            const meta = TYPE_META[item.type];
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedDay(null);
+                                  setSelectedTreatmentId(item.id);
+                                }}
+                                title={`${item.systemName} — ${item.title} (${item.owner})`}
+                                className={`flex w-full items-center gap-1.5 rounded-lg border border-[var(--eh-hairline)] bg-[var(--eh-surface-in)] px-2 py-1 text-start text-[11px] font-medium text-[var(--eh-text)] transition-colors hover:border-[var(--eh-led-hairline)] hover:text-[var(--accent-text)] dark:border-white/[0.06] ${
+                                  item.completed ? 'opacity-55 line-through' : ''
+                                }`}
+                              >
+                                <span
+                                  className="size-2 shrink-0 rounded-full"
+                                  style={{ backgroundColor: meta.colorVar }}
+                                  aria-hidden="true"
+                                />
+                                <span className="min-w-0 flex-1 truncate">{item.systemName}</span>
+                                {item.requiresCoordination && !item.completed && (
+                                  <span className="hidden shrink-0 rounded-full border border-[var(--eh-hairline)] bg-[var(--eh-surface)] px-1.5 text-[9px] font-semibold text-[var(--eh-text-muted)] xl:inline-block">
+                                    תיאום
+                                  </span>
+                                )}
+                                {item.completed && (
+                                  <CircleCheck
+                                    size="12"
+                                    className="shrink-0 text-[var(--freq-m)]"
+                                    aria-label="הושלם"
+                                  />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </section>
         )}
@@ -1766,38 +2029,31 @@ export default function ScheduleBoard() {
         </SheetContent>
       </Sheet>
 
-      {/* Treatment Details Modal */}
-      <Dialog
-        open={Boolean(selectedTreatment)}
+      {/* Interactive Side Drawer (Task Details & Day Overview) */}
+      <Sheet
+        open={Boolean(selectedTreatment || selectedDay !== null)}
         onOpenChange={(open) => {
-          if (!open) setSelectedTreatmentId(null);
+          if (!open) {
+            setSelectedTreatmentId(null);
+            setSelectedDay(null);
+          }
         }}
       >
-        <DialogContent
+        <SheetContent
+          side="left"
           dir="rtl"
-          className="mx-portal max-h-[var(--measure-90vh)] overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)] shadow-[var(--modal-shadow)] sm:max-w-[var(--measure-492px)]"
+          className="mx-portal flex w-full max-w-[440px] flex-col gap-4 overflow-y-auto border-e border-[var(--eh-hairline)] bg-[var(--eh-surface)] p-6 text-[var(--eh-text)] shadow-[var(--elev-raised)] dark:border-white/[0.08]"
         >
-          {selectedTreatment && (
+          {selectedTreatment ? (
             <>
               <div className="flex flex-wrap items-center gap-2 pe-8">
-                <Badge
-                  variant="outline"
-                  className="mx-modal-type-pill"
-                  style={{
-                    color: TYPE_META[selectedTreatment.type].colorVar,
-                    backgroundColor: TYPE_META[selectedTreatment.type].bgVar,
-                    borderColor: TYPE_META[selectedTreatment.type].colorVar,
-                  }}
-                >
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--eh-hairline)] bg-[var(--eh-surface-in)] px-2.5 py-0.5 text-xs font-medium text-[var(--eh-text)] dark:border-white/[0.08]">
                   <span
-                    className="mx-led-dot"
-                    style={{
-                      backgroundColor: TYPE_META[selectedTreatment.type].colorVar,
-                      boxShadow: TYPE_META[selectedTreatment.type].glowVar,
-                    }}
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: TYPE_META[selectedTreatment.type].colorVar }}
                   />
                   {TYPE_META[selectedTreatment.type].label}
-                </Badge>
+                </span>
                 <Badge
                   variant="outline"
                   className={`mx-status-chip ${selectedTreatment.completed ? 'is-done' : ''}`}
@@ -1806,18 +2062,18 @@ export default function ScheduleBoard() {
                 </Badge>
                 {selectedTreatment.requiresCoordination && !selectedTreatment.completed && (
                   <Badge variant="outline" className="mx-status-chip is-coord">
-                    דורש תיאום
+                    תיאום
                   </Badge>
                 )}
               </div>
 
-              <DialogHeader className="text-start">
-                <DialogTitle id="mx-modal-title">{selectedTreatment.systemName}</DialogTitle>
-                <DialogDescription>
+              <SheetHeader className="text-start">
+                <SheetTitle id="mx-modal-title">{selectedTreatment.systemName}</SheetTitle>
+                <SheetDescription>
                   {selectedTreatment.title}
                   {selectedTreatment.intervalLabel ? ` · ${selectedTreatment.intervalLabel}` : ''}
-                </DialogDescription>
-              </DialogHeader>
+                </SheetDescription>
+              </SheetHeader>
 
               <div className="mx-detail-grid">
                 <div className="mx-detail-item">
@@ -1825,9 +2081,9 @@ export default function ScheduleBoard() {
                   <div>
                     <span className="mx-detail-label">מועד משוער</span>
                     <span className="mx-detail-value">
-                      שבוע <span dir="ltr">{selectedTreatment.week}</span> ·{' '}
+                      יום <span className="num-mono" dir="ltr">{getTreatmentAssignedDay(selectedTreatment.id)}</span> ·{' '}
                       {MONTHS_HE[selectedTreatment.month]}{' '}
-                      <span dir="ltr">{selectedTreatment.year}</span>
+                      <span className="num-mono" dir="ltr">{selectedTreatment.year}</span>
                     </span>
                   </div>
                 </div>
@@ -1854,6 +2110,26 @@ export default function ScheduleBoard() {
                 </div>
               </div>
 
+              {/* Reschedule Day Control */}
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--eh-hairline)] bg-[var(--eh-surface-in)] px-4 py-3 shadow-[var(--elev-inset-sm)] dark:border-white/[0.06]">
+                <label htmlFor="mx-reschedule-day" className="text-xs font-semibold text-[var(--eh-text)]">
+                  שיבוץ מחדש ליום בחודש
+                </label>
+                <select
+                  id="mx-reschedule-day"
+                  value={getTreatmentAssignedDay(selectedTreatment.id)}
+                  onChange={(e) => updateTreatmentDay(selectedTreatment.id, Number(e.target.value))}
+                  className="num-mono h-9 rounded-xl border border-[var(--eh-hairline)] bg-[var(--eh-surface)] px-3 text-sm font-semibold text-[var(--eh-text)] shadow-[var(--elev-raised-sm)] dark:border-white/[0.08]"
+                  dir="ltr"
+                >
+                  {Array.from({ length: daysInActiveMonth }, (_, i) => i + 1).map((dayNum) => (
+                    <option key={dayNum} value={dayNum}>
+                      {dayNum}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               {selectedTreatment.notes && (
                 <div className="mx-modal-notes">
                   <FileText size="var(--icon-14px)" className="mx-detail-icon" aria-hidden="true" />
@@ -1866,7 +2142,7 @@ export default function ScheduleBoard() {
                 <Textarea
                   id="mx-item-note-input"
                   rows={2}
-                  className="text-base md:text-sm min-h-20"
+                  className="min-h-20 text-base md:text-sm"
                   placeholder="לדוגמה: תואם לתאריך..., קריאת שעות..., הערת טכנאי..."
                   value={stored.itemNotes[selectedTreatment.id] || ''}
                   onChange={(e) => updateItemNote(selectedTreatment.id, e.target.value)}
@@ -1899,11 +2175,12 @@ export default function ScheduleBoard() {
                 </div>
               )}
 
-              <DialogFooter className="mx-modal-actions mt-2 flex-row gap-2 sm:justify-start">
+              <div className="mt-auto flex flex-col gap-2.5 pt-2">
                 <Button
                   type="button"
                   variant={selectedTreatment.completed ? 'secondary' : 'default'}
-                  className={`mx-primary-btn max-md:min-h-11 ${selectedTreatment.completed ? 'is-secondary' : ''}`}
+                  className="min-h-11 w-full gap-2 rounded-xl border-0 font-semibold text-white shadow-[var(--led-glow-active)]"
+                  style={selectedTreatment.completed ? undefined : { background: 'var(--accent-grad)' }}
                   onClick={() => toggleTreatmentComplete(selectedTreatment.id)}
                 >
                   <CircleCheck size="var(--icon-sm)" aria-hidden="true" />
@@ -1911,19 +2188,100 @@ export default function ScheduleBoard() {
                     {selectedTreatment.completed ? 'החזר לסטטוס ממתין' : 'סמן טיפול כהושלם'}
                   </span>
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="mx-ghost-btn max-md:min-h-11"
-                  onClick={() => setSelectedTreatmentId(null)}
-                >
-                  סגור
-                </Button>
-              </DialogFooter>
+                {onOpenInspections && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 w-full gap-2 rounded-xl border border-[var(--eh-hairline)] bg-[var(--eh-surface)] font-medium shadow-[var(--elev-raised-sm)] hover:border-[var(--eh-led-hairline)] hover:text-[var(--accent-text)] dark:border-white/[0.08]"
+                    onClick={() => {
+                      setSelectedTreatmentId(null);
+                      setSelectedDay(null);
+                      onOpenInspections();
+                    }}
+                  >
+                    <FileText size="var(--icon-sm)" aria-hidden="true" />
+                    <span>פתח טופס ביקורת</span>
+                  </Button>
+                )}
+              </div>
             </>
-          )}
-        </DialogContent>
-      </Dialog>
+          ) : selectedDay !== null ? (
+            <>
+              <SheetHeader className="text-start">
+                <SheetTitle>
+                  <span className="num-mono" dir="ltr">{selectedDay}</span> {MONTHS_HE[activeMonth]}{' '}
+                  <span className="num-mono" dir="ltr">{activeYear}</span>
+                </SheetTitle>
+                <SheetDescription>
+                  {selectedDayItems.length > 0 ? (
+                    <>
+                      <span className="num-mono" dir="ltr">{selectedDayItems.length}</span> טיפולים מתוזמנים ליום זה
+                    </>
+                  ) : (
+                    'אין טיפולים מתוזמנים ליום זה'
+                  )}
+                </SheetDescription>
+              </SheetHeader>
+
+              <div className="flex flex-col gap-2.5">
+                {selectedDayItems.map((it) => {
+                  const meta = TYPE_META[it.type];
+                  return (
+                    <button
+                      key={it.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedDay(null);
+                        setSelectedTreatmentId(it.id);
+                      }}
+                      className="flex w-full items-center gap-3 rounded-2xl border border-[var(--eh-hairline)] bg-[var(--eh-surface-in)] p-3.5 text-start transition-colors hover:border-[var(--eh-led-hairline)] dark:border-white/[0.06]"
+                    >
+                      <span
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: meta.colorVar }}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold text-[var(--eh-text)]">
+                          {it.systemName}
+                        </div>
+                        <div className="mt-0.5 text-xs text-[var(--eh-text-muted)]">
+                          {meta.label} · {it.owner}
+                        </div>
+                      </div>
+                      {it.requiresCoordination && !it.completed && (
+                        <span className="shrink-0 rounded-full border border-[var(--eh-hairline)] bg-[var(--eh-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--eh-text-muted)]">
+                          תיאום
+                        </span>
+                      )}
+                      <ChevronLeft size="var(--icon-sm)" className="shrink-0 text-[var(--eh-text-muted)]" aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <Button
+                type="button"
+                className="mt-auto min-h-11 w-full gap-2 rounded-xl border-0 font-semibold text-white shadow-[var(--led-glow-active)]"
+                style={{ background: 'var(--accent-grad)' }}
+                onClick={() => {
+                  setNewYear(activeYear);
+                  setNewMonth(activeMonth);
+                  setNewWeek(Math.min(4, Math.ceil(selectedDay / 7)));
+                  setNewSystemId(SYSTEMS[0].id);
+                  setNewType('monthly');
+                  setAddTab('new');
+                  setSelectedDay(null);
+                  setAddOpen(true);
+                }}
+              >
+                <Plus size="var(--icon-sm)" aria-hidden="true" />
+                <span>הוסף טיפול ליום זה</span>
+              </Button>
+            </>
+          ) : null}
+        </SheetContent>
+      </Sheet>
 
       {/* Subtle Toast */}
       {toast && (

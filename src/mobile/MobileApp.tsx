@@ -51,6 +51,15 @@ export default function Workspace() {
     return () => mq.removeEventListener('change', sync);
   }, []);
 
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const scrollEl = rootRef.current?.querySelector('#app-scroll');
+      if (scrollEl) scrollEl.scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [activeView]);
+
   const handleScannerOpenChange = useCallback((open: boolean) => {
     if (scannerOpenRef.current === open) return;
     scannerOpenRef.current = open;
@@ -142,6 +151,8 @@ export default function Workspace() {
       },
       onViewChange: (view) => {
         setActiveView(view as AppView);
+        const scrollEl = rootRef.current?.querySelector('#app-scroll');
+        if (scrollEl) scrollEl.scrollTop = 0;
       },
       onHomeSnapshot: (snapshot) => {
         setHomeSnapshot(snapshot);
@@ -270,7 +281,7 @@ export default function Workspace() {
                     </div>
                   }
                 >
-                  <ScheduleBoard />
+                  <ScheduleBoard onOpenInspections={() => controllerRef.current?.selectView('inspections')} />
                 </Suspense>
               )}
             </div>

@@ -76,10 +76,10 @@
 /* Shared controls. Keep scoped overrides below. */
 :root,
 [data-theme="light"] {
-  --radius: var(--measure-0_75rem);
+  --radius: var(--measure-1_25rem, 1.25rem);
   --pal-white: #f5f7fa;
-  --pal-silver: #cbd3dc;
-  --pal-slate: #8793a1;
+  --pal-silver: #c8d0da;
+  --pal-slate: #8a96a6;
   --pal-cyan: #1cc8ff;
   --pal-blue: #007fff;
   --family-sans: 'Rubik', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -105,10 +105,10 @@
 }
 
 :root {
-  --action-dark: #66b6ff;
-  --action-light: #065fde;
-  --canvas-dark: #0c121d;
-  --canvas-light: #f2f5f9;
+  --action-dark: #1cc8ff;
+  --action-light: #007fff;
+  --canvas-dark: #1e1e21;
+  --canvas-light: #eef3f8;
   --signature-ink: #0f1d2c;
   --signature-width: 2.2;
 }
@@ -197,9 +197,10 @@
   --accent-slate: var(--pal-slate);
   --accent-text: var(--action-light);
   --accent-text-strong: var(--action-light);
-  --accent-grad: linear-gradient(135deg, var(--pal-blue) 0%, var(--pal-cyan) 100%);
-  --accent-grad-v: linear-gradient(180deg, var(--pal-cyan) 0%, var(--pal-blue) 100%);
-  --accent-soft: #e9f2ff;
+  --accent-grad: linear-gradient(135deg, #007fff 0%, #1cc8ff 100%);
+  --accent-grad-v: linear-gradient(180deg, #1cc8ff 0%, #007fff 100%);
+  --accent-soft: #e6f2ff;
+  --led-glow-active: 0 0 14px rgba(28, 200, 255, 0.35);
 
   /* --- Cyber White LED Core --- */
   --led-white: var(--tone-e8f4ff);
@@ -234,8 +235,8 @@
   --radius-xs: var(--measure-6px);         /* checkboxes, micro indicators */
   --radius-sm: var(--measure-8px);         /* nested chips, segmented active thumb */
   --radius-md: var(--measure-12px);        /* buttons, inputs, compact rows, nav items */
-  --radius-lg: var(--measure-16px);        /* cards, tiles, search bars, nested blocks */
-  --radius-xl: var(--measure-20px);        /* hero banner, outer panels, header, dialogs */
+  --radius-lg: var(--measure-20px);        /* cards, tiles, search bars, nested blocks */
+  --radius-xl: var(--measure-24px);        /* hero banner, outer panels, header, dialogs */
   --radius-pill: 9999px;    /* pills, dots, progress bars, circle buttons */
 
   /* --- Icon System --- */
@@ -272,41 +273,41 @@
     filter var(--dur-fast) var(--ease-precision);
 
   /* ==========================================================================
-     LIGHT MODE (Unified Clean Clinical Surface — Neutral Canvas + Crisp Cards)
+     LIGHT MODE (Cyber White — Ceramic Soft UI)
      ========================================================================== */
   color-scheme: light;
 
   --eh-bg: var(--canvas-light);
   --eh-canvas: var(--eh-bg);
-  --eh-surface: #ffffff;
-  --eh-surface-elevated: #ffffff;
-  --eh-surface-in: #f6f8fb;
+  --eh-surface: #f5f7fa;
+  --eh-surface-elevated: #f5f7fa;
+  --eh-surface-in: #eaf0f6;
   --eh-surface-inset: var(--eh-surface-in);
-  --eh-surface-hover: #e9f2ff;
-  --eh-surface-active: #e9f2ff;
-  --eh-button-bg: #ffffff;
-  --eh-button-hover: #f6f8fb;
-  --eh-button-active: #e9f2ff;
+  --eh-surface-hover: #edf2f8;
+  --eh-surface-active: #e6f2ff;
+  --eh-button-bg: #f5f7fa;
+  --eh-button-hover: #eef3f8;
+  --eh-button-active: #e6f2ff;
 
-  --eh-text: #12253f;
-  --eh-text-muted: #536981;
-  --eh-text-subtle: #64748b;
+  --eh-text: #1c2430;
+  --eh-text-muted: #8a96a6;
+  --eh-text-subtle: #8a96a6;
 
-  /* Crisp Hairlines */
-  --eh-hairline: #dce4ee;
+  /* Crisp Brushed Silver Hairlines */
+  --eh-hairline: #c8d0da;
   --eh-border: var(--eh-hairline);
-  --eh-border-strong: #cbd6e4;
+  --eh-border-strong: #b8c2ce;
   --eh-led-edge-top: none;
-  --eh-frosted: rgba(242, 245, 249, 0.90);
-  --eh-frosted-nav: rgba(255, 255, 255, 0.95);
-  --eh-backdrop: rgba(18, 37, 63, 0.38);
+  --eh-frosted: rgba(238, 243, 248, 0.90);
+  --eh-frosted-nav: rgba(245, 247, 250, 0.92);
+  --eh-backdrop: rgba(18, 24, 34, 0.36);
 
-  /* Clean Architectural Elevation (minimal shadow, hairline-first) */
+  /* Soft Ceramic Neumorphism Depth (NO muddy gray drop shadows) */
   --elev-flat: none;
-  --elev-raised: 0 1px 2px rgba(18, 37, 63, 0.04);
-  --elev-raised-sm: 0 1px 2px rgba(18, 37, 63, 0.03);
-  --elev-inset: none;
-  --elev-inset-sm: none;
+  --elev-raised: -4px -4px 10px rgba(255, 255, 255, 0.85), 6px 6px 14px rgba(163, 177, 198, 0.35);
+  --elev-raised-sm: -3px -3px 8px rgba(255, 255, 255, 0.80), 4px 4px 10px rgba(163, 177, 198, 0.28);
+  --elev-inset: inset 2px 2px 6px rgba(163, 177, 198, 0.45), inset -2px -2px 6px rgba(255, 255, 255, 0.80);
+  --elev-inset-sm: inset 1.5px 1.5px 4px rgba(163, 177, 198, 0.40), inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.78);
 
   /* Semantic depth aliases (referenced across stylesheets) */
   --eh-neu-out: var(--elev-raised);
@@ -315,17 +316,17 @@
   --eh-neu-in-sm: var(--elev-inset-sm);
 
   /* Restrained Active / Hover / Focus Layer */
-  --eh-led-hairline: rgba(6, 95, 222, 0.34);
-  --eh-led-border: 1px solid rgba(6, 95, 222, 0.42);
-  --eh-led-border-hover: rgba(6, 95, 222, 0.36);
+  --eh-led-hairline: rgba(0, 127, 255, 0.32);
+  --eh-led-border: 1px solid rgba(0, 127, 255, 0.42);
+  --eh-led-border-hover: rgba(0, 127, 255, 0.34);
   --eh-led-bloom: none;
   --eh-led-bloom-sm: none;
-  --led-focus: 0 0 0 1px rgba(6, 95, 222, 0.32), 0 2px 6px rgba(18, 37, 63, 0.06);
+  --led-focus: 0 0 0 1px rgba(0, 127, 255, 0.28), var(--elev-raised-sm);
   --eh-neu-hover: var(--led-focus);
-  --bar-fill-shadow: none;
+  --bar-fill-shadow: var(--led-glow-active);
   --eh-float:
-    0 12px 30px rgba(15, 23, 42, 0.14),
-    0 2px 6px rgba(15, 23, 42, 0.06);
+    0 12px 30px rgba(163, 177, 198, 0.38),
+    -4px -4px 12px rgba(255, 255, 255, 0.85);
 
   /* Input Focus */
   --eh-input-focus-border: rgba(0, 127, 255, 0.48);
@@ -351,8 +352,8 @@
   --scrollbar-thumb-hover: rgba(0, 127, 255, 0.52);
 
   /* Brand & Component Utility Tokens */
-  --eh-brand-wordmark: #12253f;
-  --eh-brand-x: #065fde;
+  --eh-brand-wordmark: #1c2430;
+  --eh-brand-x: #007fff;
   --eh-wa-icon: #087962;
   --eh-on-accent: var(--white);
   --eh-danger: var(--tone-dc2626);
@@ -407,8 +408,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   Dark Mode (Unified Blue-Charcoal — #0c121d / #151e2c / #1b283a)
-   Clean flat surfaces, crisp hairline borders, high-contrast typography.
+   Dark Mode (Matte Graphite — #1E1E21 / #252529 / #151518)
+   Neutral charcoal-graphite surfaces — NO navy/blue-tinted darks.
    -------------------------------------------------------------------------- */
 [data-theme="dark"],
 .ec-mobile-root[data-mobile-theme="dark"] {
@@ -416,77 +417,77 @@
 
   --eh-bg: var(--canvas-dark);
   --eh-canvas: var(--eh-bg);
-  --eh-surface: #151e2c;
-  --eh-surface-elevated: #1b283a;
-  --eh-surface-in: #1b283a;
-  --eh-surface-inset: #1b283a;
-  --eh-surface-hover: #193453;
-  --eh-surface-active: #193453;
-  --eh-button-bg: #1b283a;
-  --eh-button-hover: #223249;
-  --eh-button-active: #121a27;
+  --eh-surface: #252529;
+  --eh-surface-elevated: #2a2a2f;
+  --eh-surface-in: #151518;
+  --eh-surface-inset: #151518;
+  --eh-surface-hover: #2e2e34;
+  --eh-surface-active: #2a2a2f;
+  --eh-button-bg: #252529;
+  --eh-button-hover: #2e2e34;
+  --eh-button-active: #1a1a1e;
 
-  --eh-text: #edf4ff;
-  --eh-text-muted: #a3b4cb;
-  --eh-text-subtle: #8fa3bd;
+  --eh-text: #f1f2f4;
+  --eh-text-muted: #9a9da6;
+  --eh-text-subtle: #8a8d96;
 
-  --accent-text: var(--action-dark);
-  --accent-text-strong: #8cc9ff;
-  --accent-soft: #193453;
+  --accent-text: #29c7ff;
+  --accent-text-strong: #6fd8ff;
+  --accent-soft: rgba(0, 127, 255, 0.14);
 
-  /* Crisp Cool Hairlines */
-  --eh-hairline: #29374b;
+  /* Subtle Neutral Hairlines */
+  --eh-hairline: rgba(255, 255, 255, 0.06);
   --eh-border: var(--eh-hairline);
-  --eh-border-strong: #364861;
+  --eh-border-strong: rgba(255, 255, 255, 0.11);
   --eh-led-edge-top: none;
-  --eh-frosted: rgba(12, 18, 29, 0.92);
-  --eh-frosted-nav: rgba(21, 30, 44, 0.95);
-  --eh-backdrop: rgba(0, 0, 0, 0.64);
+  --eh-frosted: rgba(30, 30, 33, 0.90);
+  --eh-frosted-nav: rgba(37, 37, 41, 0.92);
+  --eh-backdrop: rgba(0, 0, 0, 0.68);
 
-  /* Clean Architectural Elevation — Dark */
+  /* Soft Dark Elevation — Matte Graphite */
   --elev-flat: none;
-  --elev-raised: 0 1px 3px rgba(0, 0, 0, 0.28);
-  --elev-raised-sm: 0 1px 2px rgba(0, 0, 0, 0.22);
-  --elev-inset: none;
-  --elev-inset-sm: none;
+  --elev-raised: -3px -3px 8px rgba(255, 255, 255, 0.025), 6px 6px 16px rgba(0, 0, 0, 0.45);
+  --elev-raised-sm: -2px -2px 6px rgba(255, 255, 255, 0.02), 4px 4px 12px rgba(0, 0, 0, 0.38);
+  --elev-inset: inset 2px 2px 6px rgba(0, 0, 0, 0.65), inset -1px -1px 4px rgba(255, 255, 255, 0.03);
+  --elev-inset-sm: inset 1.5px 1.5px 4px rgba(0, 0, 0, 0.60);
 
   /* Restrained Active / Hover / Focus Layer — Dark */
-  --eh-led-hairline: rgba(102, 182, 255, 0.36);
-  --eh-led-border: 1px solid rgba(102, 182, 255, 0.42);
-  --eh-led-border-hover: rgba(102, 182, 255, 0.38);
+  --eh-led-hairline: rgba(28, 200, 255, 0.32);
+  --eh-led-border: 1px solid rgba(28, 200, 255, 0.40);
+  --eh-led-border-hover: rgba(28, 200, 255, 0.34);
   --eh-led-bloom: none;
   --eh-led-bloom-sm: none;
-  --led-focus: 0 0 0 1px rgba(102, 182, 255, 0.40), 0 2px 8px rgba(0, 0, 0, 0.28);
-  --bar-fill-shadow: none;
+  --led-focus: 0 0 0 1px rgba(28, 200, 255, 0.34), var(--elev-raised-sm);
+  --bar-fill-shadow: var(--led-glow-active);
   --eh-float:
-    0 14px 34px rgba(0, 0, 0, 0.52),
-    0 2px 8px rgba(0, 0, 0, 0.28);
+    0 14px 34px rgba(0, 0, 0, 0.56),
+    0 2px 8px rgba(0, 0, 0, 0.32);
 
-  --eh-input-focus-border: rgba(102, 182, 255, 0.52);
-  --eh-input-focus-shadow: 0 0 0 2px rgba(102, 182, 255, 0.22);
+  --eh-input-focus-border: rgba(28, 200, 255, 0.48);
+  --eh-input-focus-shadow: var(--elev-inset), 0 0 0 1px rgba(28, 200, 255, 0.32);
 
-  --eh-ind-shadow: none;
-  --eh-ind-dot-shadow: none;
-  --eh-brand-wordmark: #edf4ff;
-  --eh-brand-x: var(--pal-cyan);
+  --eh-ind-shadow: var(--led-glow-active);
+  --eh-ind-dot-shadow: 0 0 8px rgba(28, 200, 255, 0.45);
+  --eh-brand-wordmark: #f1f2f4;
+  --eh-brand-x: #1cc8ff;
   --eh-wa-icon: #5cdebf;
 
   --eh-danger: #f87171;
   --eh-danger-soft: rgba(248, 113, 113, 0.14);
   --eh-danger-ring: rgba(248, 113, 113, 0.36);
 
-  --scrollbar-thumb: rgba(163, 180, 203, 0.26);
-  --scrollbar-thumb-hover: rgba(102, 182, 255, 0.48);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+  --scrollbar-thumb-hover: rgba(28, 200, 255, 0.45);
 
-  --eh-freq-pill-bg: #1b283a;
-  --eh-freq-pill-border: #29374b;
-  --eh-freq-pill-text: #edf4ff;
+  --eh-freq-pill-bg: #252529;
+  --eh-freq-pill-border: rgba(255, 255, 255, 0.08);
+  --eh-freq-pill-text: #f1f2f4;
   --eh-freq-pill-shadow: var(--elev-flat);
 
-  --eh-week-pill-bg: #1b283a;
-  --eh-week-pill-border: #29374b;
-  --eh-week-pill-text: #edf4ff;
-  --eh-week-pill-hover-bg: #223249;
+  --eh-week-pill-bg: #252529;
+  --eh-week-pill-border: rgba(255, 255, 255, 0.08);
+  --eh-week-pill-text: #f1f2f4;
+  --eh-week-pill-hover-bg: #2e2e34;
 }
 
 /* Mobile body sizing (RESPONSIVE.md) */
@@ -576,14 +577,14 @@
 
   @media screen and (min-width: 769px) {
     .ec-mobile-root {
-      --desktop-max: 1480px;
+      --desktop-max: 1840px;
     }
   }
 
   @media screen and (min-width: 1440px) {
     .ec-mobile-root {
-      --desktop-max: 1740px;
-      --gutter: clamp(32px, 3.2vw, 64px);
+      --desktop-max: 1840px;
+      --gutter: 40px;
     }
   }
 
@@ -986,23 +987,23 @@
 
 /* Home-only surfaces and status pairs. */
 .home-shell {
-  --dash-canvas: #f2f5f9;
-  --dash-card: #fff;
-  --dash-ink: #12253f;
-  --dash-muted: #536981;
-  --dash-line: #dce4ee;
-  --dash-blue: #065fde;
-  --dash-soft: #e9f2ff;
-  --dash-green: #087962;
-  --dash-mint: #def7ef;
-  --dash-orange: #a25a07;
-  --dash-sand: #fff1d9;
-  --dash-shade: #f6f8fb;
-  --dash-fill: #1679fa;
-  --dash-action: #0868e8;
+  --dash-canvas: #eef3f8;
+  --dash-card: #f5f7fa;
+  --dash-ink: #1c2430;
+  --dash-muted: #8a96a6;
+  --dash-line: #c8d0da;
+  --dash-blue: #007fff;
+  --dash-soft: #e6f2ff;
+  --dash-green: #009c30;
+  --dash-mint: #e8f8ed;
+  --dash-orange: #c95600;
+  --dash-sand: #fff1e5;
+  --dash-shade: #eaf0f6;
+  --dash-fill: linear-gradient(135deg, #007fff 0%, #1cc8ff 100%);
+  --dash-action: linear-gradient(135deg, #007fff 0%, #1cc8ff 100%);
   --dash-action-text: #fff;
-  --dash-max: 1180px;
-  --dash-search: 400px;
+  --dash-max: 1840px;
+  --dash-search: 420px;
   --dash-gap: var(--measure-12px);
   --dash-pad: var(--measure-15px);
   --dash-title: var(--type-16px);
@@ -1014,18 +1015,18 @@
 }
 
 .ec-mobile-root[data-mobile-theme="dark"] .home-shell {
-  --dash-canvas: #0c121d;
-  --dash-card: #151e2c;
-  --dash-ink: #edf4ff;
-  --dash-muted: #a3b4cb;
-  --dash-line: #29374b;
-  --dash-blue: #66b6ff;
-  --dash-soft: #193453;
-  --dash-green: #5cdebf;
-  --dash-mint: #123c39;
-  --dash-orange: #ffc577;
-  --dash-sand: #402f1c;
-  --dash-shade: #1b283a;
+  --dash-canvas: #1e1e21;
+  --dash-card: #252529;
+  --dash-ink: #f1f2f4;
+  --dash-muted: #9a9da6;
+  --dash-line: rgba(255, 255, 255, 0.06);
+  --dash-blue: #29c7ff;
+  --dash-soft: rgba(0, 127, 255, 0.14);
+  --dash-green: #3ddc73;
+  --dash-mint: rgba(0, 200, 60, 0.12);
+  --dash-orange: #ff9f43;
+  --dash-sand: rgba(255, 109, 0, 0.12);
+  --dash-shade: #151518;
 }
 
 @media (min-width: 769px) {

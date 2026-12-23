@@ -15,7 +15,23 @@
     @apply border-border outline-ring/50;
   }
 
+  body,
+  button,
+  input,
+  textarea,
+  select {
+    font-family: var(--font-sans);
+  }
+
   body {
     @apply bg-background text-foreground;
   }
+}
+
+.num-mono,
+.ltr-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
