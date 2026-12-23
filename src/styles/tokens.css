@@ -93,6 +93,12 @@
   --space-2xl: var(--measure-32px);
   --icon-stroke: 1.75;
   --tap-min: var(--measure-44px);
+  --page-header-min: var(--measure-56px);
+  --field-height: var(--measure-48px);
+  --row-min: var(--measure-48px);
+  --detail-row-min: var(--measure-64px);
+  --badge-min: var(--measure-24px);
+  --tile-icon-box: var(--measure-40px);
   --dur-fast: 140ms;
   --dur-base: 190ms;
   --dur-slow: 260ms;
@@ -556,7 +562,9 @@
 
   /* Elevation & Layout */
   --shadow-card: var(--elev-raised);
-  --nav-height: 70px;
+  --nav-height: var(--dock-height);
+  --workspace-inset: var(--space-10px);
+
 
   /* Fluid Type Hierarchy */
   --text-page: clamp(1.25rem, 1rem + 0.9vw, 1.5rem);
@@ -577,6 +585,7 @@
   .ec-mobile-root {
     --gutter: clamp(18px, 2.4vw, 48px);
     --nav-height: var(--measure-0px);
+    --workspace-inset: var(--space-xl);
     --text-greeting: clamp(0.9375rem, 0.85rem + 0.25vw, 1.0625rem);
     --text-hero: clamp(1.5rem, 2vw, 1.9375rem);
   }
@@ -590,19 +599,6 @@
 
 /* Preserve component layer precedence for adaptive overrides. */
 @layer components {
-  @media screen and (max-width: 768px) {
-    .ec-mobile-root {
-      --gutter: var(--measure-14px);
-      --nav-height: var(--measure-64px);
-    }
-  }
-
-  @media (max-width: 365px) {
-    .ec-mobile-root {
-      --gutter: var(--measure-11px);
-    }
-  }
-
   @media screen and (max-width: 768px) and (max-height: 520px) {
     .ec-mobile-root {
       --nav-height: var(--measure-52px);
@@ -625,10 +621,6 @@
   /* Local aliases are activated by the lazy calendar stylesheet. */
   .mx-root,
   .mx-portal {
-    --calendar-radius-xl: var(--measure-20px);
-    --calendar-radius-lg: var(--measure-14px);
-    --calendar-radius-md: var(--measure-11px);
-    --calendar-radius-sm: var(--measure-8px);
     --calendar-bg-base: var(--eh-canvas);
     --calendar-bg-surface: var(--eh-surface);
     --calendar-bg-surface-elevated: var(--eh-surface-elevated);

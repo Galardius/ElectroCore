@@ -250,22 +250,22 @@ export function HomeView({ snapshot, hidden, api }: HomeViewProps) {
           <h2 className="mb-2 px-0.5 text-[length:var(--type-12_5px)] font-semibold tracking-wide text-[var(--eh-text-muted)] lg:sr-only">
             פעולות מהירות
           </h2>
-          <div className="quick-grid grid h-full grid-cols-2 gap-2.5">
+          <div className="quick-grid grid h-full grid-cols-2 gap-3">
             {quickItems.map(({ cls, Icon, label, sub, onClick }) => (
               <button
                 key={cls}
                 type="button"
                 className={cn(
-                  'quick-btn flex h-full min-h-[var(--measure-76px)] flex-col items-start justify-center gap-2 rounded-2xl border border-[var(--eh-border)] bg-[var(--eh-surface)] p-3.5 text-start shadow-none transition-colors hover:border-[var(--eh-border-strong)] hover:bg-[var(--eh-surface-hover)] active:scale-[0.99] max-md:min-h-[var(--measure-76px)]',
+                  'quick-btn flex h-full min-h-[var(--measure-76px)] flex-col items-start justify-center gap-2 rounded-[var(--radius-lg)] border border-[var(--eh-border)] bg-[var(--eh-surface)] p-3.5 text-start shadow-none transition-colors hover:border-[var(--eh-border-strong)] hover:bg-[var(--eh-surface-hover)] active:scale-[0.99] max-md:min-h-[var(--measure-76px)]',
                   cls,
                 )}
                 onClick={onClick}
               >
-                <span className="quick-icon inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--eh-surface-in)] text-[var(--accent-text)]">
-                  <Icon className="size-[var(--icon-md)]" aria-hidden="true" />
+                <span className="quick-icon shrink-0">
+                  <Icon className="size-[var(--icon-xl)]" aria-hidden="true" />
                 </span>
                 <span className="quick-text min-w-0">
-                  <span className="quick-label block text-[length:var(--type-14px)] leading-snug font-semibold text-[var(--eh-text)]">
+                  <span className="quick-label block text-[length:var(--text-entry)] leading-snug font-semibold text-[var(--eh-text)]">
                     {label}
                   </span>
                   <span className="quick-sub block text-[length:var(--type-12px)] leading-snug text-[var(--eh-text-muted)]">
@@ -381,7 +381,7 @@ export function HomeView({ snapshot, hidden, api }: HomeViewProps) {
                         <Badge
                           variant="outline"
                           className={cn(
-                            'home-task-badge shrink-0 px-1.5 py-0 text-[length:var(--type-10_5px)] font-medium',
+                            'home-task-badge shrink-0 font-medium',
                             `chip-${it.freq}`,
                           )}
                         >

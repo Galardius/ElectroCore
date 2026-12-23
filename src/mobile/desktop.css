@@ -46,7 +46,7 @@
      SCROLLABLE WORKSPACE & UNIFIED PAGE SHELL
      ============================================================ */
   .app-scroll {
-    padding: var(--space-xl) var(--gutter) var(--space-56px);
+    padding: var(--workspace-inset) var(--gutter) var(--space-56px);
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     scrollbar-gutter: stable;
@@ -66,7 +66,6 @@
 
   /* Unified Page Headers & Internal Search Bars */
   .view-header {
-    min-height: var(--tap-min);
     margin-bottom: var(--space-20px);
     gap: var(--space-lg);
   }
@@ -81,7 +80,6 @@
   }
 
   .insp-sticky-header {
-    top: var(--measure-neg-24px);
     padding-block: var(--space-md);
   }
 
@@ -95,7 +93,6 @@
   }
 
   .search-bar {
-    height: var(--measure-46px);
     max-width: var(--measure-620px);
     margin: 0 auto var(--space-xl);
   }

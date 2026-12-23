@@ -176,7 +176,7 @@ export function AppHeader({
       {/* Greeting + Date + Slim Global Search strip */}
       <div
         className={cn(
-          'mx-auto w-full px-[var(--gutter)] pt-3 pb-1',
+          'mx-auto w-full px-[var(--gutter)] pt-3 pb-3',
           isWideScreen &&
             'flex max-w-[var(--desktop-max)] flex-wrap items-center justify-between gap-3 pt-4 pb-0',
         )}
@@ -205,8 +205,7 @@ export function AppHeader({
         <div
           id="home-search-bar"
           className={cn(
-            'search-bar m-0 flex h-11 w-full items-center gap-1.5 rounded-xl border border-[var(--eh-border-strong)] bg-[var(--eh-surface)] ps-3 pe-1 shadow-none transition-colors focus-within:border-[var(--accent-text)] focus-within:ring-2 focus-within:ring-[var(--accent-soft)]',
-            'md:h-10 md:max-w-md md:flex-1 md:ps-3 md:pe-1',
+            'search-bar m-0 w-full md:max-w-md md:flex-1',
             snapshot.activeView !== 'home' && isWideScreen && 'ms-auto',
           )}
         >
@@ -234,7 +233,7 @@ export function AppHeader({
             }}
             placeholder="חיפוש..."
             aria-label="חיפוש כללי"
-            className="h-auto min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-base shadow-none focus-visible:ring-0 md:text-sm"
+            className="h-auto min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
           />
           <Button
             type="button"
@@ -243,10 +242,8 @@ export function AppHeader({
             id="search-clear"
             aria-label="נקה חיפוש"
             onClick={onClearSearch}
-            className={cn(
-              'search-clear-btn min-h-11 min-w-11 shrink-0 md:size-8 md:min-h-8 md:min-w-8',
-              showResults && 'visible',
-            )}
+            className="search-clear-btn"
+            hidden={!searchQuery}
           >
             <X className="size-4" aria-hidden="true" />
           </Button>

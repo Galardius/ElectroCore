@@ -29,3 +29,9 @@ Start each design task here. [tokens.css](src/styles/tokens.css) owns the values
 - Route every new or changed visual property through the board, including icons, charts, menus, forms, dialogs and empty states. Reuse shared variants or token-backed utilities. Keep layout geometry and data-driven measurements separate from theme values.
 - Example: a primary action uses [Button](src/components/ui/button.tsx), its default variant, bg-primary and text-primary-foreground. Choose size through the shared variant. Check hover, pressed, focus, disabled and invalid states where applicable. Avoid per-screen color or font overrides.
 - Print uses separate output rules. Keep semantic meaning and legibility when translating screen roles to print.
+
+## Workspace geometry
+
+Use `--page-header-min` for view headings, `--field-height` for search and form controls, `--row-min` for single lines and `--detail-row-min` for contact rows. Rows can grow with Hebrew labels. Use `--badge-min` for frequency labels and `--tile-icon-box` for category and shortcut icons. Keep `--tap-min` independent of the icon size. ListSearch owns equipment, inspection and contact search. The global search shares its surface and keeps the scanner and voice actions.
+
+The inspection header offsets the scroll container's `--workspace-inset` and uses an opaque canvas. Keep the mobile dock through 768 CSS pixels. Use inline navigation from 769 pixels.

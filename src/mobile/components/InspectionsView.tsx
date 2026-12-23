@@ -6,13 +6,11 @@ import {
   MessageSquarePlus,
   Printer,
   Save,
-  Search,
-  X,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { ListSearch } from './ListSearch';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
@@ -282,29 +280,13 @@ export function InspectionsView({
             <span>היסטוריית טפסים חתומים</span>
           </Button>
 
-          <div className="search-bar">
-            <Search className="size-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-            <Input
-              type="text"
-              id="insp-search-input"
-              value={snapshot.search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="חיפוש טופס ביקורת..."
-              aria-label="חיפוש טופס ביקורת"
-              className="h-auto border-0 bg-transparent px-0 py-0 text-base shadow-none focus-visible:ring-0 md:text-sm"
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className={cn('search-clear-btn min-h-11 min-w-11 md:min-h-9 md:min-w-9', snapshot.search.trim() && 'visible')}
-              id="insp-search-clear"
-              aria-label="נקה חיפוש"
-              onClick={() => onSearchChange('')}
-            >
-              <X className="size-4" aria-hidden="true" />
-            </Button>
-          </div>
+          <ListSearch
+            prefix="insp"
+            label="חיפוש טופס ביקורת"
+            placeholder="חיפוש טופס ביקורת..."
+            value={snapshot.search}
+            onChange={onSearchChange}
+          />
 
           <div className="insp-freq-strip" id="insp-freq-strip">
             {FREQ_CHIPS.map((chip) => {
@@ -345,7 +327,7 @@ export function InspectionsView({
                     {idx > 0 && <Separator />}
                     <button
                       type="button"
-                      className="insp-row max-md:min-h-11"
+                      className="insp-row"
                       data-open-insp={f.id}
                       onClick={() => onOpenForm(f.id)}
                     >

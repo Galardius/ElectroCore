@@ -1323,7 +1323,7 @@ export default function ScheduleBoard() {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent
           dir="rtl"
-          className={`mx-portal mx-dialog-content max-h-[var(--measure-90vh)] overflow-y-auto rounded-[var(--curve-20px)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)] shadow-[var(--modal-shadow)] ${addTab === 'coord' ? 'sm:max-w-[var(--measure-760px)]' : 'sm:max-w-[var(--measure-492px)]'}`}
+          className={`mx-portal mx-dialog-content max-h-[var(--measure-90vh)] overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)] shadow-[var(--modal-shadow)] ${addTab === 'coord' ? 'sm:max-w-[var(--measure-760px)]' : 'sm:max-w-[var(--measure-492px)]'}`}
         >
           <DialogHeader className="text-start">
             <DialogTitle id="mx-add-title" className="mx-add-heading text-start">
@@ -1716,7 +1716,7 @@ export default function ScheduleBoard() {
         <SheetContent
           side="bottom"
           dir="rtl"
-          className="mx-portal max-h-[var(--measure-82vh)] overflow-y-auto rounded-t-[var(--curve-20px)] border-t border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 pb-7 pt-3 text-[var(--text-primary)]"
+          className="mx-portal max-h-[var(--measure-82vh)] overflow-y-auto rounded-t-[var(--radius-xl)] border-t border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 pb-7 pt-3 text-[var(--text-primary)]"
         >
           <div className="mx-sheet-handle mx-auto mb-2" aria-hidden="true" />
           <SheetHeader className="text-start">
@@ -1786,7 +1786,7 @@ export default function ScheduleBoard() {
       >
         <DialogContent
           dir="rtl"
-          className="mx-portal max-h-[var(--measure-90vh)] overflow-y-auto rounded-[var(--curve-20px)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)] shadow-[var(--modal-shadow)] sm:max-w-[var(--measure-492px)]"
+          className="mx-portal max-h-[var(--measure-90vh)] overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-[var(--text-primary)] shadow-[var(--modal-shadow)] sm:max-w-[var(--measure-492px)]"
         >
           {selectedTreatment && (
             <>

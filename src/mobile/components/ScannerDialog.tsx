@@ -140,7 +140,7 @@ export function ScannerDialog({ open, onOpenChange, onDetected }: ScannerDialogP
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         dir="rtl"
-        className="mx-portal max-h-[var(--measure-92vh)] overflow-y-auto rounded-[var(--curve-20px)] border border-[var(--eh-border-strong)] bg-[var(--eh-surface)] p-5 text-[var(--eh-text)] shadow-[var(--eh-float)] sm:max-w-[var(--measure-460px)]"
+        className="mx-portal grid-cols-1 max-h-[var(--measure-92vh)] overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--eh-border-strong)] bg-[var(--eh-surface)] p-5 text-[var(--eh-text)] shadow-[var(--eh-float)] sm:max-w-[var(--measure-460px)]"
       >
         <DialogHeader className="text-start">
           <DialogTitle className="flex items-center gap-2 text-start text-base font-semibold">
@@ -152,7 +152,7 @@ export function ScannerDialog({ open, onOpenChange, onDetected }: ScannerDialogP
           </DialogDescription>
         </DialogHeader>
 
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[var(--eh-border-strong)] bg-[var(--camera-surface)]">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--eh-border-strong)] bg-[var(--camera-surface)]">
           <video
             ref={videoRef}
             id="scanner-video"
@@ -167,7 +167,7 @@ export function ScannerDialog({ open, onOpenChange, onDetected }: ScannerDialogP
           />
         </div>
 
-        <div className="flex flex-col gap-2.5">
+        <div className="flex min-w-0 flex-col gap-3">
           <div className="flex items-center gap-2">
             <Input
               id="scanner-manual-input"
@@ -184,7 +184,7 @@ export function ScannerDialog({ open, onOpenChange, onDetected }: ScannerDialogP
             <Button
               type="button"
               id="scanner-manual-go"
-              className="min-h-11 min-w-16 shrink-0 px-4"
+              className="min-h-[var(--field-height)] min-w-16 shrink-0 px-4"
               onClick={submitManual}
             >
               פתח
@@ -195,7 +195,7 @@ export function ScannerDialog({ open, onOpenChange, onDetected }: ScannerDialogP
             type="button"
             variant="outline"
             id="scanner-demo-ac11"
-            className="min-h-11 w-full justify-center gap-2"
+            className="h-auto min-h-[var(--field-height)] w-full justify-center gap-2 whitespace-normal"
             onClick={handleDemo}
           >
             <ScanBarcode size="var(--icon-sm)" aria-hidden="true" />

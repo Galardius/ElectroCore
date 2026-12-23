@@ -37,3 +37,13 @@ test('pre-CSS browser and installation colors use the same theme pair', () => {
     assert.match(board, new RegExp('--canvas-' + mode + ':\\s*#[0-9a-f]{6};', 'i'));
   }
 });
+
+test('workspace size roles use the shared scale and preserve touch space', () => {
+  for (const [role, minimum] of Object.entries({
+    'field-height': 48, 'page-header-min': 56, 'row-min': 48,
+    'detail-row-min': 64, 'badge-min': 24, 'tile-icon-box': 40,
+  })) {
+    const match = board.match(new RegExp('--' + role + ': var\\(--measure-(\\d+)px\\)'));
+    assert.ok(match && Number(match[1]) >= minimum, role);
+  }
+});

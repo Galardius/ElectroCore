@@ -82,7 +82,7 @@ export function AppSheetHost({ payload, isWideScreen, actions }: AppSheetHostPro
         <DialogContent
           dir="rtl"
           showCloseButton={false}
-          className="mx-portal flex max-h-[var(--measure-86vh)] flex-col gap-0 overflow-hidden rounded-[var(--curve-20px)] border border-[var(--eh-border-strong)] bg-[var(--eh-surface)] p-0 text-[var(--eh-text)] shadow-[var(--eh-float)] sm:max-w-[var(--measure-560px)]"
+          className="mx-portal flex max-h-[var(--measure-86vh)] flex-col gap-0 overflow-hidden rounded-[var(--radius-xl)] border border-[var(--eh-border-strong)] bg-[var(--eh-surface)] p-0 text-[var(--eh-text)] shadow-[var(--eh-float)] sm:max-w-[var(--measure-560px)]"
         >
           <DialogHeader className="flex flex-row items-start justify-between gap-3 border-b border-[var(--eh-border)] px-6 pb-4 pt-5 text-start">
             <div className="min-w-0 flex-1">
@@ -106,7 +106,7 @@ export function AppSheetHost({ payload, isWideScreen, actions }: AppSheetHostPro
               size="icon"
               id="sheet-close"
               aria-label="סגור"
-              className="circle-btn min-h-10 min-w-10 shrink-0"
+              className="circle-btn min-h-11 min-w-11 shrink-0"
               onClick={actions.close}
             >
               <X className="size-[var(--icon-md)]" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function AppSheetHost({ payload, isWideScreen, actions }: AppSheetHostPro
         side="bottom"
         dir="rtl"
         showCloseButton={false}
-        className="mx-portal flex max-h-[var(--measure-86vh)] flex-col gap-0 overflow-hidden rounded-t-[var(--curve-20px)] border-t border-[var(--eh-border-strong)] bg-[var(--eh-surface)] p-0 text-[var(--eh-text)] shadow-[var(--eh-float)]"
+        className="mx-portal flex max-h-[var(--measure-86vh)] flex-col gap-0 overflow-hidden rounded-t-[var(--radius-xl)] border-t border-[var(--eh-border-strong)] bg-[var(--eh-surface)] p-0 text-[var(--eh-text)] shadow-[var(--eh-float)]"
       >
         <div
           aria-hidden="true"

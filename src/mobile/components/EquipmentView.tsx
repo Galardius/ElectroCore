@@ -19,7 +19,6 @@ import {
   Hospital,
   Microwave,
   Salad,
-  Search,
   Settings2,
   ShieldCheck,
   ShowerHead,
@@ -27,12 +26,11 @@ import {
   Stamp,
   ThermometerSun,
   WashingMachine,
-  X,
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { ListSearch } from './ListSearch';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import type { EquipmentSnapshot } from '../types/viewsBridge';
@@ -105,29 +103,13 @@ export function EquipmentView({
         <span />
       </div>
 
-      <div className="search-bar">
-        <Search className="size-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-        <Input
-          type="text"
-          id="eq-search-input"
-          value={snapshot.search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="חיפוש ציוד, דגם או מיקום..."
-          aria-label="חיפוש ציוד"
-          className="h-auto border-0 bg-transparent px-0 py-0 text-base shadow-none focus-visible:ring-0 md:text-sm"
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className={cn('search-clear-btn min-h-11 min-w-11 md:min-h-9 md:min-w-9', snapshot.search.trim() && 'visible')}
-          id="eq-search-clear"
-          aria-label="נקה חיפוש"
-          onClick={() => onSearchChange('')}
-        >
-          <X className="size-4" aria-hidden="true" />
-        </Button>
-      </div>
+      <ListSearch
+        prefix="eq"
+        label="חיפוש ציוד"
+        placeholder="חיפוש ציוד, דגם או מיקום..."
+        value={snapshot.search}
+        onChange={onSearchChange}
+      />
 
       <div id="eq-content-wrap">
         {snapshot.level === 'locations' &&

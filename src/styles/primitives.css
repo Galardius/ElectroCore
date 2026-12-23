@@ -313,7 +313,7 @@ button[aria-disabled="true"],
 
 .f-input {
   width: 100%;
-  height: var(--measure-44px);
+  height: var(--field-height);
   padding: 0 var(--space-md);
   border-radius: var(--radius-md);
   border: var(--line-1px) solid var(--eh-hairline);

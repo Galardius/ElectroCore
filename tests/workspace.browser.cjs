@@ -17,12 +17,56 @@ async function check() {
     await page.addInitScript(() => { window.print = () => {}; });
     await page.goto(server.resolvedUrls.local[0]);
     const click = selector => page.locator(selector).first().click();
+    await page.setViewportSize({ width: 320, height: 700 });
+    await click('#btn-home-scan');
+    const scanner = page.locator('[role=dialog]');
+    await scanner.waitFor();
+    assert.ok(await scanner.evaluate(dialog => {
+      const root = document.querySelector('.ec-mobile-root');
+      return dialog.scrollWidth <= dialog.clientWidth &&
+        Number(getComputedStyle(dialog).zIndex) > Number(getComputedStyle(root).zIndex);
+    }), 'Scanner must fit and paint above the workspace');
+    await page.keyboard.press('Escape');
+    await scanner.waitFor({ state: 'hidden' });
+    await page.setViewportSize({ width: 390, height: 700 });
+    for (const view of ['home', 'equipment', 'team', 'inspections']) {
+      await click('[data-nav=' + view + ']');
+      const search = page.locator('.search-bar:visible');
+      assert.equal(await search.evaluate(e => e.offsetHeight), 48, view);
+      const clear = search.locator('.search-clear-btn');
+      assert.equal(await clear.isVisible(), false);
+      if (view !== 'home') {
+        await search.locator('input').fill('QA');
+        await clear.click();
+        assert.equal(await search.locator('input').inputValue(), '');
+      }
+      if (view === 'team') {
+        const calls = await page.locator('.ct-actions .act-call').evaluateAll(
+          links => links.map(link => link.getBoundingClientRect().left)
+        );
+        assert.ok(calls.length > 1 && Math.max(...calls) - Math.min(...calls) < 1);
+      }
+    }
+    await page.locator('.insp-row').last().scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => {
+      const header = document.querySelector('.insp-sticky-header');
+      const viewport = header.closest('.app-scroll');
+      return viewport.scrollTop > 0 &&
+        Math.abs(header.getBoundingClientRect().top - viewport.getBoundingClientRect().top) < 1;
+    });
     await click('[data-nav=schedule]');
     for (const width of [320, 390, 579, 580, 768, 769, 1024, 1440]) {
       await page.setViewportSize({ width, height: 820 });
       const arrows = page.locator('.mx-month-nav .mx-nav-arrow');
       await arrows.first().waitFor({ state: 'visible' });
       assert.equal(await arrows.count(), 2);
+      assert.ok(await page.locator('.mx-board-head .mx-view-switcher').evaluate(list => {
+        const bounds = list.getBoundingClientRect();
+        return [...list.querySelectorAll('[role=tab]')].every(tab => {
+          const box = tab.getBoundingClientRect();
+          return tab.offsetHeight >= 44 && box.top >= bounds.top - 0.5 && box.bottom <= bounds.bottom + 0.5;
+        });
+      }), 'View controls must fit their track at ' + width);
       for (const arrow of await arrows.all()) {
         const box = await arrow.boundingBox();
         assert.ok(box && box.x >= 0 && box.x + box.width <= width);

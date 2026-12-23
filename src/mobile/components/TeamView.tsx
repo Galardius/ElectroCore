@@ -1,8 +1,8 @@
-import { ArrowRight, Mail, MessageCircle, Phone, Search, Star, X } from 'lucide-react';
+import { ArrowRight, Mail, MessageCircle, Phone, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { ListSearch } from './ListSearch';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import type { TeamSnapshot } from '../types/viewsBridge';
@@ -53,29 +53,13 @@ export function TeamView({
         </Button>
       </div>
 
-      <div className="search-bar">
-        <Search className="size-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-        <Input
-          type="text"
-          id="ct-search-input"
-          value={snapshot.search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="חיפוש איש קשר, תחום או ספק..."
-          aria-label="חיפוש אנשי קשר"
-          className="h-auto border-0 bg-transparent px-0 py-0 text-base shadow-none focus-visible:ring-0 md:text-sm"
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className={cn('search-clear-btn min-h-11 min-w-11 md:min-h-9 md:min-w-9', snapshot.search.trim() && 'visible')}
-          id="ct-search-clear"
-          aria-label="נקה חיפוש"
-          onClick={() => onSearchChange('')}
-        >
-          <X className="size-4" aria-hidden="true" />
-        </Button>
-      </div>
+      <ListSearch
+        prefix="ct"
+        label="חיפוש אנשי קשר"
+        placeholder="חיפוש איש קשר, תחום או ספק..."
+        value={snapshot.search}
+        onChange={onSearchChange}
+      />
 
       <div id="contacts-grouped-wrap">
         {!snapshot.groups.length ? (
@@ -111,16 +95,10 @@ export function TeamView({
                     >
                       <Star className="size-[var(--icon-md)]" aria-hidden="true" />
                     </Button>
-                    <div className="ct-main">
-                      <button
-                        type="button"
-                        className="ct-name-btn"
-                        onClick={() => onOpenContact(c.personIdx)}
-                      >
-                        {c.name}
-                      </button>
+                    <button type="button" className="ct-main" onClick={() => onOpenContact(c.personIdx)}>
+                      <span className="ct-name-btn">{c.name}</span>
                       {c.phone && <span className="ct-phone-txt ltr-val">{c.phone}</span>}
-                    </div>
+                    </button>
                     {(c.canCall || c.canWa || c.canMail) && (
                       <div className="ct-actions">
                         {c.canCall && (
