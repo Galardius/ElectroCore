@@ -42,6 +42,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
+import { RadialGauge } from './RadialGauge';
 import type { EquipmentSnapshot } from '../types/viewsBridge';
 
 const EQUIPMENT_ICON_MAP: Record<string, LucideIcon> = {
@@ -245,17 +246,13 @@ export function EquipmentView({
                   />
                 </div>
               </div>
-              <div
-                className="grid size-16 shrink-0 place-items-center rounded-full"
-                style={{
-                  backgroundImage: `conic-gradient(var(--pal-blue) 0%, var(--pal-cyan) ${telemetry.operationalPct}%, var(--eh-surface-in) 0)`,
-                  boxShadow: telemetry.operationalPct > 0 ? 'var(--led-glow-active)' : undefined,
-                }}
-              >
-                <span className="num-mono grid size-[52px] place-items-center rounded-full bg-[var(--eh-surface)] text-xs font-bold text-[var(--eh-text)]" dir="ltr">
-                  {telemetry.operationalPct}%
-                </span>
-              </div>
+              <RadialGauge
+                value={telemetry.operationalPct}
+                size={64}
+                strokeWidth={6}
+                labelClassName="text-xs"
+                ariaLabel={`תקין ופעיל ${telemetry.operationalPct}%`}
+              />
             </div>
 
             {/* Fault / In Maintenance */}
@@ -333,10 +330,8 @@ export function EquipmentView({
                     }
                   }}
                   className={cn(
-                    'flex cursor-pointer flex-col gap-4 rounded-[20px] border bg-[var(--eh-surface)] p-5 text-start shadow-[var(--elev-raised)] transition-all hover:bg-[var(--eh-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pal-blue)]',
-                    isSelected
-                      ? 'border-[var(--pal-blue)] shadow-[var(--led-glow-active)]'
-                      : 'border-[var(--eh-hairline)] dark:border-white/[0.07]',
+                    'cyber-card flex cursor-pointer flex-col gap-4 rounded-[20px] p-5 text-start transition-all hover:bg-[var(--eh-surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pal-blue)]',
+                    isSelected && 'led-active-rim',
                   )}
                 >
                   <div className="flex items-start justify-between gap-3">

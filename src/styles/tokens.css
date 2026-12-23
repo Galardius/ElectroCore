@@ -281,7 +281,7 @@
   --eh-canvas: var(--eh-bg);
   --eh-surface: #f5f7fa;
   --eh-surface-elevated: #f5f7fa;
-  --eh-surface-in: #eaf0f6;
+  --eh-surface-in: #e8eef5;
   --eh-surface-inset: var(--eh-surface-in);
   --eh-surface-hover: #edf2f8;
   --eh-surface-active: #e6f2ff;
@@ -289,9 +289,9 @@
   --eh-button-hover: #eef3f8;
   --eh-button-active: #e6f2ff;
 
-  --eh-text: #1c2430;
-  --eh-text-muted: #8a96a6;
-  --eh-text-subtle: #8a96a6;
+  --eh-text: #152030;
+  --eh-text-muted: #64748b;
+  --eh-text-subtle: #64748b;
 
   /* Crisp Brushed Silver Hairlines */
   --eh-hairline: #c8d0da;
@@ -304,10 +304,10 @@
 
   /* Soft Ceramic Neumorphism Depth (NO muddy gray drop shadows) */
   --elev-flat: none;
-  --elev-raised: -4px -4px 10px rgba(255, 255, 255, 0.85), 6px 6px 14px rgba(163, 177, 198, 0.35);
-  --elev-raised-sm: -3px -3px 8px rgba(255, 255, 255, 0.80), 4px 4px 10px rgba(163, 177, 198, 0.28);
-  --elev-inset: inset 2px 2px 6px rgba(163, 177, 198, 0.45), inset -2px -2px 6px rgba(255, 255, 255, 0.80);
-  --elev-inset-sm: inset 1.5px 1.5px 4px rgba(163, 177, 198, 0.40), inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.78);
+  --elev-raised: -5px -5px 12px rgba(255, 255, 255, 0.88), 6px 6px 15px rgba(163, 177, 198, 0.34);
+  --elev-raised-sm: -3px -3px 8px rgba(255, 255, 255, 0.85), 4px 4px 10px rgba(163, 177, 198, 0.28);
+  --elev-inset: inset 2px 2px 6px rgba(163, 177, 198, 0.45), inset -2px -2px 6px rgba(255, 255, 255, 0.85);
+  --elev-inset-sm: inset 1.5px 1.5px 4px rgba(163, 177, 198, 0.42), inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.80);
 
   /* Semantic depth aliases (referenced across stylesheets) */
   --eh-neu-out: var(--elev-raised);
@@ -423,12 +423,12 @@
   --eh-surface-inset: #151518;
   --eh-surface-hover: #2e2e34;
   --eh-surface-active: #2a2a2f;
-  --eh-button-bg: #252529;
-  --eh-button-hover: #2e2e34;
+  --eh-button-bg: #2b2b30;
+  --eh-button-hover: #323238;
   --eh-button-active: #1a1a1e;
 
-  --eh-text: #f1f2f4;
-  --eh-text-muted: #9a9da6;
+  --eh-text: #f0f2f5;
+  --eh-text-muted: #9298a3;
   --eh-text-subtle: #8a8d96;
 
   --accent-text: #29c7ff;
@@ -436,9 +436,9 @@
   --accent-soft: rgba(0, 127, 255, 0.14);
 
   /* Subtle Neutral Hairlines */
-  --eh-hairline: rgba(255, 255, 255, 0.06);
+  --eh-hairline: rgba(255, 255, 255, 0.07);
   --eh-border: var(--eh-hairline);
-  --eh-border-strong: rgba(255, 255, 255, 0.11);
+  --eh-border-strong: rgba(255, 255, 255, 0.12);
   --eh-led-edge-top: none;
   --eh-frosted: rgba(30, 30, 33, 0.90);
   --eh-frosted-nav: rgba(37, 37, 41, 0.92);
@@ -446,10 +446,10 @@
 
   /* Soft Dark Elevation — Matte Graphite */
   --elev-flat: none;
-  --elev-raised: -3px -3px 8px rgba(255, 255, 255, 0.025), 6px 6px 16px rgba(0, 0, 0, 0.45);
-  --elev-raised-sm: -2px -2px 6px rgba(255, 255, 255, 0.02), 4px 4px 12px rgba(0, 0, 0, 0.38);
-  --elev-inset: inset 2px 2px 6px rgba(0, 0, 0, 0.65), inset -1px -1px 4px rgba(255, 255, 255, 0.03);
-  --elev-inset-sm: inset 1.5px 1.5px 4px rgba(0, 0, 0, 0.60);
+  --elev-raised: -4px -4px 10px rgba(255, 255, 255, 0.025), 8px 8px 18px rgba(0, 0, 0, 0.48);
+  --elev-raised-sm: -2px -2px 6px rgba(255, 255, 255, 0.02), 4px 4px 12px rgba(0, 0, 0, 0.40);
+  --elev-inset: inset 2px 2px 7px rgba(0, 0, 0, 0.72), inset -1px -1px 4px rgba(255, 255, 255, 0.03);
+  --elev-inset-sm: inset 1.5px 1.5px 5px rgba(0, 0, 0, 0.68), inset -1px -1px 3px rgba(255, 255, 255, 0.025);
 
   /* Restrained Active / Hover / Focus Layer — Dark */
   --eh-led-hairline: rgba(28, 200, 255, 0.32);
@@ -488,6 +488,51 @@
   --eh-week-pill-border: rgba(255, 255, 255, 0.08);
   --eh-week-pill-text: #f1f2f4;
   --eh-week-pill-hover-bg: #2e2e34;
+}
+
+/* Shared Cyber White LED & Matte Graphite Surface Utilities */
+@layer components {
+  .cyber-card {
+    background: var(--eh-surface);
+    border: 1px solid var(--eh-hairline);
+    box-shadow: var(--elev-raised);
+  }
+
+  .cyber-recessed {
+    background: var(--eh-surface-in);
+    border: 1px solid var(--eh-hairline);
+    box-shadow: var(--elev-inset);
+  }
+
+  .cyber-btn {
+    background: var(--eh-button-bg);
+    border: 1px solid var(--eh-hairline);
+    box-shadow: var(--elev-raised-sm);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.14s ease;
+  }
+
+  @media (hover: hover) {
+    .cyber-btn:hover {
+      border-color: var(--eh-led-hairline);
+      box-shadow: 0 0 12px rgba(28, 200, 255, 0.24);
+    }
+  }
+
+  .led-gradient-bg {
+    background: linear-gradient(135deg, #007fff 0%, #1cc8ff 100%);
+    box-shadow: 0 0 14px rgba(28, 200, 255, 0.35);
+    color: #ffffff;
+  }
+
+  .led-underline {
+    background: linear-gradient(90deg, #007fff 0%, #1cc8ff 100%);
+    box-shadow: 0 0 10px rgba(28, 200, 255, 0.65);
+  }
+
+  .led-active-rim {
+    border-color: #007fff !important;
+    box-shadow: 0 0 0 1px rgba(28, 200, 255, 0.35), 0 0 16px rgba(0, 127, 255, 0.18) !important;
+  }
 }
 
 /* Mobile body sizing (RESPONSIVE.md) */
@@ -989,8 +1034,8 @@
 .home-shell {
   --dash-canvas: #eef3f8;
   --dash-card: #f5f7fa;
-  --dash-ink: #1c2430;
-  --dash-muted: #8a96a6;
+  --dash-ink: #152030;
+  --dash-muted: #64748b;
   --dash-line: #c8d0da;
   --dash-blue: #007fff;
   --dash-soft: #e6f2ff;
@@ -998,7 +1043,7 @@
   --dash-mint: #e8f8ed;
   --dash-orange: #c95600;
   --dash-sand: #fff1e5;
-  --dash-shade: #eaf0f6;
+  --dash-shade: #e8eef5;
   --dash-fill: linear-gradient(135deg, #007fff 0%, #1cc8ff 100%);
   --dash-action: linear-gradient(135deg, #007fff 0%, #1cc8ff 100%);
   --dash-action-text: #fff;
@@ -1017,8 +1062,8 @@
 .ec-mobile-root[data-mobile-theme="dark"] .home-shell {
   --dash-canvas: #1e1e21;
   --dash-card: #252529;
-  --dash-ink: #f1f2f4;
-  --dash-muted: #9a9da6;
+  --dash-ink: #f0f2f5;
+  --dash-muted: #9298a3;
   --dash-line: rgba(255, 255, 255, 0.06);
   --dash-blue: #29c7ff;
   --dash-soft: rgba(0, 127, 255, 0.14);

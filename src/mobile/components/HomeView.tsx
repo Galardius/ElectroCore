@@ -4,6 +4,7 @@ import {
   ScanBarcode, Utensils, Wrench, type LucideIcon,
 } from 'lucide-react';
 import { dashboard as copy } from '../../content/ui.he.json';
+import { RadialGauge } from './RadialGauge';
 import type { HomeSnapshot, MobileControllerApi } from '../types/homeBridge';
 
 export interface HomeViewProps {
@@ -78,15 +79,13 @@ export function HomeView({ snapshot: s, hidden, api }: HomeViewProps) {
     <div id="home-main-content" className="dashboard" dir="rtl">
       <section className="dash-panel dash-summary">
         <button type="button" className="dash-month" onClick={() => api?.jumpToCurrentMonthSchedule()}>
-          <span
-            className="dash-ring"
-            style={{
-              backgroundImage: `conic-gradient(var(--pal-blue) 0%, var(--pal-cyan) ${s.progressPct}%, var(--dash-shade) 0)`,
-              boxShadow: s.progressPct > 0 ? 'var(--led-glow-active)' : undefined,
-            }}
-          >
-            <b className="num-mono" dir="ltr">{s.progressPct}%</b>
-          </span>
+          <RadialGauge
+            value={s.progressPct}
+            size={84}
+            strokeWidth={7}
+            labelClassName="text-[length:var(--dash-number)]"
+            ariaLabel={`${copy.monthly} ${s.progressPct}%`}
+          />
           <span>
             <strong>{copy.monthly}</strong>
             <small>{s.monthName} <span className="num-mono" dir="ltr">{s.year}</span> · {copy.local}</small>

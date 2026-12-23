@@ -62,11 +62,7 @@ export function AppNav({ activeView, onSelect }: AppNavProps) {
             {isActive && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none hidden h-[2px] rounded-full min-[769px]:absolute min-[769px]:inset-x-2 min-[769px]:bottom-0 min-[769px]:block"
-                style={{
-                  background: 'var(--accent-grad)',
-                  boxShadow: 'var(--led-glow-active)',
-                }}
+                className="led-underline pointer-events-none hidden h-[2.5px] rounded-full min-[769px]:absolute min-[769px]:inset-x-2 min-[769px]:bottom-0 min-[769px]:block"
               />
             )}
           </Button>

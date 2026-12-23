@@ -1100,23 +1100,24 @@ export default function ScheduleBoard({ onOpenInspections }: ScheduleBoardProps 
               <div className="mx-head-side flex items-center gap-2">
                 <Button
                   type="button"
-                  size="icon"
-                  className="min-h-10 min-w-10 rounded-xl border-0 text-white shadow-[var(--led-glow-active)] transition-transform active:scale-95"
-                  style={{ background: 'var(--accent-grad)' }}
+                  size="sm"
+                  className="led-gradient-bg min-h-10 gap-1.5 rounded-xl border-0 px-3.5 text-xs font-semibold transition-transform active:scale-95"
                   onClick={openAddModal}
                   aria-label="הוסף טיפול"
                   title="הוסף טיפול"
                 >
                   <Plus size="var(--icon-md)" aria-hidden="true" />
+                  <span className="hidden sm:inline">טיפול חדש</span>
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="min-h-10 rounded-xl border border-[var(--eh-hairline)] bg-[var(--eh-surface)] px-3.5 text-xs font-semibold shadow-[var(--elev-raised-sm)] hover:border-[var(--eh-led-hairline)] hover:text-[var(--accent-text)] dark:border-white/[0.08]"
+                  className="cyber-btn min-h-10 gap-2 rounded-xl px-3.5 text-xs font-semibold"
                   onClick={handleJumpToday}
                 >
-                  היום
+                  <span className="size-2 rounded-full bg-[var(--pal-cyan)] shadow-[var(--led-glow-active)]" aria-hidden="true" />
+                  <span>היום</span>
                 </Button>
               </div>
 
@@ -1468,6 +1469,51 @@ export default function ScheduleBoard({ onOpenInspections }: ScheduleBoardProps 
                   </TabsList>
                 </Tabs>
               </div>
+            </div>
+
+            {/* 12-Month Overview Card Grid */}
+            <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {MONTHS_HE.map((mLabel, mIdx) => {
+                const isCur = activeYear === currentYear && mIdx === currentMonth;
+                const monthItems = yearTreatments.filter((t) => t.month === mIdx);
+                const doneCount = monthItems.filter((t) => t.completed).length;
+                const pct = monthItems.length ? Math.round((doneCount / monthItems.length) * 100) : 0;
+                return (
+                  <button
+                    key={`card-${mLabel}`}
+                    type="button"
+                    onClick={() => {
+                      setActiveMonth(mIdx);
+                      setView('monthly');
+                    }}
+                    className={`cyber-card flex flex-col gap-3 rounded-[20px] p-4 text-start transition-all hover:bg-[var(--eh-surface-hover)] ${
+                      isCur ? 'led-active-rim' : ''
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-sans text-sm font-bold text-[var(--eh-text)]">
+                        {mLabel}
+                      </span>
+                      <span
+                        className="cyber-recessed num-mono inline-flex h-6 min-w-8 items-center justify-center rounded-full px-2 text-xs font-semibold text-[var(--eh-text)]"
+                        dir="ltr"
+                      >
+                        {monthItems.length}
+                      </span>
+                    </div>
+                    <div className="cyber-recessed h-2 w-full overflow-hidden rounded-full border-0">
+                      <div
+                        className={pct > 0 ? 'led-gradient-bg h-full rounded-full' : 'h-full'}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[var(--eh-text-muted)]">
+                      <span>הושלמו <span className="num-mono font-semibold text-[var(--eh-text)]" dir="ltr">{doneCount}/{monthItems.length}</span></span>
+                      <span className="num-mono font-semibold text-[var(--accent-text)]" dir="ltr">{pct}%</span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="mx-annual-scroll">
