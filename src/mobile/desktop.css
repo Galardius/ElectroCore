@@ -586,30 +586,6 @@
     gap: var(--space-sm);
   }
 
-  .quick-btn {
-    min-height: 0;
-    font-size: var(--text-sm);
-    padding: var(--space-md);
-    gap: var(--space-sm);
-  }
-
-  .quick-icon {
-    width: var(--measure-32px);
-    height: var(--measure-32px);
-  }
-
-  .hero-banner {
-    min-height: var(--measure-196px);
-  }
-
-  .hero-banner > svg {
-    width: 34%;
-  }
-
-  .hero-count {
-    font-size: var(--text-sm);
-  }
-
   #view-equipment.active,
   #view-team.active {
     grid-template-columns: minmax(0, 1fr) minmax(var(--measure-240px), 46%);
@@ -999,16 +975,6 @@
     margin-inline-start: auto;
   }
 
-  .quick-btn {
-    padding-inline: var(--space-22px);
-    font-size: var(--text-md);
-  }
-
-  .quick-icon {
-    width: var(--measure-38px);
-    height: var(--measure-38px);
-  }
-
   .eq4-card {
     min-height: var(--measure-204px);
   }
@@ -1060,9 +1026,6 @@
     break-inside: avoid;
   }
 
-  .quick-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 }

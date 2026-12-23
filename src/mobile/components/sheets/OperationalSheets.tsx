@@ -106,7 +106,7 @@ export function AlertsSheet({
     <div className="flex flex-col gap-3">
       {payload.pending.length > 0 && (
         <div className="flex flex-col gap-2">
-          <div className="text-xs font-extrabold text-[var(--primary)]">
+          <div className="text-xs font-extrabold text-[var(--accent-text)]">
             ממתינות לביצוע (<span dir="ltr">{payload.pending.length}</span>)
           </div>
           <Card className="entries-card gap-0 overflow-hidden p-0">

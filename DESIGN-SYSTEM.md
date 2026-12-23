@@ -36,6 +36,8 @@ Use `--page-header-min` for view headings, `--field-height` for search and form 
 
 The inspection header offsets the scroll container's `--workspace-inset` and uses an opaque canvas. Keep the mobile dock through 768 CSS pixels. Use inline navigation from 769 pixels.
 
-## Home dashboard
+## Unified theme & Home dashboard
 
-The home variant in [home.css](src/mobile/home.css) uses the scoped `--dash-*` roles in the token board for the canvas, cards, actions, typography, progress and frequency labels. The header and navigation use this variant only on Home. Keep monthly signatures device-local and separate from scheduled work. Week four extends through the last day of the displayed month.
+All workspace views share the unified Light (`--canvas-light: #f2f5f9`, `--eh-surface: #ffffff`, `--eh-surface-in: #f6f8fb`, `--eh-hairline: #dce4ee`, `--action-light: #065fde`) and Dark (`--canvas-dark: #0c121d`, `--eh-surface: #151e2c`, `--eh-surface-in: #1b283a`, `--eh-hairline: #29374b`, `--action-dark: #66b6ff`) surfaces, along with brand accent `--eh-brand-x` and accessible WhatsApp action token `--eh-wa-icon`. The header and navigation apply consistently across all views, with the global search bar scoped to Home and mobile/desktop switching at `768px` / `769px`.
+
+The home dashboard in [home.css](src/mobile/home.css) uses the scoped `--dash-*` roles in the token board for its KPI ring, weekly cards, actions, progress, and frequency pills. Keep monthly signatures device-local and separate from scheduled work. Week four extends through the last day of the displayed month.

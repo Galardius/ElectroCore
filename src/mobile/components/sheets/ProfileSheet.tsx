@@ -24,7 +24,7 @@ export function ProfileSheet({
   }, [actions, payload.activeTech, payload.theme, payload.autoTheme]);
 
   const nextThemeLabel =
-    payload.theme === 'light' ? 'מעבר למצב כהה (גרפיט)' : 'מעבר למצב בהיר';
+    payload.theme === 'light' ? 'מעבר למצב כהה' : 'מעבר למצב בהיר';
 
   return (
     <div className="flex flex-col gap-3">
