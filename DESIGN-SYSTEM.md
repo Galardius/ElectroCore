@@ -35,3 +35,7 @@ Start each design task here. [tokens.css](src/styles/tokens.css) owns the values
 Use `--page-header-min` for view headings, `--field-height` for search and form controls, `--row-min` for single lines and `--detail-row-min` for contact rows. Rows can grow with Hebrew labels. Use `--badge-min` for frequency labels and `--tile-icon-box` for category and shortcut icons. Keep `--tap-min` independent of the icon size. ListSearch owns equipment, inspection and contact search. The global search shares its surface and keeps the scanner and voice actions.
 
 The inspection header offsets the scroll container's `--workspace-inset` and uses an opaque canvas. Keep the mobile dock through 768 CSS pixels. Use inline navigation from 769 pixels.
+
+## Home dashboard
+
+The home variant in [home.css](src/mobile/home.css) uses the scoped `--dash-*` roles in the token board for the canvas, cards, actions, typography, progress and frequency labels. The header and navigation use this variant only on Home. Keep monthly signatures device-local and separate from scheduled work. Week four extends through the last day of the displayed month.

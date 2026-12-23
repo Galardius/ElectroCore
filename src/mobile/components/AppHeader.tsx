@@ -1,3 +1,4 @@
+import { dashboard, home } from '../../content/ui.he.json';
 import { useState, type ReactNode } from 'react';
 import {
   Bell,
@@ -231,7 +232,7 @@ export function AppHeader({
                 onSelectResult(searchResults[0]);
               }
             }}
-            placeholder="חיפוש..."
+            placeholder={snapshot.activeView === 'home' ? dashboard.search : home.quickSearch.placeholder}
             aria-label="חיפוש כללי"
             className="h-auto min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
           />

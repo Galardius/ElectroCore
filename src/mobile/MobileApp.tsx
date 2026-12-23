@@ -20,6 +20,7 @@ import type { EquipmentSnapshot, InspectionsSnapshot, TeamSnapshot } from './typ
 import { cn } from '@/lib/utils';
 import './mobile.css';
 import './desktop.css';
+import './home.css';
 
 export default function Workspace() {
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -191,7 +192,7 @@ export default function Workspace() {
     <div ref={rootRef} className="ec-mobile-root" dir="rtl">
       <div id="a4-sheet" className="mobile-print-sheet" />
 
-      <div className="app-shell" dir="rtl">
+      <div className={cn('app-shell', activeView === 'home' && 'home-shell')} dir="rtl">
         {/* Brand Splash Screen */}
         <div className="ec-splash" id="ec-splash" aria-hidden="true">
           <div className="ec-splash-logo-wrap">

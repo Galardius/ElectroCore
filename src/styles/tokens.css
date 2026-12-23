@@ -1014,3 +1014,60 @@
   --icon-17px: 17px;
   --icon-stroke-active: 2.1;
 }
+
+/* Home-only surfaces and status pairs. */
+.home-shell {
+  --dash-canvas: #f2f5f9;
+  --dash-card: #fff;
+  --dash-ink: #12253f;
+  --dash-muted: #536981;
+  --dash-line: #dce4ee;
+  --dash-blue: #065fde;
+  --dash-soft: #e9f2ff;
+  --dash-green: #087962;
+  --dash-mint: #def7ef;
+  --dash-orange: #a25a07;
+  --dash-sand: #fff1d9;
+  --dash-shade: #f6f8fb;
+  --dash-fill: #1679fa;
+  --dash-action: #0868e8;
+  --dash-action-text: #fff;
+  --dash-max: 1180px;
+  --dash-search: 400px;
+  --dash-gap: var(--measure-12px);
+  --dash-pad: var(--measure-15px);
+  --dash-title: var(--type-16px);
+  --dash-body: var(--type-14px);
+  --dash-detail: var(--type-12px);
+  --dash-ring: var(--measure-68px);
+  --dash-icon: var(--measure-34px);
+  --dash-number: var(--measure-18px);
+}
+
+.ec-mobile-root[data-mobile-theme="dark"] .home-shell {
+  --dash-canvas: #0c121d;
+  --dash-card: #151e2c;
+  --dash-ink: #edf4ff;
+  --dash-muted: #a3b4cb;
+  --dash-line: #29374b;
+  --dash-blue: #66b6ff;
+  --dash-soft: #193453;
+  --dash-green: #5cdebf;
+  --dash-mint: #123c39;
+  --dash-orange: #ffc577;
+  --dash-sand: #402f1c;
+  --dash-shade: #1b283a;
+}
+
+@media (min-width: 769px) {
+  .home-shell {
+    --dash-gap: var(--measure-20px);
+    --dash-pad: var(--measure-24px);
+    --dash-title: var(--type-19px);
+    --dash-body: var(--type-15px);
+    --dash-detail: var(--type-14px);
+    --dash-ring: var(--measure-110px);
+    --dash-icon: var(--measure-40px);
+    --dash-number: var(--measure-24px);
+  }
+}

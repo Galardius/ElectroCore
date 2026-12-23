@@ -65,6 +65,7 @@ export interface HomeSnapshot {
   techName: string;
   dateStr: string;
   monthName: string;
+  daysInMonth: number;
   year: number;
   doneCount: number;
   dueCount: number;

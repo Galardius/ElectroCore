@@ -468,6 +468,7 @@ function esc(v) {
         techName: techObj.name,
         dateStr: now.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' }),
         monthName: MONTHS_ALL[monthIdx].name,
+        daysInMonth: new Date(now.getFullYear(), monthIdx + 1, 0).getDate(),
         year: now.getFullYear(),
         doneCount: done,
         dueCount: due.length,
