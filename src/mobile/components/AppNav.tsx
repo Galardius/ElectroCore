@@ -55,7 +55,7 @@ export function AppNav({ activeView, onSelect }: AppNavProps) {
             )}
             onClick={() => onSelect(id)}
           >
-            <span className="bn-icon inline-flex items-center justify-center min-[769px]:hidden" aria-hidden="true">
+            <span className="bn-icon inline-flex items-center justify-center min-[769px]:hidden min-[1100px]:inline-flex" aria-hidden="true">
               <Icon size="var(--icon-md)" strokeWidth={isActive ? 'var(--icon-stroke-active)' : 'var(--icon-stroke)'} />
             </span>
             <span className="whitespace-nowrap">{label}</span>

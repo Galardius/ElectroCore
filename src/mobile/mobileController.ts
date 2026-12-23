@@ -13,7 +13,7 @@ export type { MobileControllerApi, MobileControllerBridge };
 
 const FREQ_LABELS = {
   m: { label: 'חודשי', cls: 'm' },
-  q: { label: 'תלת־חודשי', cls: 'q' },
+  q: { label: 'רבעוני', cls: 'q' },
   y: { label: 'שנתי', cls: 'y' },
   x: { label: 'חיצוני / מוסמך', cls: 'x' },
 };

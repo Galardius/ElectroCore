@@ -219,13 +219,16 @@ export function InspectionsView({
 
   return (
     <>
-      <div className="insp-sticky-header">
+      <div className={cn('insp-sticky-header', !isExec && 'insp-list-mode')}>
         <div className="view-header no-end">
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="circle-btn min-h-11 min-w-11"
+            className={cn(
+              'circle-btn insp-back-btn min-h-11 min-w-11',
+              !isExec && 'min-[769px]:hidden',
+            )}
             aria-label="חזור"
             onClick={onBack}
           >

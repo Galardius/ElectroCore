@@ -33,7 +33,7 @@ export function TeamView({
           type="button"
           variant="ghost"
           size="icon"
-          className="circle-btn min-h-11 min-w-11"
+          className="circle-btn min-h-11 min-w-11 min-[769px]:hidden"
           aria-label="חזור"
           onClick={onBack}
         >

@@ -375,15 +375,7 @@ function saveScheduleState(next: StoredScheduleState): void {
   }
 }
 
-function isPastDate(year: number, month: number, week: number, ref: Date): boolean {
-  const ry = ref.getFullYear();
-  const rm = ref.getMonth();
-  const rw = Math.min(4, Math.ceil(ref.getDate() / 7));
-  return year < ry || (year === ry && (month < rm || (month === rm && week < rw)));
-}
-
 function buildAllTreatments(
-  refDate: Date,
   rollingAnchors: Record<string, { year: number; month: number }>,
   compressorService: VariableCompressorService,
   completedMap: Record<string, boolean>,
@@ -405,7 +397,6 @@ function buildAllTreatments(
     extra?: { ruleKey?: string; requiresCoordination?: boolean; intervalLabel?: string },
   ) => {
     const sys = SYSTEMS.find((s) => s.id === systemId);
-    const defaultDone = !extra?.requiresCoordination && isPastDate(year, month, week, refDate);
     items.push({
       id,
       systemId,
@@ -420,7 +411,7 @@ function buildAllTreatments(
       owner,
       notes,
       checklist,
-      completed: id in completedMap ? completedMap[id] : defaultDone,
+      completed: Boolean(completedMap[id]),
       ...extra,
     });
   };
@@ -773,14 +764,12 @@ export default function ScheduleBoard() {
   const treatments = useMemo(
     () =>
       buildAllTreatments(
-        today,
         stored.rollingAnchors,
         stored.compressorService,
         stored.completedMap,
         stored.customTreatments,
       ),
     [
-      today,
       stored.rollingAnchors,
       stored.compressorService,
       stored.completedMap,

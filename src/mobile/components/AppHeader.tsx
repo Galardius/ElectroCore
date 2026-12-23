@@ -100,7 +100,7 @@ export function AppHeader({
     <>
       <header
         className={cn(
-          'home-top-bar sticky top-0 z-30 w-full border-b border-[var(--eh-border-strong)] bg-[var(--eh-surface)]/95 backdrop-blur-md',
+          'home-top-bar sticky top-0 z-30 h-auto w-full shrink-0 border-b border-[var(--eh-border-strong)] bg-[var(--eh-surface)]/95 backdrop-blur-md',
           'm-0 rounded-none border-x-0 border-t-0 shadow-none',
         )}
         dir="rtl"
@@ -108,7 +108,7 @@ export function AppHeader({
         <div
           className={cn(
             'mx-auto flex h-14 w-full items-center justify-between gap-2 px-[var(--gutter)]',
-            'md:grid md:max-w-[var(--desktop-max)] md:grid-cols-[1fr_auto_1fr] md:gap-4',
+            'min-[769px]:grid min-[769px]:h-[var(--measure-68px)] min-[769px]:max-w-[var(--desktop-max)] min-[769px]:grid-cols-[1fr_auto_1fr] min-[769px]:gap-4',
           )}
         >
           {/* Start zone (right in RTL): Brand wordmark */}
@@ -126,7 +126,7 @@ export function AppHeader({
           ) : null}
 
           {/* End zone (left in RTL): Alerts, Theme, Profile at equal sizing */}
-          <div className="header-actions flex shrink-0 items-center gap-1 justify-self-end md:gap-1.5">
+          <div className="header-actions flex shrink-0 items-center gap-1 justify-self-end min-[769px]:gap-1.5">
             <Button
               type="button"
               variant="ghost"
@@ -134,7 +134,7 @@ export function AppHeader({
               id="btn-alerts"
               onClick={onOpenAlerts}
               aria-label="התראות"
-              className="circle-btn relative min-h-11 min-w-11 border-0 bg-transparent shadow-none hover:bg-[var(--eh-surface-hover)] md:size-9 md:min-h-9 md:min-w-9"
+              className="circle-btn relative min-h-11 min-w-11 border-0 bg-transparent shadow-none hover:bg-[var(--eh-surface-hover)]"
             >
               <Bell className="size-[var(--icon-md)]" aria-hidden="true" />
               <span
@@ -150,7 +150,7 @@ export function AppHeader({
               onClick={onToggleTheme}
               aria-label={isDark ? 'מעבר למצב בהיר' : 'מעבר למצב כהה'}
               aria-pressed={isDark}
-              className="circle-btn theme-toggle-btn min-h-11 min-w-11 border-0 bg-transparent shadow-none hover:bg-[var(--eh-surface-hover)] md:size-9 md:min-h-9 md:min-w-9"
+              className="circle-btn theme-toggle-btn min-h-11 min-w-11 border-0 bg-transparent shadow-none hover:bg-[var(--eh-surface-hover)]"
             >
               {isDark ? (
                 <Sun className="size-[var(--icon-md)]" aria-hidden="true" />
@@ -166,7 +166,7 @@ export function AppHeader({
               onClick={onOpenProfile}
               title={`טכנאי פעיל: ${snapshot.techName}`}
               aria-label={`הגדרות תצוגה וטכנאי (${snapshot.techName})`}
-              className="avatar-btn min-h-11 min-w-11 border-0 bg-[var(--eh-surface-in)] shadow-none hover:bg-[var(--eh-surface-hover)] md:size-9 md:min-h-9 md:min-w-9"
+              className="avatar-btn min-h-11 min-w-11 border-0 bg-[var(--eh-surface-in)] shadow-none hover:bg-[var(--eh-surface-hover)]"
             >
               <User className="size-[var(--icon-md)]" aria-hidden="true" />
             </Button>
@@ -174,20 +174,20 @@ export function AppHeader({
         </div>
       </header>
 
-      {/* Greeting + Date + Slim Global Search strip */}
-      <div
-        className={cn(
-          'mx-auto w-full px-[var(--gutter)] pt-3 pb-3',
-          isWideScreen &&
-            'flex max-w-[var(--desktop-max)] flex-wrap items-center justify-between gap-3 pt-4 pb-0',
-        )}
-        dir="rtl"
-      >
-        {snapshot.activeView === 'home' && (
-          <div className="home-greeting-row m-0 mb-2.5 flex min-w-0 items-baseline gap-2 p-0 md:mb-0">
+      {/* Greeting + Date + Global Search strip (Home view only; secondary views have dedicated ListSearch) */}
+      {snapshot.activeView === 'home' && (
+        <div
+          className={cn(
+            'mx-auto w-full px-[var(--gutter)] pt-3 pb-3',
+            isWideScreen &&
+              'flex max-w-[var(--desktop-max)] flex-wrap items-center justify-between gap-3 pt-4 pb-0',
+          )}
+          dir="rtl"
+        >
+          <div className="home-greeting-row m-0 mb-2.5 flex min-w-0 items-baseline gap-2 p-0 min-[769px]:mb-0">
             <h1
               id="home-greeting"
-              className="m-0 text-[length:var(--type-18px)] leading-tight font-semibold tracking-tight text-[var(--eh-text)] md:text-[length:var(--type-19px)]"
+              className="m-0 text-[length:var(--type-18px)] leading-tight font-semibold tracking-tight text-[var(--eh-text)] min-[769px]:text-[length:var(--type-19px)]"
             >
               שלום, {snapshot.techName}
             </h1>
@@ -201,82 +201,79 @@ export function AppHeader({
               {snapshot.dateStr}
             </span>
           </div>
-        )}
 
-        <div
-          id="home-search-bar"
-          className={cn(
-            'search-bar m-0 w-full md:max-w-md md:flex-1',
-            snapshot.activeView !== 'home' && isWideScreen && 'ms-auto',
-          )}
-        >
-          <Search
-            className="size-4 shrink-0 text-[var(--eh-text-muted)]"
-            aria-hidden="true"
-          />
-          <Input
-            type="text"
-            id="global-search"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            onFocus={() => setSearchFocused(true)}
-            onBlur={() => {
-              setSearchFocused(false);
-              onSearchBlur(searchQuery);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') {
-                onClearSearch();
-              } else if (e.key === 'Enter' && searchResults.length > 0) {
-                e.preventDefault();
-                onSelectResult(searchResults[0]);
-              }
-            }}
-            placeholder={snapshot.activeView === 'home' ? dashboard.search : home.quickSearch.placeholder}
-            aria-label="חיפוש כללי"
-            className="h-auto min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            id="search-clear"
-            aria-label="נקה חיפוש"
-            onClick={onClearSearch}
-            className="search-clear-btn"
-            hidden={!searchQuery}
+          <div
+            id="home-search-bar"
+            className="search-bar m-0 w-full min-[769px]:max-w-md min-[769px]:flex-1"
           >
-            <X className="size-4" aria-hidden="true" />
-          </Button>
-          <div className="search-tools flex shrink-0 items-center gap-0">
+            <Search
+              className="size-4 shrink-0 text-[var(--eh-text-muted)]"
+              aria-hidden="true"
+            />
+            <Input
+              type="text"
+              id="global-search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => {
+                setSearchFocused(false);
+                onSearchBlur(searchQuery);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  onClearSearch();
+                } else if (e.key === 'Enter' && searchResults.length > 0) {
+                  e.preventDefault();
+                  onSelectResult(searchResults[0]);
+                }
+              }}
+              placeholder={dashboard.search || home.quickSearch.placeholder}
+              aria-label="חיפוש כללי"
+              className="h-full min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-base shadow-none focus-visible:ring-0 dark:bg-transparent"
+            />
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              id="btn-home-scan"
-              aria-label="סריקת ברקוד"
-              onClick={onOpenScanner}
-              className="search-tool-btn min-h-11 min-w-11 md:size-8 md:min-h-8 md:min-w-8"
+              id="search-clear"
+              aria-label="נקה חיפוש"
+              onClick={onClearSearch}
+              className="search-clear-btn"
+              hidden={!searchQuery}
             >
-              <ScanBarcode className="size-[var(--icon-17px)]" aria-hidden="true" />
+              <X className="size-4" aria-hidden="true" />
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              id="btn-home-mic"
-              aria-label="חיפוש קולי"
-              onClick={onToggleVoice}
-              className={cn(
-                'search-tool-btn min-h-11 min-w-11 md:size-8 md:min-h-8 md:min-w-8',
-                voiceRecording && 'recording',
-              )}
-            >
-              <Mic className="size-[var(--icon-17px)]" aria-hidden="true" />
-            </Button>
+            <div className="search-tools flex shrink-0 items-center gap-0">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                id="btn-home-scan"
+                aria-label="סריקת ברקוד"
+                onClick={onOpenScanner}
+                className="search-tool-btn min-h-11 min-w-11 min-[769px]:size-8 min-[769px]:min-h-8 min-[769px]:min-w-8"
+              >
+                <ScanBarcode className="size-[var(--icon-17px)]" aria-hidden="true" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                id="btn-home-mic"
+                aria-label="חיפוש קולי"
+                onClick={onToggleVoice}
+                className={cn(
+                  'search-tool-btn min-h-11 min-w-11 min-[769px]:size-8 min-[769px]:min-h-8 min-[769px]:min-w-8',
+                  voiceRecording && 'recording',
+                )}
+              >
+                <Mic className="size-[var(--icon-17px)]" aria-hidden="true" />
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {(showResults || showHistory) && (
         <div

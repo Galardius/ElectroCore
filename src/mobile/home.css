@@ -1,3 +1,4 @@
+@layer components {
 @media screen {
   .ec-mobile-root .home-shell {
     background: var(--dash-canvas);
@@ -151,7 +152,8 @@
     .header-actions button { min-width: var(--tap-min); min-height: var(--tap-min); }
   }
   .dash-panel { border-radius: var(--radius-xl); }
-  .dash-summary .dash-link { display: flex; }
+  .dash-summary { align-items: flex-start; }
+  .dash-summary .dash-link { display: flex; align-self: flex-start; margin-top: var(--measure-2px); }
   .dash-stats { gap: var(--measure-24px); margin-top: var(--measure-18px); }
   .dash-actions > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dash-days { gap: var(--measure-10px); }
@@ -174,7 +176,4 @@
   .dash-week .dash-entry { padding-block: var(--measure-20px); }
   .dash-recent .dash-entry { padding-top: var(--measure-26px); }
 }
-
-@media screen and (min-width: 1100px) {
-  .home-shell .bottom-nav-item .bn-icon { display: inline-flex; }
 }

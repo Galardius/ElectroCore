@@ -84,12 +84,20 @@
   }
 
   .insp-sticky-header .view-header {
-    margin-bottom: var(--space-sm);
+    margin-bottom: var(--space-xs);
+  }
+
+  .insp-sticky-header.insp-list-mode .insp-back-btn {
+    display: none;
   }
 
   .insp-status-summary {
     text-align: start;
     padding-inline-start: calc(var(--tap-min) + var(--space-lg));
+  }
+
+  .insp-sticky-header.insp-list-mode .insp-status-summary {
+    padding-inline-start: 0;
   }
 
   .search-bar {
@@ -105,9 +113,19 @@
     align-items: center;
   }
 
-  #view-equipment > .view-header,
-  #view-team > .view-header,
   #btn-home-scan {
+    display: none;
+  }
+
+  #view-equipment > .view-header,
+  #view-team > .view-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+    min-width: 0;
+  }
+
+  #view-team > .view-header > .circle-btn {
     display: none;
   }
 
@@ -169,7 +187,7 @@
   }
 
   /* ============================================================
-     HOME DASHBOARD BENTO GRID
+     HOME DASHBOARD SHELL
      ============================================================ */
   #view-home.active {
     display: block;
@@ -180,85 +198,11 @@
     min-width: 0;
   }
 
-  .home-overview {
-    display: grid;
-    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
-    gap: clamp(var(--space-18px), var(--space-2vw), var(--space-28px));
-    align-items: stretch;
-  }
-
-  .hero-banner {
-    min-height: clamp(var(--measure-210px), var(--measure-24vh), var(--measure-268px));
-    padding: clamp(var(--space-xl), var(--space-2_4vw), var(--space-34px));
-    justify-content: center;
-  }
-
-  .hero-banner > svg {
-    left: 4%;
-    width: clamp(var(--measure-128px), 32%, var(--measure-220px));
-  }
-
-  .hero-count,
-  .hero-cta {
-    font-size: var(--text-base);
-  }
-
-  .hero-progress {
-    width: min(var(--measure-260px), 56%);
-    height: var(--measure-8px);
-    margin-top: var(--space-14px);
-  }
-
-  .hero-cta {
-    margin-top: var(--space-20px);
-    padding-inline: var(--space-18px);
-  }
-
   .section-title {
     font-size: var(--text-lg);
     font-weight: var(--fw-semibold);
     letter-spacing: var(--tracking-neg-0_01em);
     margin: var(--space-26px) 0 var(--space-md);
-  }
-
-  .home-shortcuts {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .home-shortcuts .section-title {
-    margin-top: 0;
-  }
-
-  .quick-grid {
-    flex: 1;
-    gap: var(--space-md);
-  }
-
-  .quick-btn {
-    min-height: var(--measure-82px);
-    font-size: var(--text-base);
-    padding: var(--space-lg) var(--space-20px);
-    gap: var(--space-14px);
-    justify-content: flex-start;
-  }
-
-  .quick-label {
-    font-weight: var(--fw-semibold);
-    line-height: var(--leading-tight);
-  }
-
-  .quick-sub {
-    display: block;
-    margin-top: var(--space-3px);
-    font-size: var(--text-xs);
-    font-weight: var(--fw-regular);
-    color: var(--eh-text-muted);
-  }
-
-  .quick-icon {
-    width: var(--measure-36px);
-    height: var(--measure-36px);
   }
 
   /* Unified Card Grids (Home Recent, Inspections, Monthly Schedule) */
@@ -343,6 +287,10 @@
     border: 0;
     padding: 0;
     box-shadow: none;
+  }
+
+  .eq-list-card [data-slot="separator"] {
+    display: none;
   }
 
   .eq-list-card .loc-row {
@@ -542,6 +490,10 @@
      ============================================================ */
   .insp-list-card {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--measure-330px)), 1fr));
+  }
+
+  .insp-list-card [data-slot="separator"] {
+    display: none;
   }
 
   .insp-row-title {

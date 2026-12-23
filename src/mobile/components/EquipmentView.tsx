@@ -92,7 +92,10 @@ export function EquipmentView({
           type="button"
           variant="ghost"
           size="icon"
-          className="circle-btn min-h-11 min-w-11"
+          className={cn(
+            'circle-btn min-h-11 min-w-11',
+            snapshot.level === 'top' && 'min-[769px]:hidden',
+          )}
           id="eq-back-btn"
           aria-label="חזור"
           onClick={onBack}

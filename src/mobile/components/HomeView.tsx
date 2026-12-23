@@ -1,6 +1,7 @@
 import {
-  ArrowLeft, BookMarked, BookOpenText, CalendarDays, ChevronLeft, ClipboardCheck,
-  ClipboardPen, Cpu, FileClock, FilePenLine, ScanBarcode, Wrench, type LucideIcon,
+  ArrowLeft, BedDouble, BookMarked, BookOpenText, Cable, CalendarDays, ChevronLeft,
+  ClipboardCheck, ClipboardPen, Cpu, Droplets, Fan, FileClock, FilePenLine, Gauge,
+  ScanBarcode, Utensils, Wrench, type LucideIcon,
 } from 'lucide-react';
 import { dashboard as copy } from '../../content/ui.he.json';
 import type { HomeSnapshot, MobileControllerApi } from '../types/homeBridge';
@@ -19,6 +20,18 @@ interface Entry {
   open: () => void;
   frequency?: string;
   label?: string;
+}
+
+function getTaskIcon(freq: string, groupLabel: string, title: string): LucideIcon {
+  if (freq === 'x') return CalendarDays;
+  const text = `${groupLabel} ${title}`;
+  if (/מעליות|דלתות/.test(text)) return Cable;
+  if (/מיזוג|מנדפים|מפוחים|אוויר/.test(text)) return Fan;
+  if (/משאבות|מדחסים|אוטוקלב|קיטור|לחץ/.test(text)) return Gauge;
+  if (/Miele|שטיפה|אוסמוזה|מים/i.test(text)) return Droplets;
+  if (/מטבח|מזון/.test(text)) return Utensils;
+  if (/מיטות/.test(text)) return BedDouble;
+  return Wrench;
 }
 
 function HomeEntry({ title, subtitle, icon: Icon, open, frequency, label }: Entry) {
@@ -119,7 +132,7 @@ export function HomeView({ snapshot: s, hidden, api }: HomeViewProps) {
           {s.selectedWeekTasks.map(task => (
             <HomeEntry key={task.id} id={task.id} title={task.groupLabel}
               subtitle={[task.title, task.assignee].filter(Boolean).join(' · ')}
-              icon={task.freq === 'x' ? CalendarDays : Wrench}
+              icon={getTaskIcon(task.freq, task.groupLabel, task.title)}
               frequency={task.freq} label={task.freqLabel} open={() => api?.openTaskSheet(task.id)} />
           ))}
           {!s.selectedWeekTasks.length && <small>{copy.empty}</small>}

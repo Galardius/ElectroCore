@@ -147,9 +147,10 @@
 }
 
 .mx-switch-btn.is-active {
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
-  border-color: var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--accent-text);
+  font-weight: var(--fw-semibold);
+  border-color: var(--border-subtle);
   box-shadow: var(--neu-control);
 }
 
@@ -407,27 +408,25 @@
 
 .mx-add-btn {
   appearance: none;
-  width: var(--measure-34px);
-  height: var(--measure-34px);
+  width: var(--measure-36px);
+  height: var(--measure-36px);
   border-radius: var(--curve-10px);
-  border: var(--line-1px) solid color-mix(in srgb, var(--pal-cyan) 42%, transparent);
-  background: color-mix(in srgb, var(--pal-cyan) 10%, transparent);
-  color: var(--pal-cyan);
+  border: var(--line-1px) solid var(--eh-led-hairline);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   display: grid;
   place-items: center;
   cursor: pointer;
-  filter: drop-shadow(0 0 var(--measure-5px) color-mix(in srgb, var(--pal-cyan) 40%, transparent));
-  transition: transform var(--dur-fast) ease, filter var(--time-160ms) ease, background-color var(--time-160ms) ease;
+  transition: transform var(--dur-fast) ease, border-color var(--time-160ms) ease, background-color var(--time-160ms) ease;
 }
 
 .mx-add-btn:hover {
-  background: color-mix(in srgb, var(--pal-cyan) 18%, transparent);
-  filter: drop-shadow(0 0 var(--measure-8px) color-mix(in srgb, var(--pal-cyan) 70%, transparent));
-  transform: scale(1.06);
+  background: color-mix(in srgb, var(--accent-text) 16%, transparent);
+  border-color: var(--accent-text);
 }
 
 .mx-add-btn:active {
-  transform: scale(0.94);
+  transform: scale(0.96);
 }
 
 .mx-add-heading {
@@ -496,32 +495,30 @@
 
 .mx-nav-arrow {
   appearance: none;
-  width: var(--measure-32px);
-  height: var(--measure-32px);
+  width: var(--measure-36px);
+  height: var(--measure-36px);
   border-radius: var(--curve-8px);
-  border: none;
+  border: var(--line-1px) solid transparent;
   background: transparent;
-  color: var(--pal-cyan);
+  color: var(--accent-text);
   box-shadow: none;
   display: grid;
   place-items: center;
   cursor: pointer;
-  filter: drop-shadow(0 0 var(--measure-5px) color-mix(in srgb, var(--pal-cyan) 48%, transparent));
-  transition: transform var(--dur-fast) ease, filter var(--time-160ms) ease, opacity var(--time-160ms) ease;
+  transition: transform var(--dur-fast) ease, background-color var(--time-160ms) ease, border-color var(--time-160ms) ease, opacity var(--time-160ms) ease;
 }
 
 .mx-nav-arrow:hover:not(:disabled) {
-  filter: drop-shadow(0 0 var(--measure-9px) color-mix(in srgb, var(--pal-cyan) 80%, transparent));
-  transform: scale(1.1);
+  background: var(--accent-soft);
+  border-color: var(--eh-led-hairline);
 }
 
 .mx-nav-arrow:active:not(:disabled) {
-  transform: scale(0.92);
+  transform: scale(0.95);
 }
 
 .mx-nav-arrow:disabled {
   color: var(--text-muted);
-  filter: none;
   opacity: var(--opacity-0_28);
   cursor: not-allowed;
 }

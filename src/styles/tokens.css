@@ -105,10 +105,10 @@
 }
 
 :root {
-  --action-dark: #45d1ff;
-  --action-light: #0066d6;
-  --canvas-dark: #191a1d;
-  --canvas-light: #e7edf3;
+  --action-dark: #66b6ff;
+  --action-light: #065fde;
+  --canvas-dark: #0c121d;
+  --canvas-light: #f2f5f9;
   --signature-ink: #0f1d2c;
   --signature-width: 2.2;
 }
@@ -199,7 +199,7 @@
   --accent-text-strong: var(--action-light);
   --accent-grad: linear-gradient(135deg, var(--pal-blue) 0%, var(--pal-cyan) 100%);
   --accent-grad-v: linear-gradient(180deg, var(--pal-cyan) 0%, var(--pal-blue) 100%);
-  --accent-soft: rgba(0, 127, 255, 0.09);
+  --accent-soft: #e9f2ff;
 
   /* --- Cyber White LED Core --- */
   --led-white: var(--tone-e8f4ff);
@@ -272,52 +272,41 @@
     filter var(--dur-fast) var(--ease-precision);
 
   /* ==========================================================================
-     LIGHT MODE ("Precision Ceramic" — Clear Tonal Separation + Soft Depth)
+     LIGHT MODE (Unified Clean Clinical Surface — Neutral Canvas + Crisp Cards)
      ========================================================================== */
   color-scheme: light;
 
   --eh-bg: var(--canvas-light);
   --eh-canvas: var(--eh-bg);
-  --eh-surface: #f1f5f9;
-  --eh-surface-elevated: #f6f9fc;
-  --eh-surface-in: #dfe6ee;
+  --eh-surface: #ffffff;
+  --eh-surface-elevated: #ffffff;
+  --eh-surface-in: #f6f8fb;
   --eh-surface-inset: var(--eh-surface-in);
-  --eh-surface-hover: #f7fafd;
-  --eh-surface-active: #edf3f9;
-  --eh-button-bg: #f4f7fb;
-  --eh-button-hover: #fafcfe;
-  --eh-button-active: var(--soft-slate);
+  --eh-surface-hover: #e9f2ff;
+  --eh-surface-active: #e9f2ff;
+  --eh-button-bg: #ffffff;
+  --eh-button-hover: #f6f8fb;
+  --eh-button-active: #e9f2ff;
 
-  --eh-text: var(--tone-152234);
-  --eh-text-muted: #4b5d73;
-  --eh-text-subtle: #566578;
+  --eh-text: #12253f;
+  --eh-text-muted: #536981;
+  --eh-text-subtle: #64748b;
 
-  /* Crisp Hairlines & Top White-LED Edge Highlight */
-  --eh-hairline: rgba(100, 116, 139, 0.22);
+  /* Crisp Hairlines */
+  --eh-hairline: #dce4ee;
   --eh-border: var(--eh-hairline);
-  --eh-border-strong: var(--tone-rgba100-116-139-0_34);
-  --eh-led-edge-top: inset 0 1px 0 rgba(255, 255, 255, 0.90);
-  --eh-frosted: rgba(231, 237, 243, 0.88);
-  --eh-frosted-nav: rgba(241, 245, 249, 0.94);
-  --eh-backdrop: rgba(21, 34, 52, 0.38);
+  --eh-border-strong: #cbd6e4;
+  --eh-led-edge-top: none;
+  --eh-frosted: rgba(242, 245, 249, 0.90);
+  --eh-frosted-nav: rgba(255, 255, 255, 0.95);
+  --eh-backdrop: rgba(18, 37, 63, 0.38);
 
-  /* 3-Level Precision Elevation System (Flat / Raised / Inset)
-     Shadows reduced ~35% vs legacy Soft UI for clean architectural depth */
+  /* Clean Architectural Elevation (minimal shadow, hairline-first) */
   --elev-flat: none;
-  --elev-raised:
-    5px 5px 13px rgba(135, 152, 172, 0.24),
-    -4px -4px 11px rgba(255, 255, 255, 0.62),
-    var(--eh-led-edge-top);
-  --elev-raised-sm:
-    3px 3px 8px var(--tone-rgba135-152-172-0_20),
-    -3px -3px 7px rgba(255, 255, 255, 0.64),
-    var(--eh-led-edge-top);
-  --elev-inset:
-    inset 2px 2px 5px rgba(130, 148, 168, 0.20),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.56);
-  --elev-inset-sm:
-    inset 1.5px 1.5px 3.5px rgba(130, 148, 168, 0.21),
-    inset -1.5px -1.5px 3.5px rgba(255, 255, 255, 0.58);
+  --elev-raised: 0 1px 2px rgba(18, 37, 63, 0.04);
+  --elev-raised-sm: 0 1px 2px rgba(18, 37, 63, 0.03);
+  --elev-inset: none;
+  --elev-inset-sm: none;
 
   /* Semantic depth aliases (referenced across stylesheets) */
   --eh-neu-out: var(--elev-raised);
@@ -325,23 +314,18 @@
   --eh-neu-in: var(--elev-inset);
   --eh-neu-in-sm: var(--elev-inset-sm);
 
-  /* Restrained White-LED Active / Hover / Focus Layer */
-  --eh-led-hairline: rgba(28, 200, 255, 0.38);
-  --eh-led-border: 1px solid var(--tone-rgba0-127-255-0_42);
-  --eh-led-border-hover: rgba(0, 127, 255, 0.36);
-  --eh-led-bloom: 0 0 0 1px var(--tone-rgba28-200-255-0_28), 0 0 10px var(--tone-rgba28-200-255-0_16);
-  --eh-led-bloom-sm: 0 0 6px var(--tone-rgba28-200-255-0_28);
-  --led-focus:
-    0 0 0 1px var(--tone-rgba0-127-255-0_42),
-    0 0 10px var(--tone-rgba28-200-255-0_14),
-    3px 3px 9px var(--tone-rgba135-152-172-0_20),
-    var(--eh-led-edge-top);
+  /* Restrained Active / Hover / Focus Layer */
+  --eh-led-hairline: rgba(6, 95, 222, 0.34);
+  --eh-led-border: 1px solid rgba(6, 95, 222, 0.42);
+  --eh-led-border-hover: rgba(6, 95, 222, 0.36);
+  --eh-led-bloom: none;
+  --eh-led-bloom-sm: none;
+  --led-focus: 0 0 0 1px rgba(6, 95, 222, 0.32), 0 2px 6px rgba(18, 37, 63, 0.06);
   --eh-neu-hover: var(--led-focus);
-  --bar-fill-shadow: 0 0 8px rgba(0, 127, 255, 0.22);
+  --bar-fill-shadow: none;
   --eh-float:
-    0 12px 30px rgba(15, 23, 42, 0.18),
-    0 2px 6px rgba(15, 23, 42, 0.08),
-    var(--eh-led-edge-top);
+    0 12px 30px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.06);
 
   /* Input Focus */
   --eh-input-focus-border: rgba(0, 127, 255, 0.48);
@@ -367,7 +351,9 @@
   --scrollbar-thumb-hover: rgba(0, 127, 255, 0.52);
 
   /* Brand & Component Utility Tokens */
-  --eh-brand-wordmark: var(--tone-152234);
+  --eh-brand-wordmark: #12253f;
+  --eh-brand-x: #065fde;
+  --eh-wa-icon: #087962;
   --eh-on-accent: var(--white);
   --eh-danger: var(--tone-dc2626);
   --eh-danger-soft: rgba(220, 38, 38, 0.10);
@@ -421,9 +407,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   Dark Mode ("True Matte Graphite" — #191a1d / #222327 / #292a30 / #141518)
-   Clear tonal separation between canvas, cards, controls and recessed wells.
-   Cyber White LED hairlines + cyan/blue accents reserved for active/selected.
+   Dark Mode (Unified Blue-Charcoal — #0c121d / #151e2c / #1b283a)
+   Clean flat surfaces, crisp hairline borders, high-contrast typography.
    -------------------------------------------------------------------------- */
 [data-theme="dark"],
 .ec-mobile-root[data-mobile-theme="dark"] {
@@ -431,93 +416,77 @@
 
   --eh-bg: var(--canvas-dark);
   --eh-canvas: var(--eh-bg);
-  --eh-surface: var(--panel-dark);
-  --eh-surface-elevated: var(--tone-292a30);
-  --eh-surface-in: var(--tone-141518);
-  --eh-surface-inset: var(--tone-141518);
-  --eh-surface-hover: var(--secondary-dark);
-  --eh-surface-active: #262b33;
-  --eh-button-bg: var(--tone-292a30);
-  --eh-button-hover: #31333b;
-  --eh-button-active: #1a1b1f;
+  --eh-surface: #151e2c;
+  --eh-surface-elevated: #1b283a;
+  --eh-surface-in: #1b283a;
+  --eh-surface-inset: #1b283a;
+  --eh-surface-hover: #193453;
+  --eh-surface-active: #193453;
+  --eh-button-bg: #1b283a;
+  --eh-button-hover: #223249;
+  --eh-button-active: #121a27;
 
-  --eh-text: var(--light-ink);
-  --eh-text-muted: var(--tone-a3abb6);
-  --eh-text-subtle: var(--pal-slate);
+  --eh-text: #edf4ff;
+  --eh-text-muted: #a3b4cb;
+  --eh-text-subtle: #8fa3bd;
 
   --accent-text: var(--action-dark);
-  --accent-text-strong: #7be0ff;
-  --accent-soft: rgba(28, 200, 255, 0.11);
+  --accent-text-strong: #8cc9ff;
+  --accent-soft: #193453;
 
-  /* Crisp Cool White-Blue Precision Hairlines (refined, ultra-quiet in Dark Mode) */
-  --eh-hairline: var(--tone-rgba226-238-255-0_065);
+  /* Crisp Cool Hairlines */
+  --eh-hairline: #29374b;
   --eh-border: var(--eh-hairline);
-  --eh-border-strong: var(--tone-rgba226-238-255-0_125);
-  --eh-led-edge-top: inset 0 1px 0 rgba(226, 240, 255, 0.12);
-  --eh-frosted: rgba(25, 26, 29, 0.90);
-  --eh-frosted-nav: rgba(34, 35, 39, 0.94);
+  --eh-border-strong: #364861;
+  --eh-led-edge-top: none;
+  --eh-frosted: rgba(12, 18, 29, 0.92);
+  --eh-frosted-nav: rgba(21, 30, 44, 0.95);
   --eh-backdrop: rgba(0, 0, 0, 0.64);
 
-  /* 3-Level Precision Elevation System — Dark (~35% softer shadows) */
+  /* Clean Architectural Elevation — Dark */
   --elev-flat: none;
-  --elev-raised:
-    6px 6px 14px rgba(0, 0, 0, 0.38),
-    -4px -4px 10px var(--tone-rgba226-238-255-0_025),
-    var(--eh-led-edge-top);
-  --elev-raised-sm:
-    3px 3px 8px rgba(0, 0, 0, 0.34),
-    -2px -2px 6px var(--tone-rgba226-238-255-0_025),
-    var(--eh-led-edge-top);
-  --elev-inset:
-    inset 3px 3px 7px rgba(0, 0, 0, 0.44),
-    inset -2px -2px 5px var(--tone-rgba226-238-255-0_03);
-  --elev-inset-sm:
-    inset 2px 2px 5px rgba(0, 0, 0, 0.42),
-    inset -1.5px -1.5px 4px var(--tone-rgba226-238-255-0_03);
+  --elev-raised: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --elev-raised-sm: 0 1px 2px rgba(0, 0, 0, 0.22);
+  --elev-inset: none;
+  --elev-inset-sm: none;
 
-  /* Restrained White-LED Active / Hover / Focus Layer — Dark */
-  --eh-led-hairline: rgba(186, 230, 255, 0.34);
-  --eh-led-border: 1px solid rgba(186, 232, 255, 0.40);
-  --eh-led-border-hover: rgba(186, 232, 255, 0.34);
-  --eh-led-bloom: 0 0 0 1px rgba(186, 232, 255, 0.28), 0 0 12px rgba(28, 200, 255, 0.18);
-  --eh-led-bloom-sm: 0 0 7px var(--tone-rgba186-232-255-0_38);
-  --led-focus:
-    0 0 0 1px var(--tone-rgba186-232-255-0_38),
-    0 0 12px var(--tone-rgba28-200-255-0_16),
-    4px 4px 10px rgba(0, 0, 0, 0.36),
-    var(--eh-led-edge-top);
-  --bar-fill-shadow: 0 0 9px var(--tone-rgba28-200-255-0_28);
+  /* Restrained Active / Hover / Focus Layer — Dark */
+  --eh-led-hairline: rgba(102, 182, 255, 0.36);
+  --eh-led-border: 1px solid rgba(102, 182, 255, 0.42);
+  --eh-led-border-hover: rgba(102, 182, 255, 0.38);
+  --eh-led-bloom: none;
+  --eh-led-bloom-sm: none;
+  --led-focus: 0 0 0 1px rgba(102, 182, 255, 0.40), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --bar-fill-shadow: none;
   --eh-float:
     0 14px 34px rgba(0, 0, 0, 0.52),
-    0 2px 8px rgba(0, 0, 0, 0.28),
-    var(--eh-led-edge-top);
+    0 2px 8px rgba(0, 0, 0, 0.28);
 
-  --eh-input-focus-border: var(--tone-rgba186-232-255-0_46);
-  --eh-input-focus-shadow:
-    var(--elev-inset),
-    0 0 0 1px rgba(186, 232, 255, 0.42),
-    0 0 10px var(--tone-rgba28-200-255-0_16);
+  --eh-input-focus-border: rgba(102, 182, 255, 0.52);
+  --eh-input-focus-shadow: 0 0 0 2px rgba(102, 182, 255, 0.22);
 
-  --eh-ind-shadow: 0 0 7px rgba(28, 200, 255, 0.24);
-  --eh-ind-dot-shadow: 0 0 6px var(--tone-rgba186-232-255-0_46);
-  --eh-brand-wordmark: var(--pal-white);
+  --eh-ind-shadow: none;
+  --eh-ind-dot-shadow: none;
+  --eh-brand-wordmark: #edf4ff;
+  --eh-brand-x: var(--pal-cyan);
+  --eh-wa-icon: #5cdebf;
 
   --eh-danger: #f87171;
   --eh-danger-soft: rgba(248, 113, 113, 0.14);
   --eh-danger-ring: rgba(248, 113, 113, 0.36);
 
-  --scrollbar-thumb: rgba(163, 171, 182, 0.26);
-  --scrollbar-thumb-hover: rgba(186, 232, 255, 0.48);
+  --scrollbar-thumb: rgba(163, 180, 203, 0.26);
+  --scrollbar-thumb-hover: rgba(102, 182, 255, 0.48);
 
-  --eh-freq-pill-bg: var(--tone-292a30);
-  --eh-freq-pill-border: var(--tone-rgba226-238-255-0_10);
-  --eh-freq-pill-text: var(--light-ink);
+  --eh-freq-pill-bg: #1b283a;
+  --eh-freq-pill-border: #29374b;
+  --eh-freq-pill-text: #edf4ff;
   --eh-freq-pill-shadow: var(--elev-flat);
 
-  --eh-week-pill-bg: var(--tone-292a30);
-  --eh-week-pill-border: var(--tone-rgba226-238-255-0_10);
-  --eh-week-pill-text: var(--light-ink);
-  --eh-week-pill-hover-bg: #32343c;
+  --eh-week-pill-bg: #1b283a;
+  --eh-week-pill-border: #29374b;
+  --eh-week-pill-text: #edf4ff;
+  --eh-week-pill-hover-bg: #223249;
 }
 
 /* Mobile body sizing (RESPONSIVE.md) */
@@ -653,20 +622,20 @@
     --calendar-led-blue-glow: 0 0 7px color-mix(in srgb, var(--freq-y) 58%, transparent);
     --calendar-led-purple: var(--freq-x);
     --calendar-led-purple-soft: color-mix(in srgb, var(--freq-x) 14%, transparent);
-    --calendar-led-purple-glow: 0 0 7px color-mix(in srgb, var(--freq-x) 55%, transparent);
+    --calendar-led-purple-glow: none;
     --calendar-modal-backdrop: var(--eh-backdrop);
     --calendar-modal-shadow: var(--eh-float);
   }
 
   :is([data-theme="light"], .ec-mobile-root[data-mobile-theme="light"]) :is(.mx-root, .mx-portal) {
-    --calendar-accent-cyber: var(--pal-blue);
-    --calendar-current-week-bg: linear-gradient(180deg, color-mix(in srgb, var(--pal-blue) 7%, transparent) 0%, transparent 100%);
-    --calendar-current-col-bg: color-mix(in srgb, var(--pal-blue) 6%, transparent);
-    --calendar-current-col-head-bg: color-mix(in srgb, var(--pal-blue) 11%, transparent);
-    --calendar-led-green-glow: 0 0 5px color-mix(in srgb, var(--freq-m) 35%, transparent);
-    --calendar-led-orange-glow: 0 0 5px color-mix(in srgb, var(--freq-q) 35%, transparent);
-    --calendar-led-blue-glow: 0 0 5px color-mix(in srgb, var(--freq-y) 35%, transparent);
-    --calendar-led-purple-glow: 0 0 5px color-mix(in srgb, var(--freq-x) 35%, transparent);
+    --calendar-accent-cyber: var(--action-light);
+    --calendar-current-week-bg: linear-gradient(180deg, color-mix(in srgb, var(--action-light) 6%, transparent) 0%, transparent 100%);
+    --calendar-current-col-bg: color-mix(in srgb, var(--action-light) 5%, transparent);
+    --calendar-current-col-head-bg: color-mix(in srgb, var(--action-light) 10%, transparent);
+    --calendar-led-green-glow: none;
+    --calendar-led-orange-glow: none;
+    --calendar-led-blue-glow: none;
+    --calendar-led-purple-glow: none;
   }
 }
 
