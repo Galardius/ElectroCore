@@ -4,7 +4,7 @@ import { AlertTriangle, Info, Search, X, type LucideIcon } from 'lucide-react';
 interface HeaderProps {
   icon: LucideIcon;
   title: ReactNode;
-  description: ReactNode;
+  description?: ReactNode;
   children: ReactNode;
 }
 
@@ -13,7 +13,7 @@ export function ViewHeader({ icon: Icon, title, description, children }: HeaderP
     <div className="card view-header">
       <div>
         <h1><Icon size={20} aria-hidden="true" />{title}</h1>
-        <p>{description}</p>
+        {description && <p>{description}</p>}
       </div>
       {children}
     </div>

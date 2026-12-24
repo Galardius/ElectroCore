@@ -39,10 +39,8 @@ export const KnowledgeHubView: React.FC = () => {
 
   return (
     <div className="view-stack">
-      {/* Header + Model Tabs */}
       <ViewHeader icon={BookOpen}
-        title="מרכז ידע והדרכה אינטראקטיבי"
-        description="בחרו מערכת להצגת ההדמיה, שלבי העבודה ודגשי הבטיחות"
+        title="מרכז ידע"
       >
         <SegmentedControl label="דגם מערכת" value={selectedModelId} onChange={setSelectedModelId}
           options={systemModels.map((m) => ({
@@ -243,7 +241,7 @@ export const KnowledgeHubView: React.FC = () => {
 
           {/* Cross-linked equipment cards */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>ציוד מקושר למודל:</span>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>ציוד מקושר:</span>
             {model.eq_ids.map((id) => (
               <button key={id} className="pill linked-item" onClick={() => openEquipment(id)}>
                 {getEquipmentById(id)?.name || id}
@@ -255,12 +253,12 @@ export const KnowledgeHubView: React.FC = () => {
         {/* Technical Training & Safety Column */}
         <section className="card learning-panel">
           <div>
-            <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 6 }}>עקרון פעולה ותהליך הדרכה</h3>
-            <p style={{ fontSize: '0.86rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>{model.description}</p>
+            <h3 style={{ fontSize: '0.96rem', fontWeight: 700, marginBottom: 6 }}>עקרון פעולה</h3>
+            <p style={{ fontSize: '0.85rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>{model.description}</p>
           </div>
 
           <div className="training-steps">
-            <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 8 }}>שלבי עבודה ובקרה</div>
+            <div style={{ fontWeight: 700, fontSize: '0.86rem', marginBottom: 6 }}>שלבי עבודה</div>
             <ol className="step-list">
               {model.training_steps.map((st, idx) => (
                 <li key={idx}>{st}</li>

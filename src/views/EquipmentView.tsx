@@ -98,8 +98,8 @@ export const EquipmentView: React.FC = () => {
       <div className="grid-kpi-5" role="group" aria-label="סינון לפי קטגוריה">
         <ActionCard pressed={selectedCategory === 'all'} onClick={() => setSelectedCategory('all')}>
           <span className="eq-summary">
-            <strong>כלל הציוד והמערכות</strong>
-            <span>{activeCount} מתוך {equipment.length} פעילים</span>
+            <strong>כלל הציוד</strong>
+            <span>{activeCount}/{equipment.length} פעילים</span>
           </span>
           <RadialGauge percent={pct} size={52} />
         </ActionCard>
@@ -115,7 +115,7 @@ export const EquipmentView: React.FC = () => {
               <span className="eq-summary">
                 <strong>{cat}</strong>
                 <span className={stats.issues ? 'eq-issues' : undefined}>
-                  {stats.issues ? stats.issues + ' בטיפול או בתקלה' : 'הכול תקין'}
+                  {stats.issues ? stats.issues + ' בטיפול/תקלה' : 'תקין'}
                 </span>
               </span>
               <span className="mono eq-count">{stats.total}</span>
@@ -138,7 +138,7 @@ export const EquipmentView: React.FC = () => {
             ))}
           </div>
           <div className="eq-results">
-            <span role="status">{filtered.length} מתוך {equipment.length} פריטים</span>
+            <span role="status">{filtered.length}/{equipment.length} פריטים</span>
             {hasFilters && filtered.length > 0 && (
               <button className="entity-link" type="button" onClick={clearFilters}>נקה סינון</button>
             )}
@@ -149,9 +149,9 @@ export const EquipmentView: React.FC = () => {
             <thead>
               <tr>
                 <th scope="col">מזהה</th>
-                <th scope="col">שם מכשיר / מערכת</th>
+                <th scope="col">שם ציוד</th>
                 <th scope="col">קטגוריה</th>
-                <th scope="col">מיקום / מחלקה</th>
+                <th scope="col">מיקום</th>
                 <th scope="col">מס׳ סידורי</th>
                 <th scope="col">סטטוס</th>
                 <th scope="col">פעולות</th>
@@ -162,7 +162,7 @@ export const EquipmentView: React.FC = () => {
                 <tr>
                   <td colSpan={7}>
                     <EmptyState inTable onReset={clearFilters}>
-                      לא נמצאו פריטי ציוד התואמים לסינון הנוכחי.
+                      אין תוצאות לסינון
                     </EmptyState>
                   </td>
                 </tr>

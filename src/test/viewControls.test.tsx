@@ -11,7 +11,7 @@ describe('Shared view controls', () => {
     fireEvent.click(today);
     expect(today).toHaveAttribute('aria-pressed', 'true');
     expect(range.getByRole('button', { name: 'השבוע' })).toHaveAttribute('aria-pressed', 'false');
-    fireEvent.click(screen.getByRole('button', { name: /ביקורות חתומות בארכיון/ }));
+    fireEvent.click(screen.getByRole('button', { name: /ארכיון ביקורות/ }));
     expect(screen.getByRole('button', { name: /ארכיון חתום/ })).toHaveAttribute('aria-pressed', 'true');
   });
 

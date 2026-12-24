@@ -27,14 +27,14 @@ describe('Phase 4 — Functional Bug Fixes', () => {
     fireEvent.click(screen.getByRole('button', { name: /ספר תקלות/i }));
 
     // Parts section renders for faults that include spare parts
-    expect(screen.getAllByText(/חלקי חילוף רלוונטיים:/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/חלקי חילוף:/i).length).toBeGreaterThan(0);
 
-    const searchInput = screen.getByPlaceholderText(/חפש קוד תקלה/i);
+    const searchInput = screen.getByPlaceholderText(/קוד תקלה, מכונה/i);
     fireEvent.change(searchInput, { target: { value: 'ZZZ-NO-MATCH-999' } });
     expect(screen.getByText(/לא נמצאו תקלות התואמות לחיפוש/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'נקה חיפוש' }));
-    expect(screen.getAllByText(/חלקי חילוף רלוונטיים:/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/חלקי חילוף:/i).length).toBeGreaterThan(0);
   });
 
   it('QrScannerModal shows disambiguation list on ambiguous partial query and closes on Escape (P1-01)', () => {

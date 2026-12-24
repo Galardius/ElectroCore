@@ -23,10 +23,9 @@ export const DepartmentsView: React.FC = () => {
   return (
     <div className="view-stack">
       <ViewHeader icon={Building2}
-        title={<>אלפון מחלקות מהיר ({departments.length})</>}
-        description="שלוחות, אנשי קשר וציוד לפי מחלקה"
+        title={<>אלפון מחלקות ({departments.length})</>}
       >
-        <SearchField label="חיפוש מחלקות" placeholder="חפש מחלקה, אחות אחראית או שלוחה..."
+        <SearchField label="חיפוש מחלקות" placeholder="מחלקה, אחות אחראית או שלוחה"
           value={search} onChange={setSearch} />
       </ViewHeader>
       {filtered.length === 0 ? (
