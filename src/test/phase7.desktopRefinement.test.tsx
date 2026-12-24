@@ -1,0 +1,29 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import App from '../App';
+
+describe('Phase 7 — Desktop Visual Refinement', () => {
+  it('renders all 8 desktop navigation tabs and structured header action groups', () => {
+    const { container } = render(<App />);
+
+    const desktopNav = container.querySelector('.nav-desktop');
+    expect(desktopNav).not.toBeNull();
+    const tabs = desktopNav?.querySelectorAll('.nav-tab') ?? [];
+    expect(tabs.length).toBe(8);
+
+    expect(container.querySelector('.brand-subtitle')).not.toBeNull();
+    expect(container.querySelector('.header-actions')).not.toBeNull();
+    expect(container.querySelector('.header-divider')).not.toBeNull();
+  });
+
+  it('uses a dedicated 5-column responsive KPI grid in EquipmentView', () => {
+    const { container } = render(<App />);
+
+    const equipmentTab = screen.getByRole('button', { name: 'ציוד ומערכות' });
+    fireEvent.click(equipmentTab);
+
+    const kpiGrid = container.querySelector('.grid-kpi-5');
+    expect(kpiGrid).not.toBeNull();
+    expect(kpiGrid?.querySelectorAll('.card').length).toBe(5);
+  });
+});

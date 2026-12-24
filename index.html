@@ -2,39 +2,13 @@
 <html lang="he" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/mechanix.svg" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/mechanix-192.png" />
-    <link rel="apple-touch-icon" href="/mechanix-180.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" href="/fonts/rubik-hebrew-var.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="__CANVAS_LIGHT__" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="MECHANIX" />
-    <title>MECHANIX</title>
-    <style>
-      html { background: __CANVAS_LIGHT__; }
-      html[data-theme="dark"] { background: __CANVAS_DARK__; }
-    </style>
-    <script>
-      (function () {
-        try {
-          var autoRaw = localStorage.getItem('electrocore_theme_auto');
-          var auto = autoRaw === null ? true : JSON.parse(autoRaw);
-          var savedRaw = localStorage.getItem('electrocore_theme');
-          var saved = savedRaw ? JSON.parse(savedRaw) : null;
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var t = (auto || !saved) ? (prefersDark ? 'dark' : 'light') : (saved === 'dark' ? 'dark' : 'light');
-          var d = document.documentElement;
-          d.setAttribute('data-theme', t);
-          d.setAttribute('data-mobile-theme', t);
-          var m = document.querySelector('meta[name="theme-color"]');
-          if (m) m.setAttribute('content', t === 'dark' ? '__CANVAS_DARK__' : '__CANVAS_LIGHT__');
-        } catch (e) {}
-      })();
-    </script>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23007FFF'/%3E%3Cstop offset='1' stop-color='%231CC8FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='monospace' font-size='26' font-weight='800' fill='white'%3EMX%3C/text%3E%3C/svg%3E"
+    />
+    <title>MECHANIX — מערכת אלקטרו-מכניקה אחודה</title>
   </head>
   <body>
     <div id="root"></div>

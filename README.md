@@ -1,19 +1,70 @@
-# MECHANIX
+# MECHANIX 2.0 — פורטל אחזקה אלקטרו-מכנית (מרכז רפואי ברזילי)
 
-Hebrew RTL maintenance workspace for equipment, schedules, inspections, troubleshooting and contacts. One React and TypeScript application serves desktop and mobile. Records, drafts and preferences are browser-local. Tab coordination does not synchronize devices.
+**MECHANIX 2.0** הוא אב־טיפוס תפעולי אחוד (Single Source of Truth) לניהול ציוד אלקטרו-מכני, תוכנית טיפולים תקופתיים, טפסי ביקורת חתומים, משימות טיפול מתקן (Corrective Actions), אישורי ספקים, ספר תקלות, אלפון מחלקות ומרכז ידע אינטראקטיבי.
 
-## Setup
+> **סטטוס נוכחי:** גרסת Frontend מקומית (Local-First) בשלבי הקשחה לקראת פיילוט. הנתונים נשמרים מקומית ב־`localStorage` עם הגנות תקינות, בידוד נתונים פגומים וגיבוי/שחזור JSON. אימות אמיתי ו־Backend מלא מתוכננים ל־Phase 10.
 
-Use Node.js 22.24.0 (.node-version) and Bun 1.4.5 (package.json). From the repository root run `bun install --frozen-lockfile`. On Windows use PowerShell with both tools on PATH. The [managed Bash environment](.agents/environment.json) requires npm and runs pinned tools through npm exec without editing shell profiles.
+---
 
-For a requested preview run `bun run dev` (Vite, port 3000, all interfaces). See [AGENTS.md](AGENTS.md) for checks and release rules.
+## טכנולוגיה ודרישות
 
-## Project guide
+- **React** 18.3 + **TypeScript** 5.6 (`strict: true`) + **Vite** 6
+- **Icons:** `lucide-react` (ללא ספריות UI חיצוניות כבדות)
+- **בדיקות ואיכות:** Vitest 5, Testing Library, jsdom, ESLint 10 (Flat Config)
+- **כיווניות ושפה:** עברית מלאה (`lang="he" dir="rtl"`) עם תמיכה ב־Light Mode (Cyber White LED) ו־Dark Mode (Matte Graphite)
 
-- [Architecture and module map](ARCHITECTURE.md) — trace a feature before editing.
-- [Token board](DESIGN-SYSTEM.md) — choose shared roles and review theme compatibility.
-- [Responsive interface](RESPONSIVE.md) — adapt and verify the same workspace across widths.
+---
 
-## Release and compatibility
+## פקודות פיתוח ואימות
 
-Pushing to origin/main triggers Cloudflare Workers Builds. The SPA fallback in wrangler.jsonc supports /, /mobile and /mobile/. Use MECHANIX in product copy. Preserve the electrocore Worker name, electrocore-builder skill name and legacy browser identifiers. See [storage](.agents/rules/security-and-storage.md) and [offline updates](.agents/rules/pwa-and-offline.md) before migration.
+```bash
+# התקנת תלויות
+npm install
+
+# שרת פיתוח מקומי (localhost:5173 בלבד)
+npm run dev
+
+# בדיקת טיפוסים מלאה
+npm run typecheck
+
+# בדיקות אוטומטיות (Vitest)
+npm test
+
+# בדיקת קוד (ESLint)
+npm run lint
+
+# בניית Production
+npm run build
+```
+
+---
+
+## מבנה הפרויקט
+
+```text
+src/
+├── types/        # חוזי נתונים (domain.ts) והפרדת 6 תחומי האחריות
+├── domain/       # לוגיקה עסקית טהורה (clock, scheduleMath, permissions, inspectionRules, vendorCompliance, phoneUtils, unscheduledReport)
+├── storage/      # סכמת אחסון, ולידציה, בידוד שחיתות, סנכרון לשוניות וגיבוי JSON
+├── store/        # MechanixContext — ניהול מצב אחוד ו-Hash Deep Linking
+├── data/         # seedData.ts — נתוני בסיס מקושרים (SSOT)
+├── components/   # ErrorBoundary, EquipmentCardDrawer, InspectionModal, NotificationBellDrawer, QrScannerModal, RadialGauge
+├── views/        # 8 מסכי הליבה (Home, Schedule, Equipment, Inspections, Faults, Vendors, Departments, KnowledgeHub)
+├── styles/       # theme.css — Design Tokens ורספונסיביות
+└── test/         # חבילת בדיקות אוטומטיות (Integrity, Baseline, Business Logic, Persistence, Functional Fixes)
+```
+
+---
+
+## תיעוד נלווה
+
+- [`AGENTS.md`](./AGENTS.md) — כללי עבודה מחייבים, 10 ההחלטות העסקיות ומגבלות פיתוח.
+- [`ARCHITECTURE_AND_DATA.md`](./ARCHITECTURE_AND_DATA.md) — ארכיטקטורה, מודל ישויות SSOT, שכבת האחסון ורשימת 13 פריטי הציוד הלא־מתוזמנים לאישור מנהל.
+- [`DESIGN_TOKENS.md`](./DESIGN_TOKENS.md) — מערכת העיצוב (Cyber White LED / Matte Graphite), טוקנים, RTL/BiDi ועקרונות תצוגה.
+
+---
+
+## גיבוי ושחזור
+
+- גיבוי בסיס מאומת (SHA-256) נשמר תחת `_backups/2026-12-24_1222_baseline/`.
+- מתוך הממשק ניתן לייצא ולייבא גיבוי מלא של הנתונים המקומיים כקובץ JSON באמצעות כפתורי הגיבוי בסרגל העליון.

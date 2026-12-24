@@ -1,9 +1,0 @@
-{
-  "install": "set -euo pipefail; npm exec --yes --package=node@22.24.0 --package=bun@1.4.5 -- bun install --frozen-lockfile",
-  "terminals": [
-    {
-      "name": "dev",
-      "command": "npm exec --yes --package=node@22.24.0 --package=bun@1.4.5 -- bun run dev"
-    }
-  ]
-}

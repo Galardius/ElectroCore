@@ -1,25 +1,58 @@
-# MECHANIX agent guidelines
+# AGENTS.md — כללי עבודה מחייבים לפרויקט MECHANIX 2.0
 
-## Start here
+מסמך זה מגדיר את כללי העבודה וההחלטות העסקיות המחייבות עבור כל מפתח או סוכן AI הפועל על קוד המקור של **MECHANIX 2.0**.
 
-- Focus on the requested engineering task. Skip unsolicited operational reminders, hospital schedules and clinical advice. Read the relevant [module map](ARCHITECTURE.md) entries and direct dependencies only.
-- Use English for paths, code, CSS classes, comments, commits and documentation. Keep Hebrew RTL copy in src/content/ui.he.json. Edit domain records only on explicit request.
-- For any visual change, first consult the [token board](DESIGN-SYSTEM.md). Route every affected element through shared roles and component variants. If the request conflicts with the current theme or style, explain the mismatch and ask in Hebrew whether to proceed **before editing**. Wait for explicit approval. Apply compatible requests directly.
-- Use the [project skill](.agents/skills/electrocore-builder/SKILL.md) for implementation. Follow [UI](.agents/rules/ui-and-styles.md), [responsive](RESPONSIVE.md), [data](.agents/rules/data-and-content.md), [print](.agents/rules/print-a4.md), [storage](.agents/rules/security-and-storage.md) and [offline](.agents/rules/pwa-and-offline.md) guidance as applicable.
-- Preserve one adaptive React workspace, local records, drafts, signatures, cross-tab coordination and offline updates. Keep generated assets out of source edits. Update affected guidance when ownership changes.
+---
 
-## Verification and release
+## 1. עשר ההחלטות העסקיות המחייבות
 
-- Follow [setup](README.md). Keep bun.lock synchronized as the only lockfile.
-- Documentation only: check references and scoped Git changes. For agent configuration also validate its syntax without executing setup.
-- Application code, JSON or CSS: run `bunx tsc -b --noEmit && bun run build`. For domain, data, copy, mobile adapters, persistence or behavior changes also run `bun run test` and `bun run lint`.
-- Start a dev server, browser or E2E runner only on explicit request. Report automated, visual and physical print checks separately.
-- Scope Git status to the task. Commit and push only when requested. Pushing to origin/main triggers deployment. Never run wrangler deploy manually or add GitHub Actions deployment workflows.
+1. **ביקורת עם ליקויים (`passed_with_issues`):**
+   - מתועדת כ־`בוצעה עם ליקויים` (נפרד מסטטוס החתימה `חתום ומתויק`).
+   - פותחת אוטומטית משימת **Corrective Action** נפרדת ומתועדת.
+   - התראת הליקוי נשארת פעילה בפעמון ההתראות עד להשלמת הטיפול ואישור סגירה ע״י גורם מורשה.
+2. **הפרדה מלאה בין 6 תחומי אחריות:**
+   - `Maintenance Plan` (`MaintenanceSchedule`)
+   - `Inspection Execution` (`ActiveInspectionSession`)
+   - `Inspection Result` (`InspectionResult`: `passed` / `passed_with_issues`)
+   - `Equipment Operational Status` (`active` / `maintenance` / `down`)
+   - `Corrective Actions` (`CorrectiveAction`)
+   - `Return to Service` (`ReturnToServiceRecord`)
+3. **החזרה לשירות (Return to Service):**
+   - חתימה על ביקורת **לעולם אינה מחזירה ציוד אוטומטית לכשירות (`active`)**.
+   - ציוד במצב `down` דורש אישור מפורש של גורם מוסמך (`manager` / `admin`) עם תיעוד נימוק.
+   - ציוד במצב `maintenance` דורש פעולה מפורשת ונפרדת של גורם מורשה (`technician` / `manager` / `admin`) עם תיעוד נימוק.
+   - **אין להמציא סמכויות מקצועיות או דרישות בטיחות רפואיות.**
+4. **ביקורות NA וסעיפי חובה:**
+   - ביקורת שכל סעיפיה `na` **אינה ניתנת להשלמה**.
+   - התבנית (`InspectionTemplate`) תומכת ב־`mandatory_item_indices`, `critical_item_indices` ו־`require_na_justification` — אין להמציא סעיפי חובה מקצועיים בקוד.
+   - נתמכים שני דגמי ביקורת: `single_equipment` (ציוד קריטי כגון אוטוקלבים) ו־`fleet_round` (סבב ציוד מרובה כגון שוטפי סירים).
+5. **מדיניות תזמון:**
+   - `fixed_calendar` היא ברירת המחדל לתוכנית השנתית (ביצוע מאוחר אינו מזיז אוטומטית את עוגן השנה).
+   - `floating` זמינה כהגדרה פרטנית למשימה.
+   - חישוב מועד הבא מבוסס תדירויות קלנדריות אמיתיות (`interval_months` / `addCalendarMonthsIso`) ולא קפיצות קבועות של 30 יום.
+6. **13 פריטי ציוד שאינם מתוזמנים:**
+   - **אין להפעיל תזמון אוטומטית** עבור 13 הפריטים החסרים.
+   - יש להציג רשימת השלמות לקריאה בלבד לאישור מנהל המערכת (כולל הערת `ELV-MAIN` המקושר כרגע ל־`hoists`).
+7. **הרשאות (RBAC):**
+   - 4 תפקידים: `admin`, `manager`, `technician`, `viewer` (הפרדה בין ניהול מערכת ונתוני בסיס לבין ניהול מקצועי).
+8. **אישורי ספקים:**
+   - התראת פקיעה ראשונית **45 ימים לפני תאריך התפוגה** (ניתנת להגדרה בטווח 1–365 ימים).
+   - אין לסמן אישור חדש כ־`verified` ללא פעולת אימות מפורשת.
+9. **ספר תקלות (`FaultsView`):**
+   - חובה להציג את שדה `parts` (חלקי חילוף) בכל מקום שבו הוא מכיל מידע.
+10. **תיעוד הפרויקט:**
+    - המבנה המאושר כולל 4 קבצים בלבד בשורש: `README.md`, `AGENTS.md`, `ARCHITECTURE_AND_DATA.md`, `DESIGN_TOKENS.md`.
 
-## Response
+---
 
-Use concise plain Hebrew with these headings in order:
+## 2. כללי הנדסה ובטיחות קוד
 
-1. **מה בוצע** — 2–4 short bullets on changed files and outcomes.
-2. **סטטוס בדיקה** — 1–2 lines on typecheck, build and Git status.
-3. **המלצה להמשך** — one concrete next step.
+- **אסור להריץ `git init`, `git push` או Deploy לייצור** מתיקייה זו ללא אישור מפורש (קיים מאגר `MECHANIX` חיצוני).
+- **אין מנגנון fallback שקט לציוד שגוי** (כגון `|| equipment[0]`). כאשר יש מספר התאמות לציוד או בחיפוש QR — יש לחייב בחירה מפורשת; כאשר אין התאמה — לחסום ולהציג הודעה.
+- **שעון מערכת:** כל חישוב תאריך חייב לעבור דרך `src/domain/clock.ts` (`Asia/Jerusalem`). אין לקודד שנים או תאריכים קשיחים ברכיבי UI.
+- **שכבת אחסון:** העדפות UI (`theme`, `currentUserId`) נשמרות תחת מפתח נפרד (`mechanix_2_ui_prefs_v1`) כדי ששינוי ערכת נושא בלשונית אחת לא ידרוס נתוני תחזוקה בלשונית אחרת.
+- **אימות חובה לאחר כל שינוי:**
+  1. `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`
+  2. `npm test`
+  3. `npm run lint`
+  4. בניית `vite build` נקייה (לתיקייה זמנית או `dist` לפי שלב).
