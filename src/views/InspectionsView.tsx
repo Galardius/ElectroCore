@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useDialogPanel } from '../components/useDialogPanel';
 import { AlertCircle, Archive, ClipboardCheck, FileCheck2 } from 'lucide-react';
 import { EmptyState, SearchField, SegmentedControl, ViewHeader } from '../components/ViewControls';
 import { getRecordResult, resolveEquipmentCandidatesForTemplate } from '../domain/inspectionRules';
@@ -23,19 +24,10 @@ export const InspectionsView: React.FC = () => {
   const [yearFilter, setYearFilter] = useState<string>('all');
   const [techFilter, setTechFilter] = useState<string>('all');
   const [viewingRec, setViewingRec] = useState<InspectionRecord | null>(null);
-  const archiveModalRef = useRef<HTMLDivElement | null>(null);
   const [selectedEqByTemplate, setSelectedEqByTemplate] = useState<Record<string, string>>({});
   const [selectedSchedByTemplate, setSelectedSchedByTemplate] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    if (!viewingRec) return;
-    archiveModalRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setViewingRec(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [viewingRec]);
+  const archiveModalRef = useDialogPanel<HTMLDivElement>(Boolean(viewingRec), () => setViewingRec(null));
 
   const years = useMemo(() => {
     const s = new Set(records.map((r) => r.performed_at.slice(0, 4)));

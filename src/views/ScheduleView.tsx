@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useDialogPanel } from '../components/useDialogPanel';
 import { AlertCircle, Calendar, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardCheck, X } from 'lucide-react';
 import { Notice, SegmentedControl } from '../components/ViewControls';
 import { canAssignSchedule, canRescheduleTask } from '../domain/permissions';
@@ -41,14 +42,7 @@ export const ScheduleView: React.FC = () => {
     [equipment, schedules]
   );
 
-  useEffect(() => {
-    if (!selectedTaskId) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedTaskId(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedTaskId]);
+  const panelRef = useDialogPanel<HTMLElement>(Boolean(selectedTaskId), () => setSelectedTaskId(null));
 
   const jumpToToday = () => {
     setPickedDay(todayIso);
@@ -400,10 +394,11 @@ export const ScheduleView: React.FC = () => {
       {/* Task Detail & Reschedule Drawer */}
       {selectedTask && (
         <div className="overlay" onClick={() => setSelectedTaskId(null)}>
-          <aside className="drawer-panel" style={{ width: 'min(420px, 100vw)' }} onClick={(e) => e.stopPropagation()}>
+          <aside ref={panelRef} role="dialog" aria-modal="true" tabIndex={-1}
+            aria-label="פרטי טיפול והזזת מועד" className="drawer-panel task-drawer" style={{ width: 'min(420px, 100vw)' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ padding: '16px 18px', background: 'var(--surface)', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ fontWeight: 700 }}>פרטי טיפול והזזת מועד</h3>
-              <button className="btn-tactile" onClick={() => setSelectedTaskId(null)}>
+              <button className="btn-tactile" aria-label="סגור" onClick={() => setSelectedTaskId(null)}>
                 <X size={17} />
               </button>
             </div>
@@ -434,7 +429,7 @@ export const ScheduleView: React.FC = () => {
                 <input
                   type="date"
                   className="input-recessed mono"
-                  value={selectedTask.next_due_date}
+                  aria-label="שינוי תאריך יעד" value={selectedTask.next_due_date}
                   min={todayIso}
                   disabled={!canReschedule || selectedTask.next_due_date < todayIso}
                   title={
@@ -468,7 +463,7 @@ export const ScheduleView: React.FC = () => {
                 <select
                   className="input-recessed"
                   disabled={!canReschedule}
-                  value={selectedTask.scheduling_policy ?? 'fixed_calendar'}
+                  aria-label="מדיניות תזמון מחזורית" value={selectedTask.scheduling_policy ?? 'fixed_calendar'}
                   onChange={(e) => {
                     setDrawerError('');
                     const res = setSchedulePolicy(
@@ -490,7 +485,7 @@ export const ScheduleView: React.FC = () => {
                 {canAssign ? (
                   <select
                     className="input-recessed"
-                    value={selectedTask.assigned_to}
+                    aria-label="שיבוץ טכנאי מבצע" value={selectedTask.assigned_to}
                     onChange={(e) => {
                       setDrawerError('');
                       const res = reassignSchedule(selectedTask.sched_id, e.target.value);

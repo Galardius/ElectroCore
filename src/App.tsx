@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useDialogPanel } from './components/useDialogPanel';
 import {
   Bell,
   BookOpen,
@@ -117,20 +118,11 @@ const MechanixShell: React.FC = () => {
   }, []);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const mobileMoreRef = useRef<HTMLDivElement | null>(null);
   const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const isMoreViewActive = MOBILE_MORE_ITEMS.some((i) => i.id === activeView);
 
-  useEffect(() => {
-    if (!mobileMoreOpen) return;
-    mobileMoreRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileMoreOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileMoreOpen]);
+  const mobileMoreRef = useDialogPanel<HTMLDivElement>(mobileMoreOpen, () => setMobileMoreOpen(false));
 
   const handleExportBackup = (previous = false) => {
     const json = exportBackup(previous);

@@ -1264,6 +1264,131 @@ button.pill[aria-pressed] { cursor: pointer; min-height: 36px; }
   .day-agenda { display: flex; }
 }
 
+.answer-options, .signature-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.signature-heading {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+.lookup-results { display: grid; gap: var(--space-2); }
+.lookup-results button { min-width: 0; }
+@media screen {
+  html:has(.app-shell [aria-modal="true"]) { overflow: hidden; }
+  .overlay, .overlay-center, .mobile-more-backdrop {
+    top: var(--visible-top, 0px);
+    bottom: auto;
+    height: var(--visible-height, 100dvh);
+  }
+  .drawer-panel {
+    height: 100%;
+    max-width: 100%;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+  .modal-panel { max-height: min(92dvh, 100%); }
+  .lookup-panel, .task-drawer { overflow-y: auto; }
+  .lookup-panel > *, .task-drawer > * { flex-shrink: 0; }
+  .lookup-body form input { min-width: 0; }
+  .lookup-body form button.btn-led { white-space: nowrap; flex-shrink: 0; }
+  .lookup-panel > :first-child, .task-drawer > :first-child {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .modal-panel, .drawer-panel, .mobile-more-sheet, .modal-body-scroll, .equipment-details {
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  .modal-body-scroll > *, .equipment-details > * { flex-shrink: 0; }
+  .equipment-tabs { flex-shrink: 0; }
+  .equipment-tabs .nav-tab { flex-shrink: 0; }
+  .mobile-more-sheet { max-height: 100%; overflow-y: auto; }
+  @container shell (max-width: 768px) {
+    .overlay-center {
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    .drawer-panel, .modal-panel {
+      display: block;
+      width: 100% !important;
+      max-height: 100%;
+      overflow-y: auto;
+      scroll-padding-block: 72px;
+      border: 0;
+      border-radius: 0;
+    }
+    .printable-modal-root .modal-panel { height: 100%; }
+    .lookup-panel { border-radius: var(--radius-lg); }
+    .overlay-center:has(.lookup-panel) { padding: var(--space-2); }
+    .modal-body-scroll, .drawer-panel > div:last-child {
+      overflow: visible !important;
+      padding: var(--space-3) !important;
+    }
+    .drawer-panel > div:not(:last-child), .modal-panel > div:not(.modal-body-scroll) {
+      padding: var(--space-3) !important;
+    }
+    .equipment-drawer .equipment-tabs {
+      flex-wrap: wrap;
+      justify-content: center;
+      overflow: visible !important;
+      padding: var(--space-1) !important;
+    }
+    .equipment-tabs .nav-tab { flex: 1 0 auto; min-width: 44px; }
+    .inspection-panel .answer-options {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.5fr;
+      gap: var(--space-1);
+    }
+    .answer-options button.pill {
+      justify-content: center;
+      padding-inline: var(--space-1);
+      gap: var(--space-1);
+    }
+    .answer-options button[aria-pressed="true"] {
+      color: var(--on-cta);
+      background: var(--led-cta-start);
+    }
+    .signature-heading button { flex-shrink: 0; }
+    .inspection-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      flex-wrap: wrap;
+    }
+    .inspection-footer .btn-led { flex: 1; }
+    .lookup-guide { min-height: 0 !important; }
+    .lookup-guide > svg { display: none; }
+    .lookup-body { gap: var(--space-3) !important; }
+    .lookup-results button { flex-wrap: wrap; }
+    .lookup-results button > div { flex: 1 1 140px; }
+    .mobile-more-backdrop { padding: var(--space-2) var(--space-2) max(var(--space-2), env(safe-area-inset-bottom)); }
+    .mobile-more-sheet { padding: var(--space-3); }
+    .mobile-more-item { padding-inline: var(--space-2); min-width: 0; }
+    .mobile-more-item svg { flex-shrink: 0; }
+    .app-shell [role="dialog"] :is(button, a, input, select, textarea) {
+      min-height: 44px;
+      min-width: 44px;
+      max-width: 100%;
+    }
+    .app-shell [role="dialog"] :is(input, select, textarea) {
+      font-size: var(--text-md) !important;
+      scroll-margin-block: var(--space-3);
+    }
+    [role="dialog"] :is(.pill, .btn-tactile, .btn-led) { white-space: normal; }
+    [role="dialog"] button[aria-label="סגור"] { flex-shrink: 0; padding: var(--space-2); }
+    .modal-panel .no-print:has(button[aria-label^="הדפס"]) { flex-direction: column-reverse; }
+    .modal-panel .no-print:has(button[aria-label^="הדפס"]) > button { padding-inline: var(--space-2); }
+  }
+}
+@media screen and (max-height: 500px) {
+  .inspection-footer, .lookup-panel > :first-child, .task-drawer > :first-child { position: static; }
+  .drawer-panel, .modal-panel { display: block; overflow-y: auto; }
+  .equipment-details, .modal-body-scroll { overflow: visible !important; }
+}
+
 .print-only {
   display: none;
 }

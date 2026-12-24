@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
+import { useDialogPanel } from './useDialogPanel';
 import { AlertTriangle, Bell, ClipboardCheck, Lock, ShieldAlert, X } from 'lucide-react';
 import { useMechanix } from '../store/MechanixContext';
 
@@ -19,17 +20,8 @@ export const NotificationBellDrawer: React.FC = () => {
     setActiveView,
   } = useMechanix();
 
-  const panelRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!bellOpen) return;
-    panelRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setBellOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [bellOpen, setBellOpen]);
+  const panelRef = useDialogPanel<HTMLElement>(bellOpen, () => setBellOpen(false));
 
   if (!bellOpen) return null;
 

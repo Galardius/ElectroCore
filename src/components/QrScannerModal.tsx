@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useDialogPanel } from './useDialogPanel';
 import { QrCode, ScanLine, Search, X } from 'lucide-react';
 import { useMechanix } from '../store/MechanixContext';
 import type { Equipment } from '../types/domain';
@@ -9,16 +10,7 @@ export const QrScannerModal: React.FC = () => {
   const [notFound, setNotFound] = useState(false);
   const [candidates, setCandidates] = useState<Equipment[]>([]);
 
-  useEffect(() => {
-    if (!qrOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setQrOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [qrOpen, setQrOpen]);
+  const panelRef = useDialogPanel<HTMLDivElement>(qrOpen, () => setQrOpen(false));
 
   if (!qrOpen) return null;
 
@@ -88,7 +80,8 @@ export const QrScannerModal: React.FC = () => {
   return (
     <div className="overlay-center" onClick={() => setQrOpen(false)}>
       <div
-        className="modal-panel"
+        ref={panelRef}
+        className="modal-panel lookup-panel"
         role="dialog"
         aria-modal="true"
         aria-label="איתור מהיר בשטח (QR / ברקוד / מזהה)"
@@ -115,10 +108,10 @@ export const QrScannerModal: React.FC = () => {
           </button>
         </div>
 
-        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="lookup-body" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
           {/* Manual / HID Scanner Info Viewport */}
           <div
-            className="recessed"
+            className="recessed lookup-guide"
             style={{
               minHeight: 132,
               padding: '14px 16px',
@@ -157,7 +150,10 @@ export const QrScannerModal: React.FC = () => {
                 setNotFound(false);
                 setCandidates([]);
               }}
-              autoFocus
+              data-initial-focus=""
+              aria-label="מזהה ציוד, תג QR או מספר סידורי"
+              enterKeyHint="search"
+              autoComplete="off"
             />
             <button type="submit" className="btn-led">
               <Search size={16} />
@@ -166,7 +162,7 @@ export const QrScannerModal: React.FC = () => {
           </form>
 
           {notFound && (
-            <div style={{ fontSize: '0.82rem', color: 'var(--status-err-text)', fontWeight: 600 }}>
+            <div role="alert" style={{ fontSize: '0.82rem', color: 'var(--status-err-text)', fontWeight: 600 }}>
               לא נמצא פריט ציוד תואם. נסה מזהה כמו AC-11 או מספר סידורי 17120550.
             </div>
           )}
@@ -174,10 +170,10 @@ export const QrScannerModal: React.FC = () => {
           {/* Disambiguation List when >1 partial matches exist */}
           {candidates.length > 1 && (
             <div className="card-sm" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+              <div role="status" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
                 נמצאו {candidates.length} פריטי ציוד תואמים — בחר את המכשיר המדויק:
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
+              <div className="lookup-results">
                 {candidates.map((eq) => (
                   <button
                     key={eq.eq_id}
