@@ -1,9 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { ClipboardCheck, Cpu, QrCode } from 'lucide-react';
+import { BedDouble, ChefHat, ClipboardCheck, Cpu, MapPin, QrCode, Sparkles, Zap } from 'lucide-react';
 import { ActionCard, EmptyState, SearchField } from '../components/ViewControls';
 import { RadialGauge } from '../components/RadialGauge';
 import { useMechanix } from '../store/MechanixContext';
-import type { EquipmentStatus } from '../types/domain';
+import './equipment.css';
+import type { Equipment, EquipmentStatus } from '../types/domain';
+
+const categoryIcons = new Map([
+  ['עיקור וחיטוי', Sparkles],
+  ['תשתיות ואנרגיה', Zap],
+  ['מטבח והסעדה', ChefHat],
+  ['מחלקות ואשפוז', BedDouble],
+]);
 
 const STATUS_LABEL: Record<EquipmentStatus, { label: string; dot: string }> = {
   active: { label: 'פעיל ותקין', dot: 'dot-ok' },
@@ -47,85 +55,113 @@ export const EquipmentView: React.FC = () => {
   const activeCount = equipment.filter((e) => e.status === 'active').length;
   const pct = Math.round((activeCount / Math.max(1, equipment.length)) * 100);
 
+  const hasFilters = Boolean(search || selectedCategory !== 'all' || selectedStatus !== 'all');
+  const clearFilters = () => {
+    setSearch('');
+    setSelectedCategory('all');
+    setSelectedStatus('all');
+  };
+
+  const inspect = (eq: Equipment) => {
+    const matches = schedules.filter((task) => task.eq_id === eq.eq_id);
+    if (matches.length === 1) {
+      const [task] = matches;
+      startInspection({
+        sched_id: task.sched_id,
+        eq_id: eq.eq_id,
+        template_id: task.template_id,
+        title: task.title,
+        inspection_kind: 'scheduled',
+      });
+    } else if (!matches.length && eq.template_id) {
+      startInspection({
+        eq_id: eq.eq_id,
+        template_id: eq.template_id,
+        title: 'ביקורת יזומה — ' + eq.name,
+        inspection_kind: 'ad_hoc',
+      });
+    } else {
+      openEquipment(eq.eq_id);
+    }
+  };
+
   return (
-    <div className="view-stack">
-      {/* Top Category Telemetry Cards (1 Total + 4 Categories) */}
-      <div className="grid-kpi-5">
+    <div className="view-stack equipment-view">
+      <div className="eq-heading">
+        <h1>ציוד ומערכות</h1>
+        <button type="button" className="btn-led" onClick={() => setQrOpen(true)}>
+          <QrCode size={18} aria-hidden="true" />
+          סריקת QR
+        </button>
+      </div>
+
+      <div className="grid-kpi-5" role="group" aria-label="סינון לפי קטגוריה">
         <ActionCard pressed={selectedCategory === 'all'} onClick={() => setSelectedCategory('all')}>
-          <span className="metric-row">
-            <span>
-              <span>כלל הציוד והמערכות</span>
-              <span className="mono metric-value">{equipment.length}</span>
-              <span className="metric-detail">ישויות מקושרות (SSOT)</span>
-            </span>
-            <RadialGauge percent={pct} size={58} />
+          <span className="eq-summary">
+            <strong>כלל הציוד והמערכות</strong>
+            <span>{activeCount} מתוך {equipment.length} פעילים</span>
           </span>
+          <RadialGauge percent={pct} size={52} />
         </ActionCard>
-        {categories.map(([cat, stats]) => (
-          <ActionCard
-            key={cat}
-            pressed={selectedCategory === cat}
-            onClick={() => setSelectedCategory(selectedCategory === cat ? 'all' : cat)}
-          >
-            <span className="metric-row">
-              <strong>{cat}</strong>
-              <span className="pill mono">{stats.total} יח׳</span>
-            </span>
-            <span className="pill">
-              <span className={stats.issues > 0 ? 'dot dot-warn' : 'dot dot-ok'} />
-              {stats.issues > 0 ? stats.issues + ' בטיפול/תקלה' : 'הכל תקין'}
-            </span>
-          </ActionCard>
-        ))}
-      </div>
-
-      {/* Search & Filter Bar */}
-      <div className="card filter-bar">
-        <SearchField label="חיפוש ציוד" placeholder="חיפוש לפי שם מכשיר, מזהה (AC-11), מספר סידורי או מיקום..."
-          value={search} onChange={setSearch} />
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {(['all', 'active', 'maintenance', 'down'] as const).map((st) => (
-            <button
-              key={st}
-              className="pill"
-              aria-pressed={selectedStatus === st}
-              onClick={() => setSelectedStatus(st)}
+        {categories.map(([cat, stats]) => {
+          const Icon = categoryIcons.get(cat) ?? Cpu;
+          return (
+            <ActionCard
+              key={cat}
+              pressed={selectedCategory === cat}
+              onClick={() => setSelectedCategory(selectedCategory === cat ? 'all' : cat)}
             >
-              {st !== 'all' && <span className={`dot ${STATUS_LABEL[st].dot}`} />}
-              {st === 'all' ? 'כל הסטטוסים' : STATUS_LABEL[st].label}
-            </button>
-          ))}
-          <button className="btn-tactile" onClick={() => setQrOpen(true)}>
-            <QrCode size={15} color="var(--led-start)" />
-            סריקת QR
-          </button>
-        </div>
+              <Icon size={20} aria-hidden="true" />
+              <span className="eq-summary">
+                <strong>{cat}</strong>
+                <span className={stats.issues ? 'eq-issues' : undefined}>
+                  {stats.issues ? stats.issues + ' בטיפול או בתקלה' : 'הכול תקין'}
+                </span>
+              </span>
+              <span className="mono eq-count">{stats.total}</span>
+            </ActionCard>
+          );
+        })}
       </div>
 
-      {/* Equipment Table */}
-      <div className="card" style={{ padding: 14 }}>
+      <div className="card eq-register">
+        <div className="eq-tools">
+          <SearchField label="חיפוש ציוד" placeholder="שם, מזהה, מספר סידורי או מיקום"
+            value={search} onChange={setSearch} />
+          <div className="eq-filters" role="group" aria-label="סינון לפי מצב ציוד">
+            {(['all', 'active', 'maintenance', 'down'] as const).map((st) => (
+              <button type="button" key={st} className="pill"
+                aria-pressed={selectedStatus === st} onClick={() => setSelectedStatus(st)}>
+                {st !== 'all' && <span className={'dot ' + STATUS_LABEL[st].dot} />}
+                {st === 'all' ? 'הכל' : STATUS_LABEL[st].label}
+              </button>
+            ))}
+          </div>
+          <div className="eq-results">
+            <span role="status">{filtered.length} מתוך {equipment.length} פריטים</span>
+            {hasFilters && filtered.length > 0 && (
+              <button className="entity-link" type="button" onClick={clearFilters}>נקה סינון</button>
+            )}
+          </div>
+        </div>
         <div className="data-table-wrap">
-          <table className="data-table">
+          <table className="data-table" aria-label="רשימת ציוד ומערכות">
             <thead>
               <tr>
-                <th>מזהה</th>
-                <th>שם מכשיר / מערכת</th>
-                <th>קטגוריה</th>
-                <th>מיקום / מחלקה</th>
-                <th>מס׳ סידורי</th>
-                <th>סטטוס</th>
-                <th>פעולות</th>
+                <th scope="col">מזהה</th>
+                <th scope="col">שם מכשיר / מערכת</th>
+                <th scope="col">קטגוריה</th>
+                <th scope="col">מיקום / מחלקה</th>
+                <th scope="col">מס׳ סידורי</th>
+                <th scope="col">סטטוס</th>
+                <th scope="col">פעולות</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={7}>
-                    <EmptyState inTable onReset={() => {
-                      setSearch('');
-                      setSelectedCategory('all');
-                      setSelectedStatus('all');
-                    }}>
+                    <EmptyState inTable onReset={clearFilters}>
                       לא נמצאו פריטי ציוד התואמים לסינון הנוכחי.
                     </EmptyState>
                   </td>
@@ -133,67 +169,38 @@ export const EquipmentView: React.FC = () => {
               ) : filtered.map((eq) => {
                 const dept = getDepartmentById(eq.dept_id);
                 return (
-                  <tr key={eq.eq_id}>
-                    <td>
-                      <button className="entity-link mono" onClick={() => openEquipment(eq.eq_id)}>
+                  <tr key={eq.eq_id} className="eq-row">
+                    <td className="eq-id">
+                      <button type="button" className="entity-link mono" onClick={() => openEquipment(eq.eq_id)}>
                         {eq.eq_id}
                       </button>
                     </td>
-                    <td>
-                      <button className="entity-link" style={{ color: 'var(--text)', fontWeight: 600 }} onClick={() => openEquipment(eq.eq_id)}>
-                        <Cpu size={14} color="var(--led-start)" />
-                        {eq.name}
+                    <td className="eq-name">
+                      <button type="button" className="entity-link" onClick={() => openEquipment(eq.eq_id)}>
+                        <bdi>{eq.name}</bdi>
                       </button>
                     </td>
-                    <td>{eq.category}</td>
-                    <td>{dept?.name || eq.location}</td>
-                    <td className="mono" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                      {eq.serial || '—'}
+                    <td className="eq-category">{eq.category}</td>
+                    <td className="eq-place">
+                      <MapPin size={14} aria-hidden="true" />
+                      {dept?.name || eq.location}
                     </td>
-                    <td>
-                      <span className="pill">
-                        <span className={`dot ${STATUS_LABEL[eq.status].dot}`} />
+                    <td className="eq-serial">
+                      <span>מס׳ סידורי </span><bdi className="mono">{eq.serial || '—'}</bdi>
+                    </td>
+                    <td className="eq-status">
+                      <span className="pill" data-status={eq.status}>
+                        <span className={'dot ' + STATUS_LABEL[eq.status].dot} />
                         {STATUS_LABEL[eq.status].label}
                       </span>
                     </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button
-                          className="btn-tactile"
-                          style={{ padding: '5px 10px', fontSize: '0.78rem' }}
-                          onClick={() => openEquipment(eq.eq_id)}
-                        >
-                          כרטיס
-                        </button>
-                        <button
-                          className="btn-led"
-                          style={{ padding: '5px 10px', fontSize: '0.78rem' }}
-                          onClick={() => {
-                            const eqScheds = schedules.filter((s) => s.eq_id === eq.eq_id);
-                            if (eqScheds.length === 1) {
-                              const only = eqScheds[0];
-                              startInspection({
-                                sched_id: only.sched_id,
-                                eq_id: eq.eq_id,
-                                template_id: only.template_id,
-                                title: only.title,
-                                inspection_kind: 'scheduled',
-                              });
-                            } else if (eqScheds.length > 1) {
-                              openEquipment(eq.eq_id);
-                            } else if (eq.template_id) {
-                              startInspection({
-                                eq_id: eq.eq_id,
-                                template_id: eq.template_id,
-                                title: `ביקורת יזומה — ${eq.name}`,
-                                inspection_kind: 'ad_hoc',
-                              });
-                            } else {
-                              openEquipment(eq.eq_id);
-                            }
-                          }}
-                        >
-                          <ClipboardCheck size={13} />
+                    <td className="eq-actions">
+                      <div>
+                        <button type="button" className="entity-link" aria-label={'כרטיס ' + eq.eq_id}
+                          onClick={() => openEquipment(eq.eq_id)}>כרטיס</button>
+                        <button type="button" className="btn-tactile" aria-label={'ביקורת ' + eq.eq_id}
+                          onClick={() => inspect(eq)}>
+                          <ClipboardCheck size={16} aria-hidden="true" />
                           ביקורת
                         </button>
                       </div>
