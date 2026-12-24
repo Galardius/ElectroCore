@@ -359,7 +359,7 @@ export const HomeView: React.FC = () => {
                 עומס צוות אלקטרו-מכניקה
               </h2>
               <span className="pill">
-                {canAssignSchedule(currentUser.role) ? 'מצב מנהל תחום (שיבוץ פעיל)' : `מחובר כ-${currentUser.name}`}
+                {currentUser.role === 'admin' ? 'מצב מנהל מערכת (שיבוץ פעיל)' : canAssignSchedule(currentUser.role) ? 'מצב מנהל תחום (שיבוץ פעיל)' : `מחובר כ-${currentUser.name}`}
               </span>
             </div>
 

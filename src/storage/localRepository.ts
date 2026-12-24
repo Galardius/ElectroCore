@@ -100,7 +100,7 @@ export function loadUiPrefs(defaultUserId = 'u-shimon'): UiPrefsState {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<UiPrefsState>;
       return {
-        currentUserId: typeof parsed.currentUserId === 'string' ? parsed.currentUserId : defaultUserId,
+        currentUserId: typeof parsed.currentUserId === 'string' ? parsed.currentUserId : '',
         theme: parsed.theme === 'dark' ? 'dark' : 'light',
       };
     }
@@ -114,7 +114,7 @@ export function loadUiPrefs(defaultUserId = 'u-shimon'): UiPrefsState {
       };
     }
   } catch {
-    // ignore
+    return { currentUserId: '', theme: 'light' };
   }
   return { currentUserId: defaultUserId, theme: 'light' };
 }

@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import App from '../App';
+import { UI_PREFS_STORAGE_KEY } from '../storage/localRepository';
 import { SEED_EQUIPMENT, SEED_FAULTS, SEED_SCHEDULES, SEED_TEMPLATES } from '../data/seedData';
 import {
   canApproveReturnFromDown,
@@ -12,7 +13,7 @@ import { getUnscheduledEquipmentReport } from '../domain/unscheduledReport';
 import type { UserRole } from '../types/domain';
 
 describe('Phase 11 — Final QA & Pilot Readiness Gate', () => {
-  it('enforces core pilot invariants across RBAC roles, 13 unscheduled items, and clean text', () => {
+  it('enforces core pilot invariants across RBAC roles, current unscheduled inventory, and clean text', () => {
     const allRoles: UserRole[] = ['admin', 'manager', 'technician', 'viewer'];
     for (const role of allRoles) {
       expect(getRoleLabelHe(role).length).toBeGreaterThan(0);
@@ -26,7 +27,7 @@ describe('Phase 11 — Final QA & Pilot Readiness Gate', () => {
     expect(canApproveReturnFromDown('manager')).toBe(true);
     expect(canApproveReturnFromDown('admin')).toBe(true);
 
-    // Only dental autoclaves (self-cleaning alert program) remain intentionally unscheduled
+    // Seed snapshot only. This assertion does not grant scheduling approval.
     const unscheduled = getUnscheduledEquipmentReport(SEED_EQUIPMENT, SEED_SCHEDULES);
     expect(unscheduled.map((item) => item.eq_id).sort()).toEqual(['AC-DN-01', 'AC-DN-02']);
 
@@ -39,6 +40,27 @@ describe('Phase 11 — Final QA & Pilot Readiness Gate', () => {
     }
     for (const fault of SEED_FAULTS) {
       expect(JSON.stringify(fault)).not.toMatch(/<[^>]+>/);
+    }
+  });
+
+  it('keeps both dental autoclaves outside the recurring plan', () => {
+    const dentalIds = ['AC-DN-01', 'AC-DN-02'];
+    for (const id of dentalIds) {
+      expect(SEED_EQUIPMENT.some((item) => item.eq_id === id)).toBe(true);
+      expect(SEED_SCHEDULES.some((task) => task.eq_id === id)).toBe(false);
+    }
+  });
+
+  it('keeps backup tools restricted to the system administrator', () => {
+    localStorage.setItem(UI_PREFS_STORAGE_KEY, JSON.stringify({ currentUserId: 'unknown' }));
+    render(<App />);
+    const select = screen.getByLabelText('החלף משתמש פעיל');
+    expect(select).toHaveValue('');
+    for (const id of ['u-shimon', 'u-yossi', 'u-adir']) {
+      fireEvent.change(select, { target: { value: id } });
+      for (const label of ['ייצא גיבוי JSON', 'שחזר מגיבוי JSON', 'אפס נתוני דמו מקומיים']) {
+        expect(Boolean(screen.queryByLabelText(label))).toBe(id === 'u-yossi');
+      }
     }
   });
 

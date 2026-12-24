@@ -64,9 +64,9 @@ export class LocalDemoAuthProvider implements AuthProvider {
       const raw = localStorage.getItem(AUTH_SESSION_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<AuthSession> & { user_id?: string };
-        const matched =
-          this.users.find((u) => u.user_id === parsed.user?.user_id || u.user_id === parsed.user_id) ??
-          fallbackUser;
+        const id = parsed.user?.user_id ?? parsed.user_id;
+        const matched = this.users.find((u) => u.user_id === id);
+        if (!matched) return null;
         return {
           user: matched,
           mode: this.mode,
@@ -74,7 +74,7 @@ export class LocalDemoAuthProvider implements AuthProvider {
         };
       }
     } catch {
-      // Ignore corrupt session storage and fall back to default demo user
+      return null;
     }
 
     return {

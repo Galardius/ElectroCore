@@ -299,6 +299,11 @@ export const ScheduleView: React.FC = () => {
         </div>
       </div>
 
+      {schedules.some((task) => task.eq_id === 'ELV-MAIN' && task.template_id === 'hoists') && (
+        <p className="card-sm no-print" role="alert">
+          מעליות (ELV-MAIN) משויכות לתבנית מנופים. נדרשת בדיקת מנהל לפני שימוש בטופס.
+        </p>
+      )}
       {/* Decision 6: Unscheduled Equipment Completion List for Admin Approval (Read-Only) */}
       {unscheduledItems.length > 0 && (
         <div className="card" style={{ padding: 16 }}>

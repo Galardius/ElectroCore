@@ -25,7 +25,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { InspectionModal } from './components/InspectionModal';
 import { NotificationBellDrawer } from './components/NotificationBellDrawer';
 import { QrScannerModal } from './components/QrScannerModal';
-import { getRoleLabelHe } from './domain/permissions';
+import { canManageSystemData, getRoleLabelHe } from './domain/permissions';
 import { MechanixProvider, useMechanix } from './store/MechanixContext';
 import type { AppView } from './types/domain';
 import { DepartmentsView } from './views/DepartmentsView';
@@ -76,8 +76,8 @@ const MechanixShell: React.FC = () => {
     importBackup,
     todayIso,
     currentUser,
-    setCurrentUserId,
     users,
+    setCurrentUserId,
     alerts,
     overdueAlerts,
     openDefectAlerts,
@@ -103,13 +103,17 @@ const MechanixShell: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileMoreOpen]);
 
-  const handleExportBackup = () => {
-    const json = exportBackup();
+  const handleExportBackup = (previous = false) => {
+    const json = exportBackup(previous);
+    if (!json) {
+      setBackupFeedback('אין עותק זמין לייצוא.');
+      return;
+    }
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `mechanix-backup-${todayIso}.json`;
+    a.download = `mechanix-${previous ? 'previous' : 'backup'}-${todayIso}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setBackupFeedback('קובץ גיבוי JSON יוצא בהצלחה.');
@@ -119,7 +123,9 @@ const MechanixShell: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
+    reader.onerror = () => setBackupFeedback('קריאת קובץ הגיבוי נכשלה.');
     reader.onload = () => {
+      if (!window.confirm('להחליף את הנתונים המקומיים בנתוני הגיבוי? עותק קודם יישמר בדפדפן עד להחלפה הבאה.')) return;
       const text = typeof reader.result === 'string' ? reader.result : '';
       const res = importBackup(text);
       setBackupFeedback(res.ok ? 'הנתונים שוחזרו בהצלחה מקובץ הגיבוי.' : res.error || 'שגיאה בשחזור הגיבוי.');
@@ -195,9 +201,10 @@ const MechanixShell: React.FC = () => {
               style={{ width: 138, padding: '6px 9px', fontSize: '0.78rem' }}
               value={currentUser.user_id}
               onChange={(e) => setCurrentUserId(e.target.value)}
-              title="החלף משתמש פעיל (מנהל תחום / טכנאי)"
+              title="החלף משתמש פעיל (מנהל מערכת / מנהל תחום / טכנאי)"
               aria-label="החלף משתמש פעיל"
             >
+              {!currentUser.user_id && <option value="" disabled>בחר משתמש</option>}
               {users.map((u) => (
                 <option key={u.user_id} value={u.user_id}>
                   {u.name} ({getRoleLabelHe(u.role)})
@@ -260,47 +267,52 @@ const MechanixShell: React.FC = () => {
               {theme === 'light' ? <Moon size={16} /> : <Sun size={16} color="#F59E0B" />}
             </button>
 
-            <span className="header-divider desktop-only" aria-hidden="true" />
+            {canManageSystemData(currentUser.role) && !activeInspection && <>
+              <span className="header-divider desktop-only" aria-hidden="true" />
 
-            <button
-              type="button"
-              className="btn-tactile desktop-only"
-              style={{ padding: '7px 9px' }}
-              onClick={handleExportBackup}
-              title="ייצא גיבוי JSON"
-              aria-label="ייצא גיבוי JSON"
-            >
-              <Download size={15} />
-            </button>
+              <button
+                type="button"
+                className="btn-tactile desktop-only"
+                style={{ padding: '7px 9px' }}
+                onClick={() => handleExportBackup()}
+                title="ייצא גיבוי JSON"
+                aria-label="ייצא גיבוי JSON"
+              >
+                <Download size={15} />
+              </button>
 
-            <button
-              type="button"
-              className="btn-tactile desktop-only"
-              style={{ padding: '7px 9px' }}
-              onClick={() => fileInputRef.current?.click()}
-              title="שחזר מגיבוי JSON"
-              aria-label="שחזר מגיבוי JSON"
-            >
-              <Upload size={15} />
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/json,.json"
-              style={{ display: 'none' }}
-              onChange={handleImportFile}
-            />
+              <button
+                type="button"
+                className="btn-tactile desktop-only"
+                style={{ padding: '7px 9px' }}
+                onClick={() => fileInputRef.current?.click()}
+                title="שחזר מגיבוי JSON"
+                aria-label="שחזר מגיבוי JSON"
+              >
+                <Upload size={15} />
+              </button>
+              <button type="button" className="btn-tactile desktop-only" onClick={() => handleExportBackup(true)}>
+                הורד עותק קודם
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                style={{ display: 'none' }}
+                onChange={handleImportFile}
+              />
 
-            <button
-              type="button"
-              className="btn-tactile desktop-only"
-              style={{ padding: '7px 9px' }}
-              onClick={resetDemoData}
-              title="אפס נתוני דמו מקומיים"
-              aria-label="אפס נתוני דמו מקומיים"
-            >
-              <RotateCcw size={15} />
-            </button>
+              <button
+                type="button"
+                className="btn-tactile desktop-only"
+                style={{ padding: '7px 9px' }}
+                onClick={resetDemoData}
+                title="אפס נתוני דמו מקומיים"
+                aria-label="אפס נתוני דמו מקומיים"
+              >
+                <RotateCcw size={15} />
+              </button>
+            </>}
           </div>
         </div>
       </header>
@@ -448,6 +460,7 @@ const MechanixShell: React.FC = () => {
                 onChange={(e) => setCurrentUserId(e.target.value)}
                 aria-label="החלף משתמש פעיל במובייל"
               >
+                {!currentUser.user_id && <option value="" disabled>בחר משתמש</option>}
                 {users.map((u) => (
                   <option key={u.user_id} value={u.user_id}>
                     {u.name} ({getRoleLabelHe(u.role)})

@@ -205,9 +205,9 @@ describe('Phase 2 — Integrated UI Workflows', () => {
   it('prevents technician from reassigning or rescheduling in ScheduleView drawer', () => {
     render(<App />);
 
-    // Switch to technician (Yossi)
-    const userSelect = screen.getByTitle('החלף משתמש פעיל (מנהל תחום / טכנאי)');
-    fireEvent.change(userSelect, { target: { value: 'u-yossi' } });
+    // Switch to technician (Adir)
+    const userSelect = screen.getByTitle('החלף משתמש פעיל (מנהל מערכת / מנהל תחום / טכנאי)');
+    fireEvent.change(userSelect, { target: { value: 'u-adir' } });
 
     const nav = screen.getAllByRole('navigation')[0];
     fireEvent.click(within(nav).getByRole('button', { name: 'לוח טיפולים' }));

@@ -41,9 +41,9 @@ describe('MECHANIX 2.0 Baseline UI & Workflows', () => {
     render(<App />);
     expect(screen.getByText('מצב מנהל תחום (שיבוץ פעיל)')).toBeInTheDocument();
 
-    const userSelect = screen.getByTitle('החלף משתמש פעיל (מנהל תחום / טכנאי)');
+    const userSelect = screen.getByTitle('החלף משתמש פעיל (מנהל מערכת / מנהל תחום / טכנאי)');
     fireEvent.change(userSelect, { target: { value: 'u-yossi' } });
-    expect(screen.getByText('מחובר כ-יוסי')).toBeInTheDocument();
+    expect(screen.getByText('מצב מנהל מערכת (שיבוץ פעיל)')).toBeInTheDocument();
   });
 
   it('opens notification bell drawer, equipment card drawer, and QR scanner modal', () => {

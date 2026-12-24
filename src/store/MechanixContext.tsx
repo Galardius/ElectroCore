@@ -24,6 +24,7 @@ import {
   validateInspectionSubmission,
 } from '../domain/inspectionRules';
 import {
+  canManageSystemData,
   canAddVendorDoc,
   canApproveReturnFromDown,
   canAssignSchedule,
@@ -100,7 +101,7 @@ interface MechanixContextValue {
 
   storageNotice: string | null;
   dismissStorageNotice: () => void;
-  exportBackup: () => string;
+  exportBackup: (previous?: boolean) => string | null;
   importBackup: (rawJson: string) => ActionResult;
 
   activeView: AppView;
@@ -326,7 +327,7 @@ export const MechanixProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         try {
           const parsed = JSON.parse(e.newValue) as Partial<UiPrefsState>;
           setUiPrefs((prev) => ({
-            currentUserId: typeof parsed.currentUserId === 'string' ? parsed.currentUserId : prev.currentUserId,
+            currentUserId: typeof parsed.currentUserId === 'string' ? parsed.currentUserId : '',
             theme: parsed.theme === 'dark' ? 'dark' : parsed.theme === 'light' ? 'light' : prev.theme,
           }));
         } catch {
@@ -383,8 +384,10 @@ export const MechanixProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return { ok: true };
   };
 
-  const currentUser = useMemo(
-    () => SEED_USERS.find((u) => u.user_id === uiPrefs.currentUserId) || SEED_USERS[0],
+  const currentUser = useMemo<User>(
+    () => SEED_USERS.find((u) => u.user_id === uiPrefs.currentUserId) ?? {
+      user_id: '', role: 'viewer', name: 'משתמש לא מזוהה', initial: '?', title: 'צפייה בלבד', phone: '',
+    },
     [uiPrefs.currentUserId]
   );
 
@@ -472,13 +475,38 @@ export const MechanixProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setUiPrefs((prev) => ({ ...prev, currentUserId: userId }));
   };
 
-  const exportBackup = () => exportBackupJson(domainRef.current);
+  // Recheck persisted identity when a pending file read finishes after a user switch.
+  const mayManageBackups = () =>
+    canManageSystemData(currentUser.role) &&
+    loadUiPrefs('').currentUserId === currentUser.user_id && !activeInspection;
+
+  const exportBackup = (previous = false) => {
+    if (!mayManageBackups()) return null;
+    if (!previous) return exportBackupJson(domainRef.current);
+    try {
+      return localStorage.getItem(DOMAIN_STORAGE_KEY + '_before_replace');
+    } catch {
+      return null;
+    }
+  };
+
+  const snapshotBeforeReplace = (): ActionResult => {
+    try {
+      localStorage.setItem(DOMAIN_STORAGE_KEY + '_before_replace', exportBackupJson(domainRef.current));
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'שמירת עותק לשחזור נכשלה. הנתונים לא הוחלפו.' };
+    }
+  };
 
   const importBackup = (rawJson: string): ActionResult => {
+    if (!mayManageBackups()) return { ok: false, error: 'אין הרשאה לשחזור כעת.' };
     const parsed = parseBackupJson(rawJson);
     if (!parsed.ok) {
       return { ok: false, error: parsed.error };
     }
+    const snapshot = snapshotBeforeReplace();
+    if (!snapshot.ok) return snapshot;
     const commitRes = commitDomainUpdate(() => parsed.state);
     if (!commitRes.ok) return commitRes;
     authProviderRef.current.appendAuditEntry({
@@ -839,18 +867,16 @@ export const MechanixProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const resetDemoData = () => {
+    if (!mayManageBackups()) return;
     if (!window.confirm('האם לאפס את כל הנתונים המקומיים לברירת המחדל? פעולה זו תמחק שינויים וביקורות שנוספו מקומית.')) {
       return;
     }
-    try {
-      localStorage.removeItem(DOMAIN_STORAGE_KEY);
-    } catch {
-      // ignore
+    const snapshot = snapshotBeforeReplace();
+    if (!snapshot.ok) {
+      setStorageNotice(snapshot.error ?? 'האיפוס בוטל');
+      return;
     }
-    const fresh = createDefaultDomainState();
-    domainRef.current = fresh;
-    setDomain(fresh);
-    setUiPrefs((prev) => ({ ...prev, currentUserId: 'u-shimon' }));
+    if (!commitDomainUpdate(() => createDefaultDomainState()).ok) return;
     setStorageNotice(null);
   };
 

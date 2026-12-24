@@ -13,7 +13,11 @@ describe('Phase 7 — Desktop Visual Refinement', () => {
 
     expect(container.querySelector('.brand-subtitle')).not.toBeNull();
     expect(container.querySelector('.header-actions')).not.toBeNull();
+    // The divider belongs to the admin-only backup group.
+    expect(container.querySelector('.header-divider')).toBeNull();
+    fireEvent.change(screen.getByLabelText('החלף משתמש פעיל'), { target: { value: 'u-yossi' } });
     expect(container.querySelector('.header-divider')).not.toBeNull();
+    expect(screen.getByLabelText('שחזר מגיבוי JSON')).toBeInTheDocument();
   });
 
   it('uses a dedicated 5-column responsive KPI grid in EquipmentView', () => {

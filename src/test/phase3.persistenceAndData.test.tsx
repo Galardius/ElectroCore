@@ -115,7 +115,7 @@ describe('Phase 3 — Data Integrity & Persistence Hardening', () => {
     expect(validateDomainState({ equipment: [], schedules: [] })).toBe(false);
   });
 
-  it('verifies cleaned seed data: 0 raw HTML tags, 0 raw freq codes, explicit template modes, and 13 unscheduled items report', () => {
+  it('verifies cleaned seed data: 0 raw HTML tags, 0 raw freq codes, explicit template modes, and current unscheduled inventory', () => {
     // 0 raw HTML tags in templates
     for (const tpl of SEED_TEMPLATES) {
       expect(tpl.title).not.toMatch(/<[^>]+>/);
@@ -129,7 +129,7 @@ describe('Phase 3 — Data Integrity & Persistence Hardening', () => {
       }
     }
 
-    // After admin approval from the annual schedule PDF, only dental autoclaves (AC-DN-01/02) remain intentionally unscheduled
+    // Verify the seed inventory independently of scheduling approvals.
     const report = getUnscheduledEquipmentReport(SEED_EQUIPMENT, SEED_SCHEDULES);
     expect(report.map((item) => item.eq_id).sort()).toEqual(['AC-DN-01', 'AC-DN-02']);
   });

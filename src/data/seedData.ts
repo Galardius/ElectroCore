@@ -29,7 +29,7 @@ export const SEED_USERS: User[] = [
     "user_id": "u-yossi",
     "name": "יוסי",
     "initial": "י",
-    "role": "technician",
+    "role": "admin",
     "title": "טכנאי אלקטרו-מכניקה",
     "phone": "054-2039976"
   },
