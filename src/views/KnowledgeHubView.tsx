@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, Cpu, Pause, Play, RotateCcw, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, BookOpen, Pause, Play, RotateCcw, ShieldAlert } from 'lucide-react';
 import { useMechanix } from '../store/MechanixContext';
 
 const AUTOCLAVE_PHASES = [
@@ -41,7 +41,7 @@ export const KnowledgeHubView: React.FC = () => {
       <div className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: '1.16rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Cpu size={20} color="var(--led-start)" />
+            <BookOpen size={20} color="var(--led-start)" />
             מרכז ידע והדרכה אינטראקטיבי
           </h1>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>

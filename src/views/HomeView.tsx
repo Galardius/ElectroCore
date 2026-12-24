@@ -374,6 +374,7 @@ export const HomeView: React.FC = () => {
                     style={{
                       padding: '10px 13px',
                       display: 'flex',
+                      flexWrap: 'wrap',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: 10,
@@ -400,7 +401,7 @@ export const HomeView: React.FC = () => {
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{u.title}</div>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                       <span className="pill">
                         <strong className="mono">{count}</strong> משובצות
                       </span>

@@ -20,6 +20,25 @@ describe('Phase 7 — Desktop Visual Refinement', () => {
     expect(screen.getByLabelText('שחזר מגיבוי JSON')).toBeInTheDocument();
   });
 
+  it('closes the profile on Escape and removes admin actions during inspection', () => {
+    const { container } = render(<App />);
+    const profile = container.querySelector('details.profile')!;
+    const trigger = screen.getByLabelText('פרופיל וניהול');
+    fireEvent.click(trigger);
+    fireEvent.change(screen.getByLabelText('החלף משתמש פעיל'), { target: { value: 'u-yossi' } });
+    expect(profile).toHaveAttribute('open');
+    expect(screen.getByText('הורד עותק קודם')).toBeInTheDocument();
+    fireEvent.keyDown(trigger, { key: 'Escape' });
+    expect(profile).not.toHaveAttribute('open');
+    expect(trigger).toHaveFocus();
+    fireEvent.click(screen.getAllByRole('button', { name: 'התחל ביקורת' })[0]);
+    expect(screen.getByRole('dialog', { name: /טופס ביקורת/ })).toBeInTheDocument();
+    expect(screen.queryByText('הורד עותק קודם')).not.toBeInTheDocument();
+    for (const label of ['ייצא גיבוי JSON', 'שחזר מגיבוי JSON', 'אפס נתוני דמו מקומיים']) {
+      expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
+    }
+  });
+
   it('uses a dedicated 5-column responsive KPI grid in EquipmentView', () => {
     const { container } = render(<App />);
 
