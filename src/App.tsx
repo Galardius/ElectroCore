@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   Bell,
   BookOpen,
   CircleUserRound,
@@ -23,6 +22,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
+import { Notice } from './components/ViewControls';
 import { EquipmentCardDrawer } from './components/EquipmentCardDrawer';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { InspectionModal } from './components/InspectionModal';
@@ -327,48 +327,14 @@ const MechanixShell: React.FC = () => {
       {/* Main Content */}
       <main id="main-content" data-view={activeView} className={`app-main ${activeInspection ? 'no-print' : ''}`}>
         {storageNotice && (
-          <div
-            className="card-sm no-print"
-            role="alert"
-            style={{
-              padding: '10px 14px',
-              marginBottom: 14,
-              borderRight: '4px solid var(--status-warn)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 10,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.84rem' }}>
-              <AlertTriangle size={16} color="var(--status-warn)" />
-              <span>{storageNotice}</span>
-            </div>
-            <button className="btn-tactile" style={{ padding: '4px 8px' }} onClick={dismissStorageNotice} aria-label="סגור התראת אחסון">
-              <X size={14} />
-            </button>
-          </div>
+          <Notice dismiss={{ label: 'סגור התראת אחסון', onClick: dismissStorageNotice }}>
+            {storageNotice}
+          </Notice>
         )}
-
         {backupFeedback && (
-          <div
-            className="card-sm no-print"
-            style={{
-              padding: '8px 14px',
-              marginBottom: 14,
-              borderRight: '4px solid var(--led-start)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 10,
-              fontSize: '0.82rem',
-            }}
-          >
-            <span>{backupFeedback}</span>
-            <button className="btn-tactile" style={{ padding: '4px 8px' }} onClick={() => setBackupFeedback(null)} aria-label="סגור הודעת גיבוי">
-              <X size={14} />
-            </button>
-          </div>
+          <Notice tone="info" dismiss={{ label: 'סגור הודעת גיבוי', onClick: () => setBackupFeedback(null) }}>
+            {backupFeedback}
+          </Notice>
         )}
 
         {renderView()}

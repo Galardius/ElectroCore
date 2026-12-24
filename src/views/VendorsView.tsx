@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Copy, FileCheck, Phone, Plus, Search, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Copy, FileCheck, Phone, Plus, ShieldCheck } from 'lucide-react';
+import { EmptyState, SearchField, ViewHeader } from '../components/ViewControls';
 import { canAddVendorDoc, canVerifyVendorDoc } from '../domain/permissions';
 import { isDialablePhone, toTelHref } from '../domain/phoneUtils';
 import { getVendorDocExpiryState, isVendorDocVerified } from '../domain/vendorCompliance';
@@ -104,40 +105,19 @@ export const VendorsView: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.16rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ShieldCheck size={20} color="var(--led-start)" />
-            תיקי ספקים, אנשי שירות ורגולציה ({vendors.length})
-          </h1>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            ניהול אישורי ספק מורשה לפי שנים, התראת פקיעה מוקדמת ({vendorAlertDays} ימים) ואימות מבוקר
-          </div>
-        </div>
-
-        <div style={{ position: 'relative', width: 'min(320px, 100%)' }}>
-          <Search size={16} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-          <input
-            className="input-recessed"
-            style={{ paddingRight: 36 }}
-            placeholder="חפש ספק, מהנדס בודק או תחום..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
-
+    <div className="view-stack">
+      <ViewHeader icon={ShieldCheck}
+        title={<>תיקי ספקים, אנשי שירות ורגולציה ({vendors.length})</>}
+        description={<>ניהול אישורי ספק מורשה לפי שנים, התראת פקיעה מוקדמת ({vendorAlertDays} ימים) ואימות מבוקר</>}
+      >
+        <SearchField label="חיפוש ספקים" placeholder="חפש ספק, מהנדס בודק או תחום..."
+          value={search} onChange={setSearch} />
+      </ViewHeader>
       {/* 2-Column Cyber White LED Domain Cards */}
       {grouped.length === 0 ? (
-        <div className="card" style={{ padding: 28, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-          <div style={{ fontSize: '0.92rem', color: 'var(--text-muted)' }}>
-            לא נמצאו ספקים התואמים לחיפוש &quot;{search}&quot;.
-          </div>
-          <button type="button" className="btn-tactile" onClick={() => setSearch('')}>
-            נקה חיפוש
-          </button>
-        </div>
+        <EmptyState onReset={() => setSearch('')}>
+          לא נמצאו ספקים התואמים לחיפוש &quot;{search}&quot;.
+        </EmptyState>
       ) : (
       <div className="grid-2" style={{ alignItems: 'start' }}>
         {grouped.map(([domain, list]) => (

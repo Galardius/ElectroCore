@@ -257,6 +257,140 @@ textarea:focus-visible,
   color: var(--text-muted);
 }
 
+.view-header,
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.view-header h1 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.view-header h1 svg { color: var(--led-text); flex-shrink: 0; }
+.view-header p { font-size: var(--text-sm); color: var(--text-muted); }
+
+.search-field {
+  position: relative;
+  width: min(100%, 340px);
+}
+
+.filter-bar .search-field { flex: 1 1 220px; min-width: min(100%, 210px); }
+.search-field .input-recessed { padding-inline-start: 36px; min-height: 44px; }
+.search-field svg {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.segmented {
+  display: inline-flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: var(--space-1);
+  padding: var(--space-1);
+}
+
+.segmented button {
+  flex: 1 0 auto;
+  max-width: 100%;
+  min-height: 36px;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+  color: var(--on-cta);
+  background: linear-gradient(135deg, var(--led-cta-start), var(--led-cta-end));
+  font-weight: 700;
+}
+
+.action-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.metric-row strong { color: var(--text); font-size: var(--text-base); }
+.metric-row + .pill { margin-block-start: var(--space-2); }
+.metric-value {
+  display: block;
+  font-weight: 800;
+  font-size: var(--text-2xl);
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.metric-value[data-tone="ok"] { color: var(--status-ok-text); }
+.metric-value[data-tone="err"] { color: var(--status-err-text); }
+.metric-detail { display: block; font-size: var(--text-xs); color: var(--text-secondary); }
+button.pill[aria-pressed] { cursor: pointer; min-height: 36px; }
+.action-card[aria-pressed="true"], button.pill[aria-pressed="true"] {
+  border-color: var(--led-text);
+  background: var(--status-info-surface);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .action-card:hover, button.pill[aria-pressed]:hover { border-color: var(--led-text); }
+  .segmented button[aria-pressed="false"]:hover { background: var(--surface); }
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base);
+  color: var(--status-warn-text);
+  background: var(--status-warn-surface);
+  border-inline-start: 4px solid currentColor;
+}
+
+.notice[data-tone="info"] {
+  color: var(--status-info-text);
+  background: var(--status-info-surface);
+}
+
+.notice > svg { flex-shrink: 0; }
+.notice > span { flex: 1; overflow-wrap: anywhere; }
+.notice .btn-tactile { padding: var(--space-2); }
+.app-main > .notice { margin-block-end: var(--space-4); }
+.empty-state-card > [role="status"] { overflow-wrap: anywhere; max-width: 100%; }
+
 /* Measured LED CTA (WCAG AA compliant contrast with white ink) */
 .btn-led {
   background: linear-gradient(135deg, var(--led-cta-start) 0%, var(--led-cta-end) 100%);
@@ -901,6 +1035,9 @@ textarea:focus-visible,
     min-height: 44px;
     min-width: 44px;
   }
+  .segmented button,
+  button.pill[aria-pressed] { min-height: 44px; min-width: 44px; }
+  .view-header .search-field { width: 100%; }
   button.pill {
     min-height: 36px;
     padding: 6px 10px;

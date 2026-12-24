@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
+import { MetricCard, SegmentedControl } from '../components/ViewControls';
 import { RadialGauge } from '../components/RadialGauge';
 import { diffDaysIso } from '../domain/clock';
 import { canAssignSchedule } from '../domain/permissions';
@@ -124,57 +125,28 @@ export const HomeView: React.FC = () => {
           </div>
           <RadialGauge percent={availabilityPct} size={64} />
         </div>
-
-        <div
-          className="card"
-          style={{ padding: 16, cursor: 'pointer' }}
+        <MetricCard
+          title="חריגות נעולות (אכיפה)"
+          value={overdueAlerts.length}
+          detail={overdueAlerts.length > 0 ? 'ממתינות לחתימה ותיוק' : 'כל הביקורות סגורות בזמן'}
+          tone={overdueAlerts.length ? 'err' : 'ok'}
+          icon={<Lock size={17} color={overdueAlerts.length > 0 ? 'var(--status-err)' : 'var(--status-ok)'} />}
           onClick={() => setBellOpen(true)}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>חריגות נעולות (אכיפה)</span>
-            <Lock size={17} color={overdueAlerts.length > 0 ? 'var(--status-err)' : 'var(--status-ok)'} />
-          </div>
-          <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, marginTop: 6, color: overdueAlerts.length > 0 ? 'var(--status-err-text)' : 'var(--status-ok-text)' }}>
-            {overdueAlerts.length}
-          </div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-            {overdueAlerts.length > 0 ? 'ממתינות לחתימה ותיוק' : 'כל הביקורות סגורות בזמן'}
-          </div>
-        </div>
-
-        <div
-          className="card"
-          style={{ padding: 16, cursor: 'pointer' }}
+        />
+        <MetricCard
+          title="ביקורות חתומות בארכיון"
+          value={records.length}
+          detail="תיעוד היסטורי מלא כולל חתימות"
+          icon={<FileCheck2 size={17} color="var(--led-start)" />}
           onClick={() => setActiveView('inspections')}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>ביקורות חתומות בארכיון</span>
-            <FileCheck2 size={17} color="var(--led-start)" />
-          </div>
-          <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, marginTop: 6 }}>
-            {records.length}
-          </div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-            תיעוד היסטורי מלא כולל חתימות
-          </div>
-        </div>
-
-        <div
-          className="card"
-          style={{ padding: 16, cursor: 'pointer' }}
+        />
+        <MetricCard
+          title="ספקים עם אישור בתוקף"
+          value={<>{validVendorsCount}/{vendors.length}</>}
+          detail={<>אישורי ספק מורשה לשנת {todayIso.slice(0, 4)}</>}
+          icon={<ShieldCheck size={17} color="var(--status-ok)" />}
           onClick={() => setActiveView('vendors')}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>תיקי ספקים ורגולציה</span>
-            <ShieldCheck size={17} color="var(--status-ok)" />
-          </div>
-          <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, marginTop: 6 }}>
-            {validVendorsCount}/{vendors.length}
-          </div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-            אישורי ספק מורשה לשנת {todayIso.slice(0, 4)}
-          </div>
-        </div>
+        />
       </div>
 
       {/* Main Split: Task-Focused Schedule + Equipment Status / Manager Panel */}
@@ -191,34 +163,13 @@ export const HomeView: React.FC = () => {
                 משולב: צוות אלקטרו-מכניקה פנימי + גורמי חוץ ורגולציה
               </div>
             </div>
-
-            <div className="recessed" style={{ padding: 4, display: 'inline-flex', gap: 4 }}>
-              {(
-                [
-                  { id: 'today', label: 'היום' },
-                  { id: 'week', label: 'השבוע' },
-                  { id: 'month', label: 'החודש' },
-                ] as const
-              ).map((r) => (
-                <button
-                  key={r.id}
-                  onClick={() => setRange(r.id)}
-                  style={{
-                    border: 'none',
-                    borderRadius: 9,
-                    padding: '6px 12px',
-                    fontSize: '0.8rem',
-                    fontWeight: range === r.id ? 700 : 500,
-                    cursor: 'pointer',
-                    background: range === r.id ? 'linear-gradient(135deg, var(--led-cta-start), var(--led-cta-end))' : 'transparent',
-                    color: range === r.id ? '#fff' : 'var(--text-secondary)',
-                    boxShadow: range === r.id ? 'var(--led-glow)' : 'none',
-                  }}
-                >
-                  {r.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl label="טווח משימות" value={range} onChange={setRange}
+              options={[
+                { id: 'today', label: 'היום' },
+                { id: 'week', label: 'השבוע' },
+                { id: 'month', label: 'החודש' },
+              ]}
+            />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -308,7 +259,7 @@ export const HomeView: React.FC = () => {
         </section>
 
         {/* Right Column: Live Breakdown / Maintenance + Team Dispatch */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="view-stack">
           {/* Breakdown / Attention Equipment */}
           <section className="card" style={{ padding: 18 }}>
             <h2 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 7 }}>

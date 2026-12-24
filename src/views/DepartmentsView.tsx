@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Building2, Phone, Search } from 'lucide-react';
+import { Building2, Phone } from 'lucide-react';
+import { EmptyState, SearchField, ViewHeader } from '../components/ViewControls';
 import { toTelHref } from '../domain/phoneUtils';
 import { useMechanix } from '../store/MechanixContext';
 
@@ -20,39 +21,18 @@ export const DepartmentsView: React.FC = () => {
   }, [departments, search]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.16rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Building2 size={20} color="var(--led-start)" />
-            אלפון מחלקות מהיר ({departments.length})
-          </h1>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            קישור ישיר למנהלי מחלקות ולאחיות אחראיות לעדכון מיידי במקרה השבתת מכונה או טיפול ממושך
-          </div>
-        </div>
-
-        <div style={{ position: 'relative', width: 'min(320px, 100%)' }}>
-          <Search size={16} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-          <input
-            className="input-recessed"
-            style={{ paddingRight: 36 }}
-            placeholder="חפש מחלקה, אחות אחראית או שלוחה..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
-
+    <div className="view-stack">
+      <ViewHeader icon={Building2}
+        title={<>אלפון מחלקות מהיר ({departments.length})</>}
+        description="קישור ישיר למנהלי מחלקות ולאחיות אחראיות לעדכון מיידי במקרה השבתת מכונה או טיפול ממושך"
+      >
+        <SearchField label="חיפוש מחלקות" placeholder="חפש מחלקה, אחות אחראית או שלוחה..."
+          value={search} onChange={setSearch} />
+      </ViewHeader>
       {filtered.length === 0 ? (
-        <div className="card" style={{ padding: 28, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-          <div style={{ fontSize: '0.92rem', color: 'var(--text-muted)' }}>
-            לא נמצאו מחלקות התואמות לחיפוש &quot;{search}&quot;.
-          </div>
-          <button type="button" className="btn-tactile" onClick={() => setSearch('')}>
-            נקה חיפוש
-          </button>
-        </div>
+        <EmptyState onReset={() => setSearch('')}>
+          לא נמצאו מחלקות התואמות לחיפוש &quot;{search}&quot;.
+        </EmptyState>
       ) : (
         <div className="grid-2">
           {filtered.map((dept) => (

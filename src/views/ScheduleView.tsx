@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Calendar, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardCheck, X } from 'lucide-react';
+import { Notice, SegmentedControl } from '../components/ViewControls';
 import { canAssignSchedule, canRescheduleTask } from '../domain/permissions';
 import { getUnscheduledEquipmentReport } from '../domain/unscheduledReport';
 import { useMechanix } from '../store/MechanixContext';
@@ -92,7 +93,7 @@ export const ScheduleView: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="view-stack">
       {/* Toolbar */}
       <div className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
@@ -113,34 +114,13 @@ export const ScheduleView: React.FC = () => {
             </button>
           </div>
         </div>
-
-        <div className="recessed" style={{ padding: 4, display: 'inline-flex', flexWrap: 'wrap', gap: 4, maxWidth: '100%' }}>
-          {(
-            [
-              { id: 'all', label: 'הכל' },
-              { id: 'internal', label: 'צוות פנימי' },
-              { id: 'external', label: 'גורמי חוץ / תיאום' },
-            ] as const
-          ).map((f) => (
-            <button
-              key={f.id}
-              onClick={() => setFilterType(f.id)}
-              style={{
-                border: 'none',
-                borderRadius: 9,
-                padding: '6px 12px',
-                fontSize: '0.8rem',
-                fontWeight: filterType === f.id ? 700 : 500,
-                cursor: 'pointer',
-                background: filterType === f.id ? 'var(--surface)' : 'transparent',
-                color: filterType === f.id ? 'var(--led-text)' : 'var(--text-secondary)',
-                boxShadow: filterType === f.id ? 'var(--shadow-card-sm)' : 'none',
-              }}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl label="גורם מבצע" value={filterType} onChange={setFilterType}
+          options={[
+            { id: 'all', label: 'הכל' },
+            { id: 'internal', label: 'צוות פנימי' },
+            { id: 'external', label: 'גורמי חוץ / תיאום' },
+          ]}
+        />
       </div>
 
       {/* Calendar Grid */}
@@ -300,15 +280,16 @@ export const ScheduleView: React.FC = () => {
       </div>
 
       {schedules.some((task) => task.eq_id === 'ELV-MAIN' && task.template_id === 'hoists') && (
-        <p className="card-sm no-print" role="alert">
+        <Notice>
           מעליות (ELV-MAIN) משויכות לתבנית מנופים. נדרשת בדיקת מנהל לפני שימוש בטופס.
-        </p>
+        </Notice>
       )}
       {/* Decision 6: Unscheduled Equipment Completion List for Admin Approval (Read-Only) */}
       {unscheduledItems.length > 0 && (
         <div className="card" style={{ padding: 16 }}>
           <button
             type="button"
+            aria-expanded={showUnscheduled}
             onClick={() => setShowUnscheduled((v) => !v)}
             style={{
               width: '100%',

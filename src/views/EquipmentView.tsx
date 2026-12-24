@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ClipboardCheck, Cpu, QrCode, Search } from 'lucide-react';
+import { ClipboardCheck, Cpu, QrCode } from 'lucide-react';
+import { ActionCard, EmptyState, SearchField } from '../components/ViewControls';
 import { RadialGauge } from '../components/RadialGauge';
 import { useMechanix } from '../store/MechanixContext';
 import type { EquipmentStatus } from '../types/domain';
@@ -47,79 +48,47 @@ export const EquipmentView: React.FC = () => {
   const pct = Math.round((activeCount / Math.max(1, equipment.length)) * 100);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="view-stack">
       {/* Top Category Telemetry Cards (1 Total + 4 Categories) */}
       <div className="grid-kpi-5">
-        <div
-          className="card"
-          style={{
-            padding: 15,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            cursor: 'pointer',
-            borderColor: selectedCategory === 'all' ? 'var(--led-start)' : undefined,
-          }}
-          onClick={() => setSelectedCategory('all')}
-        >
-          <div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>כלל הציוד והמערכות</div>
-            <div className="mono" style={{ fontSize: '1.45rem', fontWeight: 800, marginTop: 4 }}>
-              {equipment.length}
-            </div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>ישויות מקושרות (SSOT)</div>
-          </div>
-          <RadialGauge percent={pct} size={58} />
-        </div>
-
+        <ActionCard pressed={selectedCategory === 'all'} onClick={() => setSelectedCategory('all')}>
+          <span className="metric-row">
+            <span>
+              <span>כלל הציוד והמערכות</span>
+              <span className="mono metric-value">{equipment.length}</span>
+              <span className="metric-detail">ישויות מקושרות (SSOT)</span>
+            </span>
+            <RadialGauge percent={pct} size={58} />
+          </span>
+        </ActionCard>
         {categories.map(([cat, stats]) => (
-          <div
+          <ActionCard
             key={cat}
-            className="card"
-            style={{
-              padding: 15,
-              cursor: 'pointer',
-              borderColor: selectedCategory === cat ? 'var(--led-start)' : undefined,
-            }}
+            pressed={selectedCategory === cat}
             onClick={() => setSelectedCategory(selectedCategory === cat ? 'all' : cat)}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: 700, fontSize: '0.92rem' }}>{cat}</span>
+            <span className="metric-row">
+              <strong>{cat}</strong>
               <span className="pill mono">{stats.total} יח׳</span>
-            </div>
-            <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span className="pill">
-                <span className={`dot ${stats.issues > 0 ? 'dot-warn' : 'dot-ok'}`} />
-                {stats.issues > 0 ? `${stats.issues} בטיפול/תקלה` : 'הכל תקין'}
-              </span>
-            </div>
-          </div>
+            </span>
+            <span className="pill">
+              <span className={stats.issues > 0 ? 'dot dot-warn' : 'dot dot-ok'} />
+              {stats.issues > 0 ? stats.issues + ' בטיפול/תקלה' : 'הכל תקין'}
+            </span>
+          </ActionCard>
         ))}
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="card" style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-        <div style={{ position: 'relative', flex: 1, minWidth: 220 }}>
-          <Search size={16} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-          <input
-            className="input-recessed"
-            style={{ paddingRight: 36 }}
-            placeholder="חיפוש לפי שם מכשיר, מזהה (AC-11), מספר סידורי או מיקום..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-
+      <div className="card filter-bar">
+        <SearchField label="חיפוש ציוד" placeholder="חיפוש לפי שם מכשיר, מזהה (AC-11), מספר סידורי או מיקום..."
+          value={search} onChange={setSearch} />
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {(['all', 'active', 'maintenance', 'down'] as const).map((st) => (
             <button
               key={st}
               className="pill"
-              style={{
-                cursor: 'pointer',
-                borderColor: selectedStatus === st ? 'var(--led-start)' : undefined,
-                fontWeight: selectedStatus === st ? 700 : 500,
-              }}
+              aria-pressed={selectedStatus === st}
               onClick={() => setSelectedStatus(st)}
             >
               {st !== 'all' && <span className={`dot ${STATUS_LABEL[st].dot}`} />}
@@ -151,19 +120,14 @@ export const EquipmentView: React.FC = () => {
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
-                    <div style={{ marginBottom: 8 }}>לא נמצאו פריטי ציוד התואמים לסינון הנוכחי.</div>
-                    <button
-                      type="button"
-                      className="btn-tactile"
-                      onClick={() => {
-                        setSearch('');
-                        setSelectedCategory('all');
-                        setSelectedStatus('all');
-                      }}
-                    >
-                      נקה סינון
-                    </button>
+                  <td colSpan={7}>
+                    <EmptyState inTable onReset={() => {
+                      setSearch('');
+                      setSelectedCategory('all');
+                      setSelectedStatus('all');
+                    }}>
+                      לא נמצאו פריטי ציוד התואמים לסינון הנוכחי.
+                    </EmptyState>
                   </td>
                 </tr>
               ) : filtered.map((eq) => {

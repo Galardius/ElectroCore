@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, Archive, ClipboardCheck, FileCheck2, Search } from 'lucide-react';
+import { AlertCircle, Archive, ClipboardCheck, FileCheck2 } from 'lucide-react';
+import { EmptyState, SearchField, SegmentedControl, ViewHeader } from '../components/ViewControls';
 import { getRecordResult, resolveEquipmentCandidatesForTemplate } from '../domain/inspectionRules';
 import { useMechanix } from '../store/MechanixContext';
 import type { InspectionRecord } from '../types/domain';
@@ -64,68 +65,26 @@ export const InspectionsView: React.FC = () => {
   }, [records, search, yearFilter, techFilter, getEquipmentById]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="view-stack">
       {/* Header & Switcher */}
-      <div className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.16rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <FileCheck2 size={20} color="var(--led-start)" />
-            טפסי ביקורת וארכיון חתום
-          </h1>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            חיפוש היסטורי מלא לפי מכונה, שנה וטכנאי מבצע (לדוגמה: ביקורת במטבח מ-2024)
-          </div>
-        </div>
-
-        <div className="recessed" style={{ padding: 4, display: 'inline-flex', gap: 4 }}>
-          <button
-            onClick={() => setTab('archive')}
-            style={{
-              border: 'none',
-              borderRadius: 9,
-              padding: '7px 14px',
-              fontSize: '0.82rem',
-              fontWeight: tab === 'archive' ? 700 : 500,
-              cursor: 'pointer',
-              background: tab === 'archive' ? 'linear-gradient(135deg, var(--led-cta-start), var(--led-cta-end))' : 'transparent',
-              color: tab === 'archive' ? '#fff' : 'var(--text-secondary)',
-            }}
-          >
-            ארכיון חתום ({records.length})
-          </button>
-          <button
-            onClick={() => setTab('forms')}
-            style={{
-              border: 'none',
-              borderRadius: 9,
-              padding: '7px 14px',
-              fontSize: '0.82rem',
-              fontWeight: tab === 'forms' ? 700 : 500,
-              cursor: 'pointer',
-              background: tab === 'forms' ? 'linear-gradient(135deg, var(--led-cta-start), var(--led-cta-end))' : 'transparent',
-              color: tab === 'forms' ? '#fff' : 'var(--text-secondary)',
-            }}
-          >
-            טפסים לביצוע ({templates.length})
-          </button>
-        </div>
-      </div>
-
+      <ViewHeader icon={FileCheck2}
+        title="טפסי ביקורת וארכיון חתום"
+        description="חיפוש היסטורי מלא לפי מכונה, שנה וטכנאי מבצע (לדוגמה: ביקורת במטבח מ-2024)"
+      >
+        <SegmentedControl label="תצוגת ביקורות" value={tab} onChange={setTab}
+          options={[
+            { id: 'archive', label: 'ארכיון חתום (' + records.length + ')' },
+            { id: 'forms', label: 'טפסים לביצוע (' + templates.length + ')' },
+          ]}
+        />
+      </ViewHeader>
       {tab === 'archive' ? (
         <>
           {/* Archive Filters */}
-          <div className="card" style={{ padding: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ position: 'relative', flex: 1, minWidth: 210 }}>
-              <Search size={16} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-              <input
-                className="input-recessed"
-                style={{ paddingRight: 36 }}
-                placeholder="חפש בארכיון: מטבח, אוטוקלב 11, מס׳ תיוק..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-            <select className="input-recessed" style={{ width: 130 }} value={yearFilter} onChange={(e) => setYearFilter(e.target.value)}>
+          <div className="card filter-bar">
+            <SearchField label="חיפוש בארכיון" placeholder="חפש בארכיון: מטבח, אוטוקלב 11, מס׳ תיוק..."
+              value={search} onChange={setSearch} />
+            <select className="input-recessed" style={{ width: 130 }} aria-label="שנת ביקורת" value={yearFilter} onChange={(e) => setYearFilter(e.target.value)}>
               <option value="all">כל השנים</option>
               {years.map((y) => (
                 <option key={y} value={y}>
@@ -133,7 +92,7 @@ export const InspectionsView: React.FC = () => {
                 </option>
               ))}
             </select>
-            <select className="input-recessed" style={{ width: 150 }} value={techFilter} onChange={(e) => setTechFilter(e.target.value)}>
+            <select className="input-recessed" style={{ width: 150 }} aria-label="טכנאי מבצע" value={techFilter} onChange={(e) => setTechFilter(e.target.value)}>
               <option value="all">כל הטכנאים</option>
               {users.map((u) => (
                 <option key={u.user_id} value={u.user_id}>
@@ -162,19 +121,14 @@ export const InspectionsView: React.FC = () => {
                 <tbody>
                   {filteredRecords.length === 0 ? (
                     <tr>
-                      <td colSpan={8} style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
-                        <div style={{ marginBottom: 8 }}>לא נמצאו ביקורות בארכיון התואמות לסינון הנוכחי.</div>
-                        <button
-                          type="button"
-                          className="btn-tactile"
-                          onClick={() => {
-                            setSearch('');
-                            setYearFilter('all');
-                            setTechFilter('all');
-                          }}
-                        >
-                          נקה סינון
-                        </button>
+                      <td colSpan={8}>
+                        <EmptyState inTable onReset={() => {
+                          setSearch('');
+                          setYearFilter('all');
+                          setTechFilter('all');
+                        }}>
+                          לא נמצאו ביקורות בארכיון התואמות לסינון הנוכחי.
+                        </EmptyState>
                       </td>
                     </tr>
                   ) : filteredRecords.map((rec) => {

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, BookOpen, Pause, Play, RotateCcw, ShieldAlert } from 'lucide-react';
+import { SegmentedControl, ViewHeader } from '../components/ViewControls';
 import { useMechanix } from '../store/MechanixContext';
 
 const AUTOCLAVE_PHASES = [
@@ -36,41 +37,19 @@ export const KnowledgeHubView: React.FC = () => {
   const phase = AUTOCLAVE_PHASES[phaseIdx];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="view-stack">
       {/* Header + Model Tabs */}
-      <div className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.16rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <BookOpen size={20} color="var(--led-start)" />
-            מרכז ידע והדרכה אינטראקטיבי
-          </h1>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            מודלים מונפשים של מערכות המחלקה להכשרת טכנאים ושימור ידע — מקושרים ישירות לכרטיסי הציוד
-          </div>
-        </div>
-
-        <div className="recessed" style={{ padding: 4, display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
-          {systemModels.map((m) => (
-            <button
-              key={m.model_id}
-              onClick={() => setSelectedModelId(m.model_id)}
-              style={{
-                border: 'none',
-                borderRadius: 9,
-                padding: '7px 12px',
-                fontSize: '0.8rem',
-                fontWeight: selectedModelId === m.model_id ? 700 : 500,
-                cursor: 'pointer',
-                background: selectedModelId === m.model_id ? 'linear-gradient(135deg, var(--led-cta-start), var(--led-cta-end))' : 'transparent',
-                color: selectedModelId === m.model_id ? '#fff' : 'var(--text-secondary)',
-              }}
-            >
-              {m.simulator_kind === 'autoclave' ? 'אוטוקלב קיטור' : m.simulator_kind === 'compressor' ? 'אוויר דחוס רפואי' : 'משאבות מים חמים'}
-            </button>
-          ))}
-        </div>
-      </div>
-
+      <ViewHeader icon={BookOpen}
+        title="מרכז ידע והדרכה אינטראקטיבי"
+        description="מודלים מונפשים של מערכות המחלקה להכשרת טכנאים ושימור ידע — מקושרים ישירות לכרטיסי הציוד"
+      >
+        <SegmentedControl label="דגם מערכת" value={selectedModelId} onChange={setSelectedModelId}
+          options={systemModels.map((m) => ({
+            id: m.model_id,
+            label: m.simulator_kind === 'autoclave' ? 'אוטוקלב קיטור' : m.simulator_kind === 'compressor' ? 'אוויר דחוס רפואי' : 'משאבות מים חמים',
+          }))}
+        />
+      </ViewHeader>
       {/* Interactive Simulator Canvas + Training Guide */}
       <div className="grid-2" style={{ alignItems: 'start' }}>
         <section className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -147,11 +126,8 @@ export const KnowledgeHubView: React.FC = () => {
                     <button
                       key={p.name}
                       className="pill"
-                      style={{
-                        cursor: 'pointer',
-                        borderColor: phaseIdx === idx ? 'var(--led-start)' : undefined,
-                        fontWeight: phaseIdx === idx ? 700 : 400,
-                      }}
+                      aria-pressed={phaseIdx === idx}
+                      aria-label={p.name}
                       onClick={() => {
                         setRunning(false);
                         setPhaseIdx(idx);

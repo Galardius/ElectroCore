@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, Package, Phone, Search, Wrench } from 'lucide-react';
+import { AlertTriangle, Package, Phone, Wrench } from 'lucide-react';
+import { EmptyState, SearchField, ViewHeader } from '../components/ViewControls';
 import { isDialablePhone, toTelHref } from '../domain/phoneUtils';
 import { useMechanix } from '../store/MechanixContext';
 
@@ -21,39 +22,18 @@ export const FaultsView: React.FC = () => {
   }, [faults, search]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.16rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Wrench size={20} color="var(--led-start)" />
-            ספר תקלות ופתרונות מהיר ({faults.length})
-          </h1>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            אבחון שטח לקריאות שבר ממוקד 106 — מקושר ישירות לכרטיסי הציוד, לחלקי חילוף ולספקי השירות
-          </div>
-        </div>
-
-        <div style={{ position: 'relative', width: 'min(340px, 100%)' }}>
-          <Search size={16} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-          <input
-            className="input-recessed"
-            style={{ paddingRight: 36 }}
-            placeholder="חפש קוד תקלה (F2082), מכונה, חלק חילוף או תסמין..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
-
+    <div className="view-stack">
+      <ViewHeader icon={Wrench}
+        title={<>ספר תקלות ופתרונות מהיר ({faults.length})</>}
+        description="אבחון שטח לקריאות שבר ממוקד 106 — מקושר ישירות לכרטיסי הציוד, לחלקי חילוף ולספקי השירות"
+      >
+        <SearchField label="חיפוש תקלות" placeholder="חפש קוד תקלה (F2082), מכונה, חלק חילוף או תסמין..."
+          value={search} onChange={setSearch} />
+      </ViewHeader>
       {filtered.length === 0 ? (
-        <div className="card" style={{ padding: 28, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-          <div style={{ fontSize: '0.92rem', color: 'var(--text-muted)' }}>
-            לא נמצאו תקלות התואמות לחיפוש &quot;{search}&quot;.
-          </div>
-          <button type="button" className="btn-tactile" onClick={() => setSearch('')}>
-            נקה חיפוש
-          </button>
-        </div>
+        <EmptyState onReset={() => setSearch('')}>
+          לא נמצאו תקלות התואמות לחיפוש &quot;{search}&quot;.
+        </EmptyState>
       ) : (
         <div className="grid-2">
           {filtered.map((f) => {
