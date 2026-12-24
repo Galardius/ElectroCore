@@ -69,7 +69,7 @@ export const InspectionsView: React.FC = () => {
       {/* Header & Switcher */}
       <ViewHeader icon={FileCheck2}
         title="טפסי ביקורת וארכיון חתום"
-        description="חיפוש היסטורי מלא לפי מכונה, שנה וטכנאי מבצע (לדוגמה: ביקורת במטבח מ-2024)"
+        description="טפסים לביצוע וחיפוש בארכיון לפי ציוד, שנה וטכנאי"
       >
         <SegmentedControl label="תצוגת ביקורות" value={tab} onChange={setTab}
           options={[
@@ -81,41 +81,41 @@ export const InspectionsView: React.FC = () => {
       {tab === 'archive' ? (
         <>
           {/* Archive Filters */}
-          <div className="card filter-bar">
-            <SearchField label="חיפוש בארכיון" placeholder="חפש בארכיון: מטבח, אוטוקלב 11, מס׳ תיוק..."
-              value={search} onChange={setSearch} />
-            <select className="input-recessed" style={{ width: 130 }} aria-label="שנת ביקורת" value={yearFilter} onChange={(e) => setYearFilter(e.target.value)}>
-              <option value="all">כל השנים</option>
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  שנת {y}
-                </option>
-              ))}
-            </select>
-            <select className="input-recessed" style={{ width: 150 }} aria-label="טכנאי מבצע" value={techFilter} onChange={(e) => setTechFilter(e.target.value)}>
-              <option value="all">כל הטכנאים</option>
-              {users.map((u) => (
-                <option key={u.user_id} value={u.user_id}>
-                  {u.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <div className="card records-panel">
+            <div className="filter-bar">
+              <SearchField label="חיפוש בארכיון" placeholder="חפש בארכיון: מטבח, אוטוקלב 11, מס׳ תיוק..."
+                value={search} onChange={setSearch} />
+              <select className="input-recessed" style={{ width: 130 }} aria-label="שנת ביקורת" value={yearFilter} onChange={(e) => setYearFilter(e.target.value)}>
+                <option value="all">כל השנים</option>
+                {years.map((y) => (
+                  <option key={y} value={y}>
+                    שנת {y}
+                  </option>
+                ))}
+              </select>
+              <select className="input-recessed" style={{ width: 150 }} aria-label="טכנאי מבצע" value={techFilter} onChange={(e) => setTechFilter(e.target.value)}>
+                <option value="all">כל הטכנאים</option>
+                {users.map((u) => (
+                  <option key={u.user_id} value={u.user_id}>
+                    {u.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          {/* Archive Table */}
-          <div className="card" style={{ padding: 14 }}>
+            {/* Archive Table */}
             <div className="data-table-wrap">
-              <table className="data-table">
+              <table className="data-table" aria-label="ארכיון ביקורות">
                 <thead>
                   <tr>
-                    <th>מס׳ ארכיון</th>
-                    <th>תאריך ביצוע</th>
-                    <th>שם הביקורת</th>
-                    <th>ציוד מקושר</th>
-                    <th>בוצע ע״י</th>
-                    <th>תוצאת ביקורת</th>
-                    <th>סטטוס חתימה</th>
-                    <th>צפייה</th>
+                    <th scope="col">מס׳ ארכיון</th>
+                    <th scope="col">תאריך ביצוע</th>
+                    <th scope="col">שם הביקורת</th>
+                    <th scope="col">ציוד מקושר</th>
+                    <th scope="col">בוצע ע״י</th>
+                    <th scope="col">תוצאת ביקורת</th>
+                    <th scope="col">סטטוס חתימה</th>
+                    <th scope="col">צפייה</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -138,30 +138,30 @@ export const InspectionsView: React.FC = () => {
                     const hasIssues = recResult === 'passed_with_issues';
                     return (
                       <tr key={rec.insp_id}>
-                        <td className="mono" style={{ fontWeight: 700, color: 'var(--led-text)' }}>
+                        <td data-label="מס׳ ארכיון" className="mono" style={{ fontWeight: 700, color: 'var(--led-text)' }}>
                           {rec.archive_ref}
                         </td>
-                        <td className="mono">{rec.performed_at}</td>
-                        <td style={{ fontWeight: 600 }}>{rec.title}</td>
-                        <td>
+                        <td data-label="תאריך ביצוע" className="mono">{rec.performed_at}</td>
+                        <td data-label="שם הביקורת" style={{ fontWeight: 600 }}>{rec.title}</td>
+                        <td data-label="ציוד מקושר">
                           <button className="entity-link" onClick={() => openEquipment(rec.eq_id)}>
                             {eq?.name || rec.eq_id}
                           </button>
                         </td>
-                        <td>{tech?.name || rec.performed_by}</td>
-                        <td>
-                          <span className="pill">
+                        <td data-label="בוצע ע״י">{tech?.name || rec.performed_by}</td>
+                        <td data-label="תוצאת ביקורת">
+                          <span className="pill" data-tone={hasIssues ? 'err' : 'ok'}>
                             <span className={`dot ${hasIssues ? 'dot-err' : 'dot-ok'}`} />
                             {hasIssues ? 'בוצעה עם ליקויים' : 'תקין'}
                           </span>
                         </td>
-                        <td>
-                          <span className="pill">
+                        <td data-label="סטטוס חתימה">
+                          <span className="pill" data-tone="info">
                             <span className="dot dot-info" />
                             חתום ומתויק
                           </span>
                         </td>
-                        <td>
+                        <td data-label="צפייה">
                           <button className="btn-tactile" style={{ padding: '5px 10px', fontSize: '0.78rem' }} onClick={() => setViewingRec(rec)}>
                             <Archive size={13} />
                             פתח תיק
@@ -199,7 +199,7 @@ export const InspectionsView: React.FC = () => {
             const canStart = Boolean(chosenEq);
 
             return (
-              <div key={tpl.template_id} className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
+              <div key={tpl.template_id} className="card template-entry">
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                     <span className="pill">

@@ -24,7 +24,7 @@ export const DepartmentsView: React.FC = () => {
     <div className="view-stack">
       <ViewHeader icon={Building2}
         title={<>אלפון מחלקות מהיר ({departments.length})</>}
-        description="קישור ישיר למנהלי מחלקות ולאחיות אחראיות לעדכון מיידי במקרה השבתת מכונה או טיפול ממושך"
+        description="שלוחות, אנשי קשר וציוד לפי מחלקה"
       >
         <SearchField label="חיפוש מחלקות" placeholder="חפש מחלקה, אחות אחראית או שלוחה..."
           value={search} onChange={setSearch} />
@@ -34,9 +34,9 @@ export const DepartmentsView: React.FC = () => {
           לא נמצאו מחלקות התואמות לחיפוש &quot;{search}&quot;.
         </EmptyState>
       ) : (
-        <div className="grid-2">
+        <div className="directory-grid">
           {filtered.map((dept) => (
-            <div key={dept.dept_id} className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <article key={dept.dept_id} className="card directory-entry">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
                 <div>
                   <h2 style={{ fontSize: '1rem', fontWeight: 700 }}>{dept.name}</h2>
@@ -46,15 +46,15 @@ export const DepartmentsView: React.FC = () => {
                 </div>
                 <a
                   href={toTelHref(dept.phone)}
-                  className="btn-led"
-                  style={{ textDecoration: 'none', padding: '7px 12px', fontSize: '0.8rem' }}
+                  className="btn-tactile call-link"
+                  aria-label={'חיוג אל ' + dept.name + ', שלוחה ' + dept.ext}
                 >
                   <Phone size={14} />
                   שלוחה <span className="mono">{dept.ext}</span>
                 </a>
               </div>
 
-              <div className="recessed" style={{ padding: '9px 12px', fontSize: '0.82rem', display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div className="contact-lines">
                 <div>
                   <strong>מנהל/ת:</strong> {dept.head_name}
                 </div>
@@ -71,20 +71,22 @@ export const DepartmentsView: React.FC = () => {
               )}
 
               {dept.eq_ids.length > 0 && (
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingTop: 6, borderTop: '1px solid var(--border-subtle)' }}>
-                  {dept.eq_ids.map((id) => (
-                    <button
-                      key={id}
-                      className="pill"
-                      style={{ cursor: 'pointer', color: 'var(--led-text)', fontWeight: 600, fontSize: '0.74rem' }}
-                      onClick={() => openEquipment(id)}
-                    >
-                      {getEquipmentById(id)?.name || id}
-                    </button>
-                  ))}
-                </div>
+                <details className="dept-equipment">
+                  <summary>ציוד מקושר ({dept.eq_ids.length})</summary>
+                  <div>
+                    {dept.eq_ids.map((id) => (
+                      <button
+                        key={id}
+                        className="pill linked-item"
+                        onClick={() => openEquipment(id)}
+                      >
+                        {getEquipmentById(id)?.name || id}
+                      </button>
+                    ))}
+                  </div>
+                </details>
               )}
-            </div>
+            </article>
           ))}
         </div>
       )}

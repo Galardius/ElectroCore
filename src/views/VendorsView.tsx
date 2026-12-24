@@ -108,7 +108,7 @@ export const VendorsView: React.FC = () => {
     <div className="view-stack">
       <ViewHeader icon={ShieldCheck}
         title={<>תיקי ספקים, אנשי שירות ורגולציה ({vendors.length})</>}
-        description={<>ניהול אישורי ספק מורשה לפי שנים, התראת פקיעה מוקדמת ({vendorAlertDays} ימים) ואימות מבוקר</>}
+        description={<>אישורי ספקים · התראה {vendorAlertDays} ימים לפני פקיעה</>}
       >
         <SearchField label="חיפוש ספקים" placeholder="חפש ספק, מהנדס בודק או תחום..."
           value={search} onChange={setSearch} />
@@ -121,7 +121,7 @@ export const VendorsView: React.FC = () => {
       ) : (
       <div className="grid-2" style={{ alignItems: 'start' }}>
         {grouped.map(([domain, list]) => (
-          <section key={domain} className="card" style={{ padding: 16 }}>
+          <section key={domain} className="card supplier-group">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid var(--border)' }}>
               <h2 style={{ fontSize: '1rem', fontWeight: 700 }}>{domain}</h2>
               <span className="pill mono">{list.length}</span>
@@ -135,7 +135,7 @@ export const VendorsView: React.FC = () => {
                   : null;
                 const dialable = isDialablePhone(v.phone);
                 return (
-                  <div key={v.vendor_id} className="recessed" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div key={v.vendor_id} className="supplier-entry">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
                       <div>
                         <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>{v.name}</div>
@@ -178,8 +178,7 @@ export const VendorsView: React.FC = () => {
                         {v.eq_ids.map((id) => (
                           <button
                             key={id}
-                            className="pill mono"
-                            style={{ cursor: 'pointer', color: 'var(--led-text)', fontSize: '0.72rem' }}
+                            className="pill mono linked-item"
                             onClick={() => openEquipment(id)}
                           >
                             {id}
@@ -190,14 +189,14 @@ export const VendorsView: React.FC = () => {
 
                     {/* Annual Compliance Certificates */}
                     <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 8 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                      <div className="certificate-heading">
                         <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}>
                           <FileCheck
                             size={13}
                             color={
-                              latestState === 'expired'
+                              !latestDoc ? 'var(--text-muted)' : latestState === 'expired'
                                 ? 'var(--status-err)'
-                                : latestState === 'expiring_soon'
+                                : latestState === 'expiring_soon' || !isVendorDocVerified(latestDoc)
                                   ? 'var(--status-warn)'
                                   : 'var(--status-ok)'
                             }
@@ -231,7 +230,7 @@ export const VendorsView: React.FC = () => {
                           const expState = getVendorDocExpiryState(d, todayIso, vendorAlertDays);
                           const verified = isVendorDocVerified(d);
                           return (
-                            <span key={d.doc_id} className="pill" style={{ fontSize: '0.72rem' }}>
+                            <span key={d.doc_id} className="pill certificate" data-tone={expState === 'expired' ? 'err' : !verified || expState === 'expiring_soon' ? 'warn' : 'ok'}>
                               <span
                                 className={`dot ${
                                   expState === 'expired'
@@ -242,6 +241,8 @@ export const VendorsView: React.FC = () => {
                                 }`}
                               />
                               <span className="mono">{d.year}</span> · עד <span className="mono">{d.expiry_date}</span>
+                              {expState === 'expired' && <strong>פג תוקף</strong>}
+                              {expState === 'expiring_soon' && <strong>לקראת פקיעה</strong>}
                               {!verified && (
                                 <span style={{ color: 'var(--status-warn-text)', fontWeight: 700, marginRight: 4 }}>
                                   (ממתין לאימות)

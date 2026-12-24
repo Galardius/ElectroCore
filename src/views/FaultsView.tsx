@@ -25,7 +25,7 @@ export const FaultsView: React.FC = () => {
     <div className="view-stack">
       <ViewHeader icon={Wrench}
         title={<>ספר תקלות ופתרונות מהיר ({faults.length})</>}
-        description="אבחון שטח לקריאות שבר ממוקד 106 — מקושר ישירות לכרטיסי הציוד, לחלקי חילוף ולספקי השירות"
+        description="חיפוש לפי מכונה, קוד תקלה, תסמין או חלק חילוף"
       >
         <SearchField label="חיפוש תקלות" placeholder="חפש קוד תקלה (F2082), מכונה, חלק חילוף או תסמין..."
           value={search} onChange={setSearch} />
@@ -40,7 +40,7 @@ export const FaultsView: React.FC = () => {
             const vendor = f.escalation_vendor_id ? getVendorById(f.escalation_vendor_id) : undefined;
             const dialable = vendor ? isDialablePhone(vendor.phone) : false;
             return (
-              <div key={f.fault_id} className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div key={f.fault_id} className="card fault-entry">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
@@ -56,14 +56,14 @@ export const FaultsView: React.FC = () => {
                 </div>
 
                 {f.symptom && (
-                  <div className="recessed" style={{ padding: '9px 12px', fontSize: '0.84rem' }}>
+                  <div className="fault-symptom">
                     <strong>תסמין:</strong> {f.symptom}
                   </div>
                 )}
 
                 <div>
                   <div style={{ fontSize: '0.8rem', fontWeight: 700, marginBottom: 4 }}>שלבי אבחון ופתרון:</div>
-                  <ol style={{ paddingRight: 18, fontSize: '0.83rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                  <ol className="step-list">
                     {f.steps.map((st, i) => (
                       <li key={i}>{st}</li>
                     ))}
@@ -72,7 +72,7 @@ export const FaultsView: React.FC = () => {
 
                 {/* Spare parts display (Decision 9) */}
                 {f.parts && f.parts.length > 0 && (
-                  <div className="recessed" style={{ padding: '8px 11px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div className="fault-parts">
                     <div style={{ fontSize: '0.77rem', fontWeight: 700, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}>
                       <Package size={13} color="var(--led-start)" />
                       חלקי חילוף רלוונטיים:
@@ -89,8 +89,8 @@ export const FaultsView: React.FC = () => {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 'auto', paddingTop: 8, borderTop: '1px solid var(--border-subtle)' }}>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    {f.eq_ids.slice(0, 3).map((id) => (
-                      <button key={id} className="pill" style={{ cursor: 'pointer', color: 'var(--led-text)', fontWeight: 600 }} onClick={() => openEquipment(id)}>
+                    {f.eq_ids.map((id) => (
+                      <button key={id} className="pill linked-item" onClick={() => openEquipment(id)}>
                         {getEquipmentById(id)?.eq_id || id}
                       </button>
                     ))}

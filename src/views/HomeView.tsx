@@ -57,7 +57,11 @@ export const HomeView: React.FC = () => {
   const validVendorsCount = vendors.filter((v) => v.docs.some((d) => d.expiry_date >= todayIso)).length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div className="view-stack overview">
+      <div className="overview-heading">
+        <h1>מרכז שליטה</h1>
+        <time className="mono" dateTime={todayIso}>{todayIso}</time>
+      </div>
       {/* Mobile Quick Field Action Bar */}
       <div className="qr-fab-mobile" style={{ gap: 8, width: '100%' }}>
         <button className="btn-led" style={{ flex: 1 }} onClick={() => setQrOpen(true)}>
@@ -81,7 +85,7 @@ export const HomeView: React.FC = () => {
       {/* Overdue Lock & Open Defects Enforcement Banner */}
       {(overdueAlerts.length > 0 || openDefectAlerts.length > 0) && (
         <div
-          className="card-sm"
+          className="card-sm overview-alert"
           style={{
             padding: '13px 16px',
             borderRight: '4px solid var(--status-err)',
@@ -112,18 +116,18 @@ export const HomeView: React.FC = () => {
       )}
 
       {/* Desktop KPI Telemetry Row */}
-      <div className="grid-kpi">
-        <div className="card" style={{ padding: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+      <div className="grid-kpi overview-metrics">
+        <div className="card availability">
           <div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>זמינות ציוד ומערכות</div>
-            <div className="mono" style={{ fontSize: '1.55rem', fontWeight: 800, marginTop: 4 }}>
-              {activeEqCount}/{equipment.length}
+            <div className="mono metric-value">
+              {activeEqCount}/{equipment.length}<span className="compact-percent"> · {availabilityPct}%</span>
             </div>
             <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 2 }}>
               {downOrMaint.length} פריטים בטיפול/תקלה
             </div>
           </div>
-          <RadialGauge percent={availabilityPct} size={64} />
+          <RadialGauge percent={availabilityPct} size={52} />
         </div>
         <MetricCard
           title="חריגות נעולות (אכיפה)"
@@ -150,7 +154,7 @@ export const HomeView: React.FC = () => {
       </div>
 
       {/* Main Split: Task-Focused Schedule + Equipment Status / Manager Panel */}
-      <div className="grid-2" style={{ alignItems: 'start' }}>
+      <div className="grid-2 overview-layout">
         {/* Task-Focused Home Panel (Today / Week / Month) */}
         <section className="card" style={{ padding: 18 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
@@ -185,7 +189,7 @@ export const HomeView: React.FC = () => {
                 return (
                   <div
                     key={t.sched_id}
-                    className="card-sm"
+                    className="overview-row"
                     style={{
                       padding: 13,
                       borderRight: isOverdue ? '4px solid var(--status-err)' : t.type === 'external' ? '4px solid var(--status-ext)' : '4px solid var(--led-start)',
@@ -193,7 +197,7 @@ export const HomeView: React.FC = () => {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                        <span className="pill">
+                        <span className="pill" data-tone={isOverdue ? 'err' : t.delta === 0 ? 'warn' : 'info'}>
                           <span className={`dot ${isOverdue ? 'dot-err' : t.delta === 0 ? 'dot-warn' : t.type === 'external' ? 'dot-ext' : 'dot-info'}`} />
                           {isOverdue ? `חריגה ${Math.abs(t.delta)} ימים` : t.delta === 0 ? 'היום' : `בעוד ${t.delta} ימים`}
                         </span>
@@ -234,7 +238,7 @@ export const HomeView: React.FC = () => {
                         )}
 
                         <button
-                          className="btn-led"
+                          className="btn-tactile task-start"
                           style={{ padding: '6px 12px', fontSize: '0.78rem' }}
                           onClick={() =>
                             startInspection({
@@ -275,7 +279,7 @@ export const HomeView: React.FC = () => {
                 {downOrMaint.map((eq) => (
                   <div
                     key={eq.eq_id}
-                    className="card-sm"
+                    className="overview-row"
                     style={{
                       padding: 13,
                       display: 'flex',
@@ -321,7 +325,7 @@ export const HomeView: React.FC = () => {
                 return (
                   <div
                     key={u.user_id}
-                    className="recessed"
+                    className="overview-person"
                     style={{
                       padding: '10px 13px',
                       display: 'flex',

@@ -16,6 +16,7 @@ export const KnowledgeHubView: React.FC = () => {
   const [selectedModelId, setSelectedModelId] = useState(systemModels[0]?.model_id || 'mod-autoclave');
 
   // Interactive Autoclave Simulator state
+  const [zoomed, setZoomed] = useState(false);
   const [running, setRunning] = useState(true);
   const [phaseIdx, setPhaseIdx] = useState(2);
 
@@ -41,7 +42,7 @@ export const KnowledgeHubView: React.FC = () => {
       {/* Header + Model Tabs */}
       <ViewHeader icon={BookOpen}
         title="מרכז ידע והדרכה אינטראקטיבי"
-        description="מודלים מונפשים של מערכות המחלקה להכשרת טכנאים ושימור ידע — מקושרים ישירות לכרטיסי הציוד"
+        description="בחרו מערכת להצגת ההדמיה, שלבי העבודה ודגשי הבטיחות"
       >
         <SegmentedControl label="דגם מערכת" value={selectedModelId} onChange={setSelectedModelId}
           options={systemModels.map((m) => ({
@@ -51,25 +52,29 @@ export const KnowledgeHubView: React.FC = () => {
         />
       </ViewHeader>
       {/* Interactive Simulator Canvas + Training Guide */}
-      <div className="grid-2" style={{ alignItems: 'start' }}>
-        <section className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="grid-2 learning-layout">
+        <section className="card learning-panel" data-zoomed={zoomed}>
           <div>
             <h2 style={{ fontSize: '1.05rem', fontWeight: 700 }}>{model.title}</h2>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>{model.subtitle}</div>
           </div>
 
+          <button type="button" className="entity-link diagram-zoom" aria-pressed={zoomed}
+            onClick={() => setZoomed((current) => !current)}>
+            {zoomed ? 'הצג תרשים מלא' : 'הגדל תרשים'}
+          </button>
           {model.simulator_kind === 'autoclave' && (
             <>
-              <div className="recessed" style={{ padding: 16 }}>
-                <svg viewBox="0 0 560 220" style={{ width: '100%', height: 'auto', display: 'block' }}>
+              <div className="diagram">
+                <svg role="img" aria-label={model.title} viewBox="0 0 560 220" style={{ width: '100%', height: 'auto', display: 'block' }}>
                   {/* Steam Generator */}
                   <rect x="20" y="55" width="110" height="110" rx="14" fill="var(--surface)" stroke="var(--led-start)" strokeWidth="2.5" />
                   <text x="75" y="98" textAnchor="middle" fill="var(--text)" fontSize="13" fontWeight="700">מחולל קיטור</text>
                   <text x="75" y="118" textAnchor="middle" fill="var(--text-muted)" fontSize="11">SG-11</text>
-                  <circle cx="75" cy="142" r="7" fill={phase.steamValve ? '#00C83C' : '#94A3B8'} />
+                  <circle cx="75" cy="142" r="7" fill={phase.steamValve ? 'var(--status-ok)' : 'var(--text-muted)'} />
 
                   {/* Pipe: Generator -> Chamber */}
-                  <line x1="130" y1="110" x2="215" y2="110" stroke={phase.steamValve ? '#1CC8FF' : '#94A3B8'} strokeWidth="6" strokeDasharray={phase.steamValve ? '8 5' : undefined} />
+                  <line x1="130" y1="110" x2="215" y2="110" stroke={phase.steamValve ? 'var(--led-end)' : 'var(--text-muted)'} strokeWidth="6" strokeDasharray={phase.steamValve ? '8 5' : undefined} />
 
                   {/* Autoclave Chamber */}
                   <rect
@@ -79,11 +84,11 @@ export const KnowledgeHubView: React.FC = () => {
                     height="145"
                     rx="18"
                     fill={phase.temp >= 130 ? 'rgba(255, 109, 0, 0.14)' : phase.pressure < 0 ? 'rgba(0, 127, 255, 0.12)' : 'var(--surface)'}
-                    stroke={phase.temp >= 130 ? '#FF6D00' : 'var(--led-start)'}
+                    stroke={phase.temp >= 130 ? 'var(--status-warn)' : 'var(--led-start)'}
                     strokeWidth="3"
                   />
                   <text x="300" y="68" textAnchor="middle" fill="var(--text)" fontSize="14" fontWeight="700">תא עיקור AC-11</text>
-                  <text x="300" y="103" textAnchor="middle" fill="var(--led-start)" fontSize="22" fontWeight="800" fontFamily="monospace" direction="ltr" unicodeBidi="bidi-override">
+                  <text x="300" y="103" textAnchor="middle" fill="var(--led-text)" fontSize="22" fontWeight="800" fontFamily="monospace" direction="ltr" unicodeBidi="bidi-override">
                     {phase.temp}°C
                   </text>
                   <text x="300" y="128" textAnchor="middle" fill="var(--text-secondary)" fontSize="15" fontWeight="700" fontFamily="monospace" direction="ltr" unicodeBidi="bidi-override">
@@ -94,20 +99,20 @@ export const KnowledgeHubView: React.FC = () => {
                   </text>
 
                   {/* Pipe: Chamber -> Vacuum / Exhaust */}
-                  <line x1="385" y1="80" x2="445" y2="80" stroke={phase.vacPump ? '#007FFF' : '#94A3B8'} strokeWidth="5" strokeDasharray={phase.vacPump ? '6 4' : undefined} />
-                  <line x1="385" y1="145" x2="445" y2="145" stroke={phase.exhaust ? '#FF6D00' : '#94A3B8'} strokeWidth="5" strokeDasharray={phase.exhaust ? '6 4' : undefined} />
+                  <line x1="385" y1="80" x2="445" y2="80" stroke={phase.vacPump ? 'var(--led-start)' : 'var(--text-muted)'} strokeWidth="5" strokeDasharray={phase.vacPump ? '6 4' : undefined} />
+                  <line x1="385" y1="145" x2="445" y2="145" stroke={phase.exhaust ? 'var(--status-warn)' : 'var(--text-muted)'} strokeWidth="5" strokeDasharray={phase.exhaust ? '6 4' : undefined} />
 
                   {/* Vacuum Pump */}
-                  <rect x="445" y="48" width="98" height="60" rx="12" fill="var(--surface)" stroke={phase.vacPump ? '#007FFF' : 'var(--border)'} strokeWidth="2" />
+                  <rect x="445" y="48" width="98" height="60" rx="12" fill="var(--surface)" stroke={phase.vacPump ? 'var(--led-start)' : 'var(--border)'} strokeWidth="2" />
                   <text x="494" y="76" textAnchor="middle" fill="var(--text)" fontSize="11.5" fontWeight="700">משאבת ואקום</text>
-                  <text x="494" y="95" textAnchor="middle" fill={phase.vacPump ? '#00C83C' : 'var(--text-muted)'} fontSize="10.5">
+                  <text x="494" y="95" textAnchor="middle" fill={phase.vacPump ? 'var(--status-ok-text)' : 'var(--text-muted)'} fontSize="10.5">
                     {phase.vacPump ? 'פעילה' : 'המתנה'}
                   </text>
 
                   {/* Condenser / Exhaust */}
-                  <rect x="445" y="120" width="98" height="60" rx="12" fill="var(--surface)" stroke={phase.exhaust ? '#FF6D00' : 'var(--border)'} strokeWidth="2" />
+                  <rect x="445" y="120" width="98" height="60" rx="12" fill="var(--surface)" stroke={phase.exhaust ? 'var(--status-warn)' : 'var(--border)'} strokeWidth="2" />
                   <text x="494" y="148" textAnchor="middle" fill="var(--text)" fontSize="11.5" fontWeight="700">מעבה פליטה</text>
-                  <text x="494" y="167" textAnchor="middle" fill={phase.exhaust ? '#FF6D00' : 'var(--text-muted)'} fontSize="10.5">
+                  <text x="494" y="167" textAnchor="middle" fill={phase.exhaust ? 'var(--status-warn-text)' : 'var(--text-muted)'} fontSize="10.5">
                     {phase.exhaust ? 'פליטה פתוחה' : 'סגור'}
                   </text>
                 </svg>
@@ -143,38 +148,38 @@ export const KnowledgeHubView: React.FC = () => {
 
           {model.simulator_kind === 'compressor' && (
             <>
-              <div className="recessed" style={{ padding: 16 }}>
-                <svg viewBox="0 0 560 210" style={{ width: '100%', height: 'auto', display: 'block' }}>
+              <div className="diagram">
+                <svg role="img" aria-label={model.title} viewBox="0 0 560 210" style={{ width: '100%', height: 'auto', display: 'block' }}>
                   {/* Compressor 1 */}
-                  <rect x="20" y="25" width="125" height="68" rx="12" fill="var(--surface)" stroke={pressureDropFault ? '#EF4444' : '#00C83C'} strokeWidth="2.5" />
+                  <rect x="20" y="25" width="125" height="68" rx="12" fill="var(--surface)" stroke={pressureDropFault ? 'var(--status-err)' : 'var(--status-ok)'} strokeWidth="2.5" />
                   <text x="82" y="55" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="700">מדחס ראשי CMP-01</text>
-                  <text x="82" y="75" textAnchor="middle" fill={pressureDropFault ? '#EF4444' : '#00C83C'} fontSize="11">
+                  <text x="82" y="75" textAnchor="middle" fill={pressureDropFault ? 'var(--status-err-text)' : 'var(--status-ok-text)'} fontSize="11">
                     {pressureDropFault ? 'תקלת נפילת לחץ!' : 'פעיל · 7.9 BAR'}
                   </text>
 
                   {/* Compressor 2 Backup */}
-                  <rect x="20" y="115" width="125" height="68" rx="12" fill="var(--surface)" stroke={pressureDropFault ? '#007FFF' : 'var(--border)'} strokeWidth="2.5" />
+                  <rect x="20" y="115" width="125" height="68" rx="12" fill="var(--surface)" stroke={pressureDropFault ? 'var(--led-start)' : 'var(--border)'} strokeWidth="2.5" />
                   <text x="82" y="145" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="700">מדחס גיבוי CMP-02</text>
-                  <text x="82" y="165" textAnchor="middle" fill={pressureDropFault ? '#007FFF' : 'var(--text-muted)'} fontSize="11">
+                  <text x="82" y="165" textAnchor="middle" fill={pressureDropFault ? 'var(--led-text)' : 'var(--text-muted)'} fontSize="11">
                     {pressureDropFault ? 'נכנס לפעולה אוטומטית!' : 'בהמתנה (Standby)'}
                   </text>
 
-                  <line x1="145" y1="59" x2="225" y2="105" stroke={pressureDropFault ? '#EF4444' : '#1CC8FF'} strokeWidth="5" />
-                  <line x1="145" y1="149" x2="225" y2="105" stroke={pressureDropFault ? '#007FFF' : '#94A3B8'} strokeWidth="5" />
+                  <line x1="145" y1="59" x2="225" y2="105" stroke={pressureDropFault ? 'var(--status-err)' : 'var(--led-end)'} strokeWidth="5" />
+                  <line x1="145" y1="149" x2="225" y2="105" stroke={pressureDropFault ? 'var(--led-start)' : 'var(--text-muted)'} strokeWidth="5" />
 
                   {/* Dryer */}
                   <rect x="225" y="65" width="120" height="80" rx="14" fill="var(--surface)" stroke="var(--led-start)" strokeWidth="2.5" />
                   <text x="285" y="98" textAnchor="middle" fill="var(--text)" fontSize="12.5" fontWeight="700">מייבש קירור</text>
-                  <text x="285" y="122" textAnchor="middle" fill="var(--led-start)" fontSize="13" fontFamily="monospace" fontWeight="700" direction="ltr" unicodeBidi="bidi-override">
+                  <text x="285" y="122" textAnchor="middle" fill="var(--led-text)" fontSize="13" fontFamily="monospace" fontWeight="700" direction="ltr" unicodeBidi="bidi-override">
                     Dew +3.0°C
                   </text>
 
-                  <line x1="345" y1="105" x2="415" y2="105" stroke="#1CC8FF" strokeWidth="6" />
+                  <line x1="345" y1="105" x2="415" y2="105" stroke="var(--led-end)" strokeWidth="6" />
 
                   {/* Receiver Tank */}
                   <rect x="415" y="45" width="125" height="120" rx="22" fill="var(--surface)" stroke="var(--led-start)" strokeWidth="2.5" />
                   <text x="477" y="88" textAnchor="middle" fill="var(--text)" fontSize="12.5" fontWeight="700">מיכל אגירה</text>
-                  <text x="477" y="116" textAnchor="middle" fill="var(--led-start)" fontSize="18" fontFamily="monospace" fontWeight="800" direction="ltr" unicodeBidi="bidi-override">
+                  <text x="477" y="116" textAnchor="middle" fill="var(--led-text)" fontSize="18" fontFamily="monospace" fontWeight="800" direction="ltr" unicodeBidi="bidi-override">
                     {pressureDropFault ? '7.2 BAR' : '7.9 BAR'}
                   </text>
                   <text x="477" y="140" textAnchor="middle" fill="var(--text-muted)" fontSize="10.5">
@@ -196,33 +201,33 @@ export const KnowledgeHubView: React.FC = () => {
 
           {model.simulator_kind === 'hotwater' && (
             <>
-              <div className="recessed" style={{ padding: 16 }}>
-                <svg viewBox="0 0 560 210" style={{ width: '100%', height: 'auto', display: 'block' }}>
-                  <rect x="20" y="55" width="130" height="100" rx="14" fill="rgba(255, 109, 0, 0.12)" stroke="#FF6D00" strokeWidth="2.5" />
+              <div className="diagram">
+                <svg role="img" aria-label={model.title} viewBox="0 0 560 210" style={{ width: '100%', height: 'auto', display: 'block' }}>
+                  <rect x="20" y="55" width="130" height="100" rx="14" fill="rgba(255, 109, 0, 0.12)" stroke="var(--status-warn)" strokeWidth="2.5" />
                   <text x="85" y="96" textAnchor="middle" fill="var(--text)" fontSize="13" fontWeight="700">מחליף חום</text>
-                  <text x="85" y="120" textAnchor="middle" fill="#FF6D00" fontSize="16" fontFamily="monospace" fontWeight="800" direction="ltr" unicodeBidi="bidi-override">60.5°C</text>
+                  <text x="85" y="120" textAnchor="middle" fill="var(--status-warn-text)" fontSize="16" fontFamily="monospace" fontWeight="800" direction="ltr" unicodeBidi="bidi-override">60.5°C</text>
 
-                  <line x1="150" y1="80" x2="235" y2="62" stroke={activePump === 'A' ? '#FF6D00' : '#94A3B8'} strokeWidth="5" />
-                  <line x1="150" y1="130" x2="235" y2="148" stroke={activePump === 'B' ? '#FF6D00' : '#94A3B8'} strokeWidth="5" />
+                  <line x1="150" y1="80" x2="235" y2="62" stroke={activePump === 'A' ? 'var(--status-warn)' : 'var(--text-muted)'} strokeWidth="5" />
+                  <line x1="150" y1="130" x2="235" y2="148" stroke={activePump === 'B' ? 'var(--status-warn)' : 'var(--text-muted)'} strokeWidth="5" />
 
-                  <rect x="235" y="30" width="125" height="64" rx="12" fill="var(--surface)" stroke={activePump === 'A' ? '#00C83C' : 'var(--border)'} strokeWidth="2.5" />
+                  <rect x="235" y="30" width="125" height="64" rx="12" fill="var(--surface)" stroke={activePump === 'A' ? 'var(--status-ok)' : 'var(--border)'} strokeWidth="2.5" />
                   <text x="297" y="58" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="700">משאבה A (מרתף B)</text>
-                  <text x="297" y="77" textAnchor="middle" fill={activePump === 'A' ? '#00C83C' : 'var(--text-muted)'} fontSize="11">
+                  <text x="297" y="77" textAnchor="middle" fill={activePump === 'A' ? 'var(--status-ok-text)' : 'var(--text-muted)'} fontSize="11">
                     {activePump === 'A' ? 'מובילה (Duty)' : 'גיבוי (Standby)'}
                   </text>
 
-                  <rect x="235" y="116" width="125" height="64" rx="12" fill="var(--surface)" stroke={activePump === 'B' ? '#00C83C' : 'var(--border)'} strokeWidth="2.5" />
+                  <rect x="235" y="116" width="125" height="64" rx="12" fill="var(--surface)" stroke={activePump === 'B' ? 'var(--status-ok)' : 'var(--border)'} strokeWidth="2.5" />
                   <text x="297" y="144" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="700">משאבה B (מרתף B)</text>
-                  <text x="297" y="163" textAnchor="middle" fill={activePump === 'B' ? '#00C83C' : 'var(--text-muted)'} fontSize="11">
+                  <text x="297" y="163" textAnchor="middle" fill={activePump === 'B' ? 'var(--status-ok-text)' : 'var(--text-muted)'} fontSize="11">
                     {activePump === 'B' ? 'מובילה (Duty)' : 'גיבוי (Standby)'}
                   </text>
 
-                  <line x1="360" y1="62" x2="430" y2="105" stroke={activePump === 'A' ? '#FF6D00' : '#94A3B8'} strokeWidth="5" />
-                  <line x1="360" y1="148" x2="430" y2="105" stroke={activePump === 'B' ? '#FF6D00' : '#94A3B8'} strokeWidth="5" />
+                  <line x1="360" y1="62" x2="430" y2="105" stroke={activePump === 'A' ? 'var(--status-warn)' : 'var(--text-muted)'} strokeWidth="5" />
+                  <line x1="360" y1="148" x2="430" y2="105" stroke={activePump === 'B' ? 'var(--status-warn)' : 'var(--text-muted)'} strokeWidth="5" />
 
                   <rect x="430" y="55" width="110" height="100" rx="14" fill="var(--surface)" stroke="var(--led-start)" strokeWidth="2.5" />
                   <text x="485" y="92" textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="700">קו חזרה</text>
-                  <text x="485" y="117" textAnchor="middle" fill="#00C83C" fontSize="16" fontFamily="monospace" fontWeight="800" direction="ltr" unicodeBidi="bidi-override">54.2°C</text>
+                  <text x="485" y="117" textAnchor="middle" fill="var(--status-ok-text)" fontSize="16" fontFamily="monospace" fontWeight="800" direction="ltr" unicodeBidi="bidi-override">54.2°C</text>
                   <text x="485" y="138" textAnchor="middle" fill="var(--text-muted)" fontSize="10">תקין (מעל 52°C)</text>
                 </svg>
               </div>
@@ -240,7 +245,7 @@ export const KnowledgeHubView: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>ציוד מקושר למודל:</span>
             {model.eq_ids.map((id) => (
-              <button key={id} className="pill" style={{ cursor: 'pointer', color: 'var(--led-text)', fontWeight: 600 }} onClick={() => openEquipment(id)}>
+              <button key={id} className="pill linked-item" onClick={() => openEquipment(id)}>
                 {getEquipmentById(id)?.name || id}
               </button>
             ))}
@@ -248,22 +253,22 @@ export const KnowledgeHubView: React.FC = () => {
         </section>
 
         {/* Technical Training & Safety Column */}
-        <section className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <section className="card learning-panel">
           <div>
             <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 6 }}>עקרון פעולה ותהליך הדרכה</h3>
             <p style={{ fontSize: '0.86rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>{model.description}</p>
           </div>
 
-          <div className="recessed" style={{ padding: 14 }}>
+          <div className="training-steps">
             <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 8 }}>שלבי עבודה ובקרה</div>
-            <ol style={{ paddingRight: 18, display: 'flex', flexDirection: 'column', gap: 7, fontSize: '0.84rem', lineHeight: 1.55 }}>
+            <ol className="step-list">
               {model.training_steps.map((st, idx) => (
                 <li key={idx}>{st}</li>
               ))}
             </ol>
           </div>
 
-          <div className="card-sm" style={{ padding: 14, borderRight: '4px solid var(--status-warn)' }}>
+          <div className="safety-panel">
             <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--status-warn-text)' }}>
               <ShieldAlert size={16} />
               דגשי בטיחות חובה
