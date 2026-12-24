@@ -1451,6 +1451,26 @@ button.pill[aria-pressed] { cursor: pointer; min-height: 36px; }
     padding: 0 !important;
     margin: 0 !important;
   }
+  .app-shell:has(.printable-modal-root) :is(.overlay, .mobile-more-backdrop, .overlay-center:not(.printable-modal-root)) {
+    display: none !important;
+  }
+  .printable-modal-root { overflow-wrap: anywhere; }
+  .printable-modal-root .recessed.print-keep-together { padding-block: 4px !important; }
+  .printable-modal-root .modal-body-scroll { gap: 8px !important; }
+  .printable-modal-root .modal-body-scroll > .card-sm { padding-block: 7px !important; }
+  .print-note {
+    white-space: pre-wrap;
+    min-height: 2em;
+    border-bottom: 1px solid #888;
+  }
+  .printable-modal-root .answer-options button[aria-pressed="true"] {
+    outline: 2px solid #000;
+    outline-offset: -2px;
+  }
+  .printable-modal-root .answer-options button[aria-pressed="true"]::before {
+    content: "✓";
+  }
+  .printable-modal-root .answer-options .dot { display: none; }
   /* Hide background content inside views when a printable archive modal is open */
   .app-main:has(.printable-modal-root) > * > :not(.printable-modal-root) {
     display: none !important;

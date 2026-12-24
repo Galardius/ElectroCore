@@ -311,18 +311,21 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
                       </div>
                     </div>
                     {showItemNote && (
-                      <input
-                        className="input-recessed"
-                        style={{ fontSize: '0.78rem', padding: '5px 9px' }}
-                        placeholder={
-                          ans.status === 'issue'
-                            ? 'פירוט הליקוי (אופציונלי — יצורף למשימת הטיפול המתקן)...'
-                            : 'נימוק לסימון לא רלוונטי (חובה לפי תבנית)...'
-                        }
-                        aria-label={(ans.status === 'issue' ? 'פירוט ליקוי' : 'נימוק לא רלוונטי') + ' — ' + ans.item}
-                        value={ans.note || ''}
-                        onChange={(e) => setItemNote(idx, e.target.value)}
-                      />
+                      <>
+                        <input
+                          className="input-recessed no-print"
+                          style={{ fontSize: '0.78rem', padding: '5px 9px' }}
+                          placeholder={
+                            ans.status === 'issue'
+                              ? 'פירוט הליקוי (אופציונלי — יצורף למשימת הטיפול המתקן)...'
+                              : 'נימוק לסימון לא רלוונטי (חובה לפי תבנית)...'
+                          }
+                          aria-label={(ans.status === 'issue' ? 'פירוט ליקוי' : 'נימוק לא רלוונטי') + ' — ' + ans.item}
+                          value={ans.note || ''}
+                          onChange={(e) => setItemNote(idx, e.target.value)}
+                        />
+                        <div className="print-only print-note">{ans.note || '____________________'}</div>
+                      </>
                     )}
                   </div>
                 );
@@ -336,13 +339,14 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
               הערות טכנאי / ממצאים / חלקים שהוחלפו:
             </label>
             <textarea
-              className="input-recessed"
+              className="input-recessed no-print"
               aria-label="הערות טכנאי וממצאים"
               rows={2}
               placeholder="לדוגמה: בוצע ניקוי מסננים והחלפת אטם, לחץ קיטור תקין..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
+            <div className="print-only print-note">{notes}</div>
           </div>
 
           {/* Digital Signature Pad */}
