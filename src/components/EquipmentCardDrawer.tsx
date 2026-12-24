@@ -158,7 +158,7 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-              <span className="pill mono" style={{ fontWeight: 700, color: 'var(--led-start)' }}>
+              <span className="pill mono" style={{ fontWeight: 700, color: 'var(--led-text)' }}>
                 {eq.eq_id}
               </span>
               {eq.serial && (
@@ -255,7 +255,7 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
           )}
 
           {rtsError && (
-            <div style={{ fontSize: '0.78rem', color: 'var(--status-err)', fontWeight: 600 }}>{rtsError}</div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--status-err-text)', fontWeight: 600 }}>{rtsError}</div>
           )}
         </div>
 
@@ -292,7 +292,7 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
           {/* Open Corrective Actions Banner inside Drawer */}
           {openCorrectiveActions.length > 0 && (
             <div className="card-sm" style={{ padding: 13, borderRight: '4px solid var(--status-err)' }}>
-              <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--status-err)', marginBottom: 8 }}>
+              <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--status-err-text)', marginBottom: 8 }}>
                 משימות טיפול מתקן פתוחות ({openCorrectiveActions.length})
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -331,7 +331,7 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
                   </div>
                 ))}
                 {caError && (
-                  <div style={{ fontSize: '0.76rem', color: 'var(--status-err)', fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--status-err-text)', fontWeight: 600 }}>
                     {caError}
                   </div>
                 )}

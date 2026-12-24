@@ -61,7 +61,7 @@ export const KnowledgeHubView: React.FC = () => {
                 fontSize: '0.8rem',
                 fontWeight: selectedModelId === m.model_id ? 700 : 500,
                 cursor: 'pointer',
-                background: selectedModelId === m.model_id ? 'linear-gradient(135deg, var(--led-start), var(--led-end))' : 'transparent',
+                background: selectedModelId === m.model_id ? 'linear-gradient(135deg, var(--led-cta-start), var(--led-cta-end))' : 'transparent',
                 color: selectedModelId === m.model_id ? '#fff' : 'var(--text-secondary)',
               }}
             >
@@ -264,7 +264,7 @@ export const KnowledgeHubView: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>ציוד מקושר למודל:</span>
             {model.eq_ids.map((id) => (
-              <button key={id} className="pill" style={{ cursor: 'pointer', color: 'var(--led-start)', fontWeight: 600 }} onClick={() => openEquipment(id)}>
+              <button key={id} className="pill" style={{ cursor: 'pointer', color: 'var(--led-text)', fontWeight: 600 }} onClick={() => openEquipment(id)}>
                 {getEquipmentById(id)?.name || id}
               </button>
             ))}
@@ -288,7 +288,7 @@ export const KnowledgeHubView: React.FC = () => {
           </div>
 
           <div className="card-sm" style={{ padding: 14, borderRight: '4px solid var(--status-warn)' }}>
-            <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--status-warn)' }}>
+            <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--status-warn-text)' }}>
               <ShieldAlert size={16} />
               דגשי בטיחות חובה
             </div>

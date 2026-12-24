@@ -133,7 +133,7 @@ export const ScheduleView: React.FC = () => {
                 fontWeight: filterType === f.id ? 700 : 500,
                 cursor: 'pointer',
                 background: filterType === f.id ? 'var(--surface)' : 'transparent',
-                color: filterType === f.id ? 'var(--led-start)' : 'var(--text-secondary)',
+                color: filterType === f.id ? 'var(--led-text)' : 'var(--text-secondary)',
                 boxShadow: filterType === f.id ? 'var(--shadow-card-sm)' : 'none',
               }}
             >
@@ -236,7 +236,7 @@ export const ScheduleView: React.FC = () => {
                   const policy = s.scheduling_policy ?? 'fixed_calendar';
                   return (
                     <tr key={s.sched_id}>
-                      <td className="mono" style={{ fontWeight: 700, color: isOverdue ? 'var(--status-err)' : undefined }}>
+                      <td className="mono" style={{ fontWeight: 700, color: isOverdue ? 'var(--status-err-text)' : undefined }}>
                         {s.next_due_date}
                       </td>
                       <td style={{ fontWeight: 600 }}>{s.title}</td>
@@ -429,7 +429,7 @@ export const ScheduleView: React.FC = () => {
                   }}
                 />
                 {selectedTask.next_due_date < todayIso && (
-                  <div style={{ fontSize: '0.76rem', color: 'var(--status-err)', marginTop: 5, fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--status-err-text)', marginTop: 5, fontWeight: 600 }}>
                     ביקורת בחריגה נעולה — לא ניתן לדחות תאריך עד חתימה ותיוק בארכיון.
                   </div>
                 )}
@@ -485,7 +485,7 @@ export const ScheduleView: React.FC = () => {
               </div>
 
               {drawerError && (
-                <div style={{ fontSize: '0.78rem', color: 'var(--status-err)', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--status-err-text)', fontWeight: 600 }}>
                   {drawerError}
                 </div>
               )}

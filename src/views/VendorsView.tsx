@@ -199,7 +199,7 @@ export const VendorsView: React.FC = () => {
                           <button
                             key={id}
                             className="pill mono"
-                            style={{ cursor: 'pointer', color: 'var(--led-start)', fontSize: '0.72rem' }}
+                            style={{ cursor: 'pointer', color: 'var(--led-text)', fontSize: '0.72rem' }}
                             onClick={() => openEquipment(id)}
                           >
                             {id}
@@ -224,10 +224,10 @@ export const VendorsView: React.FC = () => {
                           />
                           אישורי ספק מורשה ({v.docs.length})
                           {latestState === 'expired' && (
-                            <span style={{ color: 'var(--status-err)', fontWeight: 700 }}>· פג תוקף!</span>
+                            <span style={{ color: 'var(--status-err-text)', fontWeight: 700 }}>· פג תוקף!</span>
                           )}
                           {latestState === 'expiring_soon' && (
-                            <span style={{ color: 'var(--status-warn)', fontWeight: 700 }}>
+                            <span style={{ color: 'var(--status-warn-text)', fontWeight: 700 }}>
                               · פוקע תוך {vendorAlertDays} יום!
                             </span>
                           )}
@@ -263,7 +263,7 @@ export const VendorsView: React.FC = () => {
                               />
                               <span className="mono">{d.year}</span> · עד <span className="mono">{d.expiry_date}</span>
                               {!verified && (
-                                <span style={{ color: 'var(--status-warn)', fontWeight: 700, marginRight: 4 }}>
+                                <span style={{ color: 'var(--status-warn-text)', fontWeight: 700, marginRight: 4 }}>
                                   (ממתין לאימות)
                                 </span>
                               )}
@@ -311,7 +311,7 @@ export const VendorsView: React.FC = () => {
                             </button>
                           </div>
                           {formError && (
-                            <div style={{ fontSize: '0.76rem', color: 'var(--status-err)', fontWeight: 600 }}>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--status-err-text)', fontWeight: 600 }}>
                               {formError}
                             </div>
                           )}

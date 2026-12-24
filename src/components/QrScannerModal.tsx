@@ -166,7 +166,7 @@ export const QrScannerModal: React.FC = () => {
           </form>
 
           {notFound && (
-            <div style={{ fontSize: '0.82rem', color: 'var(--status-err)', fontWeight: 600 }}>
+            <div style={{ fontSize: '0.82rem', color: 'var(--status-err-text)', fontWeight: 600 }}>
               לא נמצא פריט ציוד תואם. נסה מזהה כמו AC-11 או מספר סידורי 17120550.
             </div>
           )}
@@ -201,7 +201,7 @@ export const QrScannerModal: React.FC = () => {
                         {eq.location} {eq.serial ? `· סידורי ${eq.serial}` : ''}
                       </div>
                     </div>
-                    <span className="pill mono" style={{ color: 'var(--led-start)', fontWeight: 700 }}>
+                    <span className="pill mono" style={{ color: 'var(--led-text)', fontWeight: 700 }}>
                       {eq.eq_id}
                     </span>
                   </button>

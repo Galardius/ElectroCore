@@ -110,7 +110,7 @@ export const FaultsView: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 'auto', paddingTop: 8, borderTop: '1px solid var(--border-subtle)' }}>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {f.eq_ids.slice(0, 3).map((id) => (
-                      <button key={id} className="pill" style={{ cursor: 'pointer', color: 'var(--led-start)', fontWeight: 600 }} onClick={() => openEquipment(id)}>
+                      <button key={id} className="pill" style={{ cursor: 'pointer', color: 'var(--led-text)', fontWeight: 600 }} onClick={() => openEquipment(id)}>
                         {getEquipmentById(id)?.eq_id || id}
                       </button>
                     ))}

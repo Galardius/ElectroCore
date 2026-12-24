@@ -134,7 +134,7 @@ export const HomeView: React.FC = () => {
             <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>חריגות נעולות (אכיפה)</span>
             <Lock size={17} color={overdueAlerts.length > 0 ? 'var(--status-err)' : 'var(--status-ok)'} />
           </div>
-          <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, marginTop: 6, color: overdueAlerts.length > 0 ? 'var(--status-err)' : 'var(--status-ok)' }}>
+          <div className="mono" style={{ fontSize: '1.65rem', fontWeight: 800, marginTop: 6, color: overdueAlerts.length > 0 ? 'var(--status-err-text)' : 'var(--status-ok-text)' }}>
             {overdueAlerts.length}
           </div>
           <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 2 }}>
@@ -316,7 +316,7 @@ export const HomeView: React.FC = () => {
               ציוד בתקלה / טיפול פעיל ({downOrMaint.length})
             </h2>
             {downOrMaint.length === 0 ? (
-              <div className="recessed" style={{ padding: 14, color: 'var(--status-ok)', fontSize: '0.86rem' }}>
+              <div className="recessed" style={{ padding: 14, color: 'var(--status-ok-text)', fontSize: '0.86rem' }}>
                 כל המערכות במצב פעיל ותקין.
               </div>
             ) : (
@@ -385,7 +385,7 @@ export const HomeView: React.FC = () => {
                           width: 34,
                           height: 34,
                           borderRadius: '50%',
-                          background: u.role === 'manager' ? 'linear-gradient(135deg, var(--led-start), var(--led-end))' : 'var(--surface)',
+                          background: u.role === 'manager' ? 'linear-gradient(135deg, var(--led-cta-start), var(--led-cta-end))' : 'var(--surface)',
                           color: u.role === 'manager' ? '#fff' : 'var(--text)',
                           border: '1px solid var(--border)',
                           display: 'grid',

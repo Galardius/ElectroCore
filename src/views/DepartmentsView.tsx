@@ -96,7 +96,7 @@ export const DepartmentsView: React.FC = () => {
                     <button
                       key={id}
                       className="pill"
-                      style={{ cursor: 'pointer', color: 'var(--led-start)', fontWeight: 600, fontSize: '0.74rem' }}
+                      style={{ cursor: 'pointer', color: 'var(--led-text)', fontWeight: 600, fontSize: '0.74rem' }}
                       onClick={() => openEquipment(id)}
                     >
                       {getEquipmentById(id)?.name || id}

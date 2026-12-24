@@ -87,7 +87,7 @@ export const InspectionsView: React.FC = () => {
               fontSize: '0.82rem',
               fontWeight: tab === 'archive' ? 700 : 500,
               cursor: 'pointer',
-              background: tab === 'archive' ? 'linear-gradient(135deg, var(--led-start), var(--led-end))' : 'transparent',
+              background: tab === 'archive' ? 'linear-gradient(135deg, var(--led-cta-start), var(--led-cta-end))' : 'transparent',
               color: tab === 'archive' ? '#fff' : 'var(--text-secondary)',
             }}
           >
@@ -102,7 +102,7 @@ export const InspectionsView: React.FC = () => {
               fontSize: '0.82rem',
               fontWeight: tab === 'forms' ? 700 : 500,
               cursor: 'pointer',
-              background: tab === 'forms' ? 'linear-gradient(135deg, var(--led-start), var(--led-end))' : 'transparent',
+              background: tab === 'forms' ? 'linear-gradient(135deg, var(--led-cta-start), var(--led-cta-end))' : 'transparent',
               color: tab === 'forms' ? '#fff' : 'var(--text-secondary)',
             }}
           >
@@ -184,7 +184,7 @@ export const InspectionsView: React.FC = () => {
                     const hasIssues = recResult === 'passed_with_issues';
                     return (
                       <tr key={rec.insp_id}>
-                        <td className="mono" style={{ fontWeight: 700, color: 'var(--led-start)' }}>
+                        <td className="mono" style={{ fontWeight: 700, color: 'var(--led-text)' }}>
                           {rec.archive_ref}
                         </td>
                         <td className="mono">{rec.performed_at}</td>
@@ -265,7 +265,7 @@ export const InspectionsView: React.FC = () => {
                         marginTop: 8,
                         padding: '8px 10px',
                         fontSize: '0.78rem',
-                        color: 'var(--status-err)',
+                        color: 'var(--status-err-text)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: 6,
@@ -386,7 +386,7 @@ export const InspectionsView: React.FC = () => {
             </div>
             <div style={{ padding: '16px 20px', background: 'var(--surface)', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <div>
-                <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--led-start)', fontWeight: 700 }}>
+                <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--led-text)', fontWeight: 700 }}>
                   {viewingRec.archive_ref}
                 </div>
                 <h3 style={{ fontWeight: 700, fontSize: '1.05rem' }}>{viewingRec.title}</h3>

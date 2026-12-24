@@ -291,7 +291,7 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
                         </span>
                         {ans.item}
                         {isMandatory && (
-                          <span style={{ color: 'var(--status-err)', fontSize: '0.74rem', fontWeight: 700, marginRight: 6 }}>
+                          <span style={{ color: 'var(--status-err-text)', fontSize: '0.74rem', fontWeight: 700, marginRight: 6 }}>
                             (חובה)
                           </span>
                         )}
@@ -385,7 +385,7 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
               חתום בעכבר או באצבע בתוך המסגרת. במקרה של ליקוי תיפתח משימת טיפול מתקן נפרדת; החזרת ציוד מושבת או בטיפול לכשירות מתבצעת בנפרד בכרטיס הציוד.
             </div>
             {errorMsg && (
-              <div style={{ color: 'var(--status-err)', fontSize: '0.82rem', fontWeight: 600, marginTop: 6 }}>
+              <div style={{ color: 'var(--status-err-text)', fontSize: '0.82rem', fontWeight: 600, marginTop: 6 }}>
                 {errorMsg}
               </div>
             )}
