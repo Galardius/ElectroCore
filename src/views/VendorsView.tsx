@@ -160,8 +160,10 @@ export const VendorsView: React.FC = () => {
                               title="העתק מספר"
                               aria-label={`העתק מספר טלפון של ${v.name}`}
                             >
-                              <Copy size={13} />
-                              {copiedId === v.vendor_id ? 'הועתק' : ''}
+                              {copiedId === v.vendor_id
+                                ? <CheckCircle2 className="copy-feedback" size={13} aria-hidden="true" />
+                                : <Copy size={13} aria-hidden="true" />}
+                              <span role="status">{copiedId === v.vendor_id ? 'הועתק' : ''}</span>
                             </button>
                           </>
                         ) : (

@@ -411,11 +411,15 @@ button.pill[aria-pressed] { cursor: pointer; min-height: 36px; }
 
 .btn-led:hover:not(:disabled) {
   filter: brightness(1.06);
-  transform: translateY(-1px);
 }
 
-.btn-led:active:not(:disabled) {
-  transform: translateY(0);
+@media screen and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn-led:hover:not(:disabled) { transform: translateY(-1px); }
+}
+
+:is(.btn-led, .btn-tactile, .action-card, .segmented button, .nav-tab, .mobile-nav-btn):enabled:active {
+  filter: brightness(0.92);
+  transform: none;
 }
 
 .btn-tactile {
@@ -945,14 +949,21 @@ button.pill[aria-pressed] { cursor: pointer; min-height: 36px; }
   font-size: var(--text-sm);
 }
 
-/* Animations */
-@keyframes pulseGlow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
-}
+/* Keep fixed overlays anchored to the viewport during view changes. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes viewEnter { from { opacity: 0.78; } }
+  @keyframes drawerEnter { from { translate: -12px 0; opacity: 0.8; } }
+  @keyframes panelEnter { from { translate: 0 6px; opacity: 0.8; } }
+  @keyframes sheetEnter { from { translate: 0 14px; opacity: 0.85; } }
+  @keyframes pulseGlow { 50% { opacity: 0.6; } }
 
-.pulse-dot {
-  animation: pulseGlow 1.8s infinite;
+  .app-main > .view-stack, .profile-panel, .copy-feedback {
+    animation: viewEnter var(--duration-fast) var(--ease-standard);
+  }
+  .drawer-panel { animation: drawerEnter var(--duration-base) var(--ease-standard); }
+  .modal-panel { animation: panelEnter var(--duration-base) var(--ease-standard); }
+  .mobile-more-sheet { animation: sheetEnter var(--duration-base) var(--ease-standard); }
+  .pulse-dot { animation: pulseGlow 1.8s 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
