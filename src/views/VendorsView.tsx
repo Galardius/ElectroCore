@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Copy, FileCheck, Phone, Plus, Search, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Copy, FileCheck, Phone, Plus, ShieldCheck } from 'lucide-react';
+import { EmptyState, SearchField, ViewHeader } from '../components/ViewControls';
 import { canAddVendorDoc, canVerifyVendorDoc } from '../domain/permissions';
 import { isDialablePhone, toTelHref } from '../domain/phoneUtils';
 import { getVendorDocExpiryState, isVendorDocVerified } from '../domain/vendorCompliance';
@@ -104,44 +105,23 @@ export const VendorsView: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.16rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ShieldCheck size={20} color="var(--led-start)" />
-            תיקי ספקים, אנשי שירות ורגולציה ({vendors.length})
-          </h1>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            ניהול אישורי ספק מורשה לפי שנים, התראת פקיעה מוקדמת ({vendorAlertDays} ימים) ואימות מבוקר
-          </div>
-        </div>
-
-        <div style={{ position: 'relative', width: 'min(320px, 100%)' }}>
-          <Search size={16} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-          <input
-            className="input-recessed"
-            style={{ paddingRight: 36 }}
-            placeholder="חפש ספק, מהנדס בודק או תחום..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
-
+    <div className="view-stack">
+      <ViewHeader icon={ShieldCheck}
+        title={<>תיקי ספקים, אנשי שירות ורגולציה ({vendors.length})</>}
+        description={<>אישורי ספקים · התראה {vendorAlertDays} ימים לפני פקיעה</>}
+      >
+        <SearchField label="חיפוש ספקים" placeholder="חפש ספק, מהנדס בודק או תחום..."
+          value={search} onChange={setSearch} />
+      </ViewHeader>
       {/* 2-Column Cyber White LED Domain Cards */}
       {grouped.length === 0 ? (
-        <div className="card" style={{ padding: 28, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-          <div style={{ fontSize: '0.92rem', color: 'var(--text-muted)' }}>
-            לא נמצאו ספקים התואמים לחיפוש &quot;{search}&quot;.
-          </div>
-          <button type="button" className="btn-tactile" onClick={() => setSearch('')}>
-            נקה חיפוש
-          </button>
-        </div>
+        <EmptyState onReset={() => setSearch('')}>
+          לא נמצאו ספקים התואמים לחיפוש &quot;{search}&quot;.
+        </EmptyState>
       ) : (
       <div className="grid-2" style={{ alignItems: 'start' }}>
         {grouped.map(([domain, list]) => (
-          <section key={domain} className="card" style={{ padding: 16 }}>
+          <section key={domain} className="card supplier-group">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid var(--border)' }}>
               <h2 style={{ fontSize: '1rem', fontWeight: 700 }}>{domain}</h2>
               <span className="pill mono">{list.length}</span>
@@ -155,7 +135,7 @@ export const VendorsView: React.FC = () => {
                   : null;
                 const dialable = isDialablePhone(v.phone);
                 return (
-                  <div key={v.vendor_id} className="recessed" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div key={v.vendor_id} className="supplier-entry">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
                       <div>
                         <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>{v.name}</div>
@@ -180,8 +160,10 @@ export const VendorsView: React.FC = () => {
                               title="העתק מספר"
                               aria-label={`העתק מספר טלפון של ${v.name}`}
                             >
-                              <Copy size={13} />
-                              {copiedId === v.vendor_id ? 'הועתק' : ''}
+                              {copiedId === v.vendor_id
+                                ? <CheckCircle2 className="copy-feedback" size={13} aria-hidden="true" />
+                                : <Copy size={13} aria-hidden="true" />}
+                              <span role="status">{copiedId === v.vendor_id ? 'הועתק' : ''}</span>
                             </button>
                           </>
                         ) : (
@@ -198,8 +180,7 @@ export const VendorsView: React.FC = () => {
                         {v.eq_ids.map((id) => (
                           <button
                             key={id}
-                            className="pill mono"
-                            style={{ cursor: 'pointer', color: 'var(--led-start)', fontSize: '0.72rem' }}
+                            className="pill mono linked-item"
                             onClick={() => openEquipment(id)}
                           >
                             {id}
@@ -210,24 +191,24 @@ export const VendorsView: React.FC = () => {
 
                     {/* Annual Compliance Certificates */}
                     <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 8 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                      <div className="certificate-heading">
                         <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}>
                           <FileCheck
                             size={13}
                             color={
-                              latestState === 'expired'
+                              !latestDoc ? 'var(--text-muted)' : latestState === 'expired'
                                 ? 'var(--status-err)'
-                                : latestState === 'expiring_soon'
+                                : latestState === 'expiring_soon' || !isVendorDocVerified(latestDoc)
                                   ? 'var(--status-warn)'
                                   : 'var(--status-ok)'
                             }
                           />
                           אישורי ספק מורשה ({v.docs.length})
                           {latestState === 'expired' && (
-                            <span style={{ color: 'var(--status-err)', fontWeight: 700 }}>· פג תוקף!</span>
+                            <span style={{ color: 'var(--status-err-text)', fontWeight: 700 }}>· פג תוקף!</span>
                           )}
                           {latestState === 'expiring_soon' && (
-                            <span style={{ color: 'var(--status-warn)', fontWeight: 700 }}>
+                            <span style={{ color: 'var(--status-warn-text)', fontWeight: 700 }}>
                               · פוקע תוך {vendorAlertDays} יום!
                             </span>
                           )}
@@ -251,7 +232,7 @@ export const VendorsView: React.FC = () => {
                           const expState = getVendorDocExpiryState(d, todayIso, vendorAlertDays);
                           const verified = isVendorDocVerified(d);
                           return (
-                            <span key={d.doc_id} className="pill" style={{ fontSize: '0.72rem' }}>
+                            <span key={d.doc_id} className="pill certificate" data-tone={expState === 'expired' ? 'err' : !verified || expState === 'expiring_soon' ? 'warn' : 'ok'}>
                               <span
                                 className={`dot ${
                                   expState === 'expired'
@@ -262,8 +243,10 @@ export const VendorsView: React.FC = () => {
                                 }`}
                               />
                               <span className="mono">{d.year}</span> · עד <span className="mono">{d.expiry_date}</span>
+                              {expState === 'expired' && <strong>פג תוקף</strong>}
+                              {expState === 'expiring_soon' && <strong>לקראת פקיעה</strong>}
                               {!verified && (
-                                <span style={{ color: 'var(--status-warn)', fontWeight: 700, marginRight: 4 }}>
+                                <span style={{ color: 'var(--status-warn-text)', fontWeight: 700, marginRight: 4 }}>
                                   (ממתין לאימות)
                                 </span>
                               )}
@@ -311,7 +294,7 @@ export const VendorsView: React.FC = () => {
                             </button>
                           </div>
                           {formError && (
-                            <div style={{ fontSize: '0.76rem', color: 'var(--status-err)', fontWeight: 600 }}>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--status-err-text)', fontWeight: 600 }}>
                               {formError}
                             </div>
                           )}

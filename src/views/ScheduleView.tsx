@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useDialogPanel } from '../components/useDialogPanel';
 import { AlertCircle, Calendar, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardCheck, X } from 'lucide-react';
+import { Notice, SegmentedControl } from '../components/ViewControls';
 import { canAssignSchedule, canRescheduleTask } from '../domain/permissions';
 import { getUnscheduledEquipmentReport } from '../domain/unscheduledReport';
 import { useMechanix } from '../store/MechanixContext';
@@ -31,6 +33,7 @@ export const ScheduleView: React.FC = () => {
   const [month, setMonth] = useState(() => Number(todayIso.slice(5, 7)) - 1);
   const [filterType, setFilterType] = useState<'all' | 'internal' | 'external'>('all');
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
   const [drawerError, setDrawerError] = useState('');
   const [showUnscheduled, setShowUnscheduled] = useState(false);
 
@@ -39,16 +42,10 @@ export const ScheduleView: React.FC = () => {
     [equipment, schedules]
   );
 
-  useEffect(() => {
-    if (!selectedTaskId) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedTaskId(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedTaskId]);
+  const panelRef = useDialogPanel<HTMLElement>(Boolean(selectedTaskId), () => setSelectedTaskId(null));
 
   const jumpToToday = () => {
+    setPickedDay(todayIso);
     setYear(Number(todayIso.slice(0, 4)));
     setMonth(Number(todayIso.slice(5, 7)) - 1);
   };
@@ -80,7 +77,14 @@ export const ScheduleView: React.FC = () => {
     return arr;
   }, [year, month]);
 
+  const monthDays = cells.flatMap(({ iso }) => iso ? [iso] : []);
+  const currentDay = pickedDay && monthDays.includes(pickedDay) ? pickedDay
+    : monthDays.includes(todayIso) ? todayIso
+    : monthDays.find((iso) => visibleSchedules.some((task) => task.next_due_date === iso)) ?? monthDays[0];
+  const dailyTasks = visibleSchedules.filter((task) => task.next_due_date === currentDay);
+
   const moveMonth = (delta: number) => {
+    setPickedDay(null);
     const dt = new Date(year, month + delta, 1);
     setYear(dt.getFullYear());
     setMonth(dt.getMonth());
@@ -92,12 +96,12 @@ export const ScheduleView: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="view-stack">
       {/* Toolbar */}
-      <div className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+      <div className="schedule-heading">
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <Calendar size={20} color="var(--led-start)" />
-          <h1 style={{ fontSize: '1.18rem', fontWeight: 700 }}>לוח טיפולים משולב</h1>
+          <h1>לוח טיפולים משולב</h1>
           <div style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
             <button className="btn-tactile" style={{ padding: '6px 9px' }} onClick={() => moveMonth(-1)} aria-label="חודש קודם">
               <ChevronRight size={16} />
@@ -113,38 +117,17 @@ export const ScheduleView: React.FC = () => {
             </button>
           </div>
         </div>
-
-        <div className="recessed" style={{ padding: 4, display: 'inline-flex', flexWrap: 'wrap', gap: 4, maxWidth: '100%' }}>
-          {(
-            [
-              { id: 'all', label: 'הכל' },
-              { id: 'internal', label: 'צוות פנימי' },
-              { id: 'external', label: 'גורמי חוץ / תיאום' },
-            ] as const
-          ).map((f) => (
-            <button
-              key={f.id}
-              onClick={() => setFilterType(f.id)}
-              style={{
-                border: 'none',
-                borderRadius: 9,
-                padding: '6px 12px',
-                fontSize: '0.8rem',
-                fontWeight: filterType === f.id ? 700 : 500,
-                cursor: 'pointer',
-                background: filterType === f.id ? 'var(--surface)' : 'transparent',
-                color: filterType === f.id ? 'var(--led-start)' : 'var(--text-secondary)',
-                boxShadow: filterType === f.id ? 'var(--shadow-card-sm)' : 'none',
-              }}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl label="גורם מבצע" value={filterType} onChange={setFilterType}
+          options={[
+            { id: 'all', label: 'הכל' },
+            { id: 'internal', label: 'צוות פנימי' },
+            { id: 'external', label: 'גורמי חוץ / תיאום' },
+          ]}
+        />
       </div>
 
       {/* Calendar Grid */}
-      <div className="card" style={{ padding: 14 }}>
+      <div className="card month-panel">
         <div className="cal-grid" style={{ marginBottom: 8 }}>
           {DAYS_HE.map((d) => (
             <div key={d} style={{ textAlign: 'center', fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)' }}>
@@ -156,6 +139,10 @@ export const ScheduleView: React.FC = () => {
           {cells.map((cell, idx) => {
             const dayTasks = cell.iso ? visibleSchedules.filter((s) => s.next_due_date === cell.iso) : [];
             const isToday = cell.iso === todayIso;
+            const dayIso = cell.iso;
+            const markers = Array.from(new Set(dayTasks.map((task) =>
+              task.next_due_date < todayIso ? 'dot-err' : task.type === 'external' ? 'dot-ext' : 'dot-info'
+            )));
             return (
               <div
                 key={idx}
@@ -165,8 +152,19 @@ export const ScheduleView: React.FC = () => {
                   borderColor: isToday ? 'var(--led-start)' : undefined,
                 }}
               >
+                {dayIso && (
+                  <button type="button" className="month-day" aria-pressed={dayIso === currentDay}
+                    aria-current={isToday ? 'date' : undefined}
+                    aria-label={dayIso + ' · מספר טיפולים ' + dayTasks.length}
+                    onClick={() => setPickedDay(dayIso)}>
+                    {cell.day}
+                    <span aria-hidden="true">
+                      {markers.map((tone) => <span key={tone} className={'dot ' + tone} />)}
+                    </span>
+                  </button>
+                )}
                 {cell.day && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div className="calendar-desktop calendar-number">
                     <span className={isToday ? 'cal-day-today mono' : 'mono'} style={{ fontSize: '0.78rem', fontWeight: 600 }}>
                       {cell.day}
                     </span>
@@ -177,7 +175,7 @@ export const ScheduleView: React.FC = () => {
                     )}
                   </div>
                 )}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div className="calendar-desktop">
                   {dayTasks.map((t) => {
                     const isOverdue = t.next_due_date < todayIso;
                     return (
@@ -208,23 +206,43 @@ export const ScheduleView: React.FC = () => {
             );
           })}
         </div>
+        <div className="month-key">
+          <span><i className="dot dot-info" />פנימי</span>
+          <span><i className="dot dot-ext" />חיצוני</span>
+          <span><i className="dot dot-err" />באיחור</span>
+        </div>
       </div>
 
+      <section className="card day-agenda" aria-label="טיפולים ליום הנבחר">
+        <h2 aria-live="polite">טיפולים ליום <bdi className="mono">{currentDay}</bdi> ({dailyTasks.length})</h2>
+        {dailyTasks.length === 0 && <p>אין טיפולים ליום זה בסינון הנוכחי.</p>}
+        {dailyTasks.map((task) => (
+          <button key={task.sched_id} type="button" onClick={() => openTaskDrawer(task)}>
+            <span>
+              <strong>{task.title}</strong>
+              <span>{getEquipmentById(task.eq_id)?.name || task.eq_id}</span>
+              <small>{task.next_due_date < todayIso ? 'באיחור · ' : ''}{task.type === 'external' ? 'גורם חוץ' : 'צוות פנימי'}</small>
+            </span>
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+        ))}
+      </section>
+
       {/* Full Schedule List Table */}
-      <div className="card" style={{ padding: 16 }}>
+      <div className="card records-panel">
         <h2 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 12 }}>רשימת טיפולים מתוכננים ושיבוץ צוות</h2>
         <div className="data-table-wrap">
-          <table className="data-table">
+          <table className="data-table" aria-label="טיפולים מתוכננים">
             <thead>
               <tr>
-                <th>תאריך יעד</th>
-                <th>טיפול</th>
-                <th>ציוד מקושר</th>
-                <th>סוג</th>
-                <th>תדירות</th>
-                <th>מדיניות</th>
-                <th>אחראי / שיבוץ</th>
-                <th>פעולה</th>
+                <th scope="col">תאריך יעד</th>
+                <th scope="col">טיפול</th>
+                <th scope="col">ציוד מקושר</th>
+                <th scope="col">סוג</th>
+                <th scope="col">תדירות</th>
+                <th scope="col">מדיניות</th>
+                <th scope="col">אחראי / שיבוץ</th>
+                <th scope="col">פעולה</th>
               </tr>
             </thead>
             <tbody>
@@ -236,30 +254,31 @@ export const ScheduleView: React.FC = () => {
                   const policy = s.scheduling_policy ?? 'fixed_calendar';
                   return (
                     <tr key={s.sched_id}>
-                      <td className="mono" style={{ fontWeight: 700, color: isOverdue ? 'var(--status-err)' : undefined }}>
+                      <td data-label="תאריך יעד" className="mono" style={{ fontWeight: 700, color: isOverdue ? 'var(--status-err-text)' : undefined }}>
                         {s.next_due_date}
                       </td>
-                      <td style={{ fontWeight: 600 }}>{s.title}</td>
-                      <td>
+                      <td data-label="טיפול" style={{ fontWeight: 600 }}>{s.title}</td>
+                      <td data-label="ציוד מקושר">
                         <button className="entity-link" onClick={() => openEquipment(s.eq_id)}>
                           {eq?.name || s.eq_id}
                         </button>
                       </td>
-                      <td>
+                      <td data-label="סוג">
                         <span className="pill">
                           <span className={`dot ${s.type === 'external' ? 'dot-ext' : 'dot-info'}`} />
                           {s.type === 'external' ? 'גורם חוץ' : 'פנימי'}
                         </span>
                       </td>
-                      <td>{s.frequency}</td>
-                      <td style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      <td data-label="תדירות">{s.frequency}</td>
+                      <td data-label="מדיניות" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                         {policy === 'floating' ? 'Floating' : 'Fixed Calendar'}
                       </td>
-                      <td>
+                      <td data-label="אחראי / שיבוץ">
                         {canAssign ? (
                           <select
                             className="input-recessed"
                             style={{ width: 115, padding: '5px 8px', fontSize: '0.8rem' }}
+                            aria-label={'שיבוץ עבור ' + s.title}
                             value={s.assigned_to}
                             onChange={(e) => reassignSchedule(s.sched_id, e.target.value)}
                           >
@@ -273,7 +292,7 @@ export const ScheduleView: React.FC = () => {
                           getUserById(s.assigned_to)?.name
                         )}
                       </td>
-                      <td>
+                      <td data-label="פעולה">
                         <button
                           className="btn-tactile"
                           style={{ padding: '6px 10px', fontSize: '0.78rem' }}
@@ -300,15 +319,16 @@ export const ScheduleView: React.FC = () => {
       </div>
 
       {schedules.some((task) => task.eq_id === 'ELV-MAIN' && task.template_id === 'hoists') && (
-        <p className="card-sm no-print" role="alert">
+        <Notice>
           מעליות (ELV-MAIN) משויכות לתבנית מנופים. נדרשת בדיקת מנהל לפני שימוש בטופס.
-        </p>
+        </Notice>
       )}
       {/* Decision 6: Unscheduled Equipment Completion List for Admin Approval (Read-Only) */}
       {unscheduledItems.length > 0 && (
         <div className="card" style={{ padding: 16 }}>
           <button
             type="button"
+            aria-expanded={showUnscheduled}
             onClick={() => setShowUnscheduled((v) => !v)}
             style={{
               width: '100%',
@@ -374,10 +394,11 @@ export const ScheduleView: React.FC = () => {
       {/* Task Detail & Reschedule Drawer */}
       {selectedTask && (
         <div className="overlay" onClick={() => setSelectedTaskId(null)}>
-          <aside className="drawer-panel" style={{ width: 'min(420px, 100vw)' }} onClick={(e) => e.stopPropagation()}>
+          <aside ref={panelRef} role="dialog" aria-modal="true" tabIndex={-1}
+            aria-label="פרטי טיפול והזזת מועד" className="drawer-panel task-drawer" style={{ width: 'min(420px, 100vw)' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ padding: '16px 18px', background: 'var(--surface)', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ fontWeight: 700 }}>פרטי טיפול והזזת מועד</h3>
-              <button className="btn-tactile" onClick={() => setSelectedTaskId(null)}>
+              <button className="btn-tactile" aria-label="סגור" onClick={() => setSelectedTaskId(null)}>
                 <X size={17} />
               </button>
             </div>
@@ -408,7 +429,7 @@ export const ScheduleView: React.FC = () => {
                 <input
                   type="date"
                   className="input-recessed mono"
-                  value={selectedTask.next_due_date}
+                  aria-label="שינוי תאריך יעד" value={selectedTask.next_due_date}
                   min={todayIso}
                   disabled={!canReschedule || selectedTask.next_due_date < todayIso}
                   title={
@@ -429,7 +450,7 @@ export const ScheduleView: React.FC = () => {
                   }}
                 />
                 {selectedTask.next_due_date < todayIso && (
-                  <div style={{ fontSize: '0.76rem', color: 'var(--status-err)', marginTop: 5, fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--status-err-text)', marginTop: 5, fontWeight: 600 }}>
                     ביקורת בחריגה נעולה — לא ניתן לדחות תאריך עד חתימה ותיוק בארכיון.
                   </div>
                 )}
@@ -442,7 +463,7 @@ export const ScheduleView: React.FC = () => {
                 <select
                   className="input-recessed"
                   disabled={!canReschedule}
-                  value={selectedTask.scheduling_policy ?? 'fixed_calendar'}
+                  aria-label="מדיניות תזמון מחזורית" value={selectedTask.scheduling_policy ?? 'fixed_calendar'}
                   onChange={(e) => {
                     setDrawerError('');
                     const res = setSchedulePolicy(
@@ -464,7 +485,7 @@ export const ScheduleView: React.FC = () => {
                 {canAssign ? (
                   <select
                     className="input-recessed"
-                    value={selectedTask.assigned_to}
+                    aria-label="שיבוץ טכנאי מבצע" value={selectedTask.assigned_to}
                     onChange={(e) => {
                       setDrawerError('');
                       const res = reassignSchedule(selectedTask.sched_id, e.target.value);
@@ -485,7 +506,7 @@ export const ScheduleView: React.FC = () => {
               </div>
 
               {drawerError && (
-                <div style={{ fontSize: '0.78rem', color: 'var(--status-err)', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--status-err-text)', fontWeight: 600 }}>
                   {drawerError}
                 </div>
               )}

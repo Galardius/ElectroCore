@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, Archive, ClipboardCheck, FileCheck2, Search } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { useDialogPanel } from '../components/useDialogPanel';
+import { AlertCircle, Archive, ClipboardCheck, FileCheck2 } from 'lucide-react';
+import { EmptyState, SearchField, SegmentedControl, ViewHeader } from '../components/ViewControls';
 import { getRecordResult, resolveEquipmentCandidatesForTemplate } from '../domain/inspectionRules';
 import { useMechanix } from '../store/MechanixContext';
 import type { InspectionRecord } from '../types/domain';
@@ -22,19 +24,10 @@ export const InspectionsView: React.FC = () => {
   const [yearFilter, setYearFilter] = useState<string>('all');
   const [techFilter, setTechFilter] = useState<string>('all');
   const [viewingRec, setViewingRec] = useState<InspectionRecord | null>(null);
-  const archiveModalRef = useRef<HTMLDivElement | null>(null);
   const [selectedEqByTemplate, setSelectedEqByTemplate] = useState<Record<string, string>>({});
   const [selectedSchedByTemplate, setSelectedSchedByTemplate] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    if (!viewingRec) return;
-    archiveModalRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setViewingRec(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [viewingRec]);
+  const archiveModalRef = useDialogPanel<HTMLDivElement>(Boolean(viewingRec), () => setViewingRec(null));
 
   const years = useMemo(() => {
     const s = new Set(records.map((r) => r.performed_at.slice(0, 4)));
@@ -64,117 +57,70 @@ export const InspectionsView: React.FC = () => {
   }, [records, search, yearFilter, techFilter, getEquipmentById]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="view-stack">
       {/* Header & Switcher */}
-      <div className="card" style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: '1.16rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <FileCheck2 size={20} color="var(--led-start)" />
-            טפסי ביקורת וארכיון חתום
-          </h1>
-          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            חיפוש היסטורי מלא לפי מכונה, שנה וטכנאי מבצע (לדוגמה: ביקורת במטבח מ-2024)
-          </div>
-        </div>
-
-        <div className="recessed" style={{ padding: 4, display: 'inline-flex', gap: 4 }}>
-          <button
-            onClick={() => setTab('archive')}
-            style={{
-              border: 'none',
-              borderRadius: 9,
-              padding: '7px 14px',
-              fontSize: '0.82rem',
-              fontWeight: tab === 'archive' ? 700 : 500,
-              cursor: 'pointer',
-              background: tab === 'archive' ? 'linear-gradient(135deg, var(--led-start), var(--led-end))' : 'transparent',
-              color: tab === 'archive' ? '#fff' : 'var(--text-secondary)',
-            }}
-          >
-            ארכיון חתום ({records.length})
-          </button>
-          <button
-            onClick={() => setTab('forms')}
-            style={{
-              border: 'none',
-              borderRadius: 9,
-              padding: '7px 14px',
-              fontSize: '0.82rem',
-              fontWeight: tab === 'forms' ? 700 : 500,
-              cursor: 'pointer',
-              background: tab === 'forms' ? 'linear-gradient(135deg, var(--led-start), var(--led-end))' : 'transparent',
-              color: tab === 'forms' ? '#fff' : 'var(--text-secondary)',
-            }}
-          >
-            טפסים לביצוע ({templates.length})
-          </button>
-        </div>
-      </div>
-
+      <ViewHeader icon={FileCheck2}
+        title="טפסי ביקורת וארכיון חתום"
+        description="טפסים לביצוע וחיפוש בארכיון לפי ציוד, שנה וטכנאי"
+      >
+        <SegmentedControl label="תצוגת ביקורות" value={tab} onChange={setTab}
+          options={[
+            { id: 'archive', label: 'ארכיון חתום (' + records.length + ')' },
+            { id: 'forms', label: 'טפסים לביצוע (' + templates.length + ')' },
+          ]}
+        />
+      </ViewHeader>
       {tab === 'archive' ? (
         <>
           {/* Archive Filters */}
-          <div className="card" style={{ padding: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ position: 'relative', flex: 1, minWidth: 210 }}>
-              <Search size={16} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-              <input
-                className="input-recessed"
-                style={{ paddingRight: 36 }}
-                placeholder="חפש בארכיון: מטבח, אוטוקלב 11, מס׳ תיוק..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+          <div className="card records-panel">
+            <div className="filter-bar">
+              <SearchField label="חיפוש בארכיון" placeholder="חפש בארכיון: מטבח, אוטוקלב 11, מס׳ תיוק..."
+                value={search} onChange={setSearch} />
+              <select className="input-recessed" style={{ width: 130 }} aria-label="שנת ביקורת" value={yearFilter} onChange={(e) => setYearFilter(e.target.value)}>
+                <option value="all">כל השנים</option>
+                {years.map((y) => (
+                  <option key={y} value={y}>
+                    שנת {y}
+                  </option>
+                ))}
+              </select>
+              <select className="input-recessed" style={{ width: 150 }} aria-label="טכנאי מבצע" value={techFilter} onChange={(e) => setTechFilter(e.target.value)}>
+                <option value="all">כל הטכנאים</option>
+                {users.map((u) => (
+                  <option key={u.user_id} value={u.user_id}>
+                    {u.name}
+                  </option>
+                ))}
+              </select>
             </div>
-            <select className="input-recessed" style={{ width: 130 }} value={yearFilter} onChange={(e) => setYearFilter(e.target.value)}>
-              <option value="all">כל השנים</option>
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  שנת {y}
-                </option>
-              ))}
-            </select>
-            <select className="input-recessed" style={{ width: 150 }} value={techFilter} onChange={(e) => setTechFilter(e.target.value)}>
-              <option value="all">כל הטכנאים</option>
-              {users.map((u) => (
-                <option key={u.user_id} value={u.user_id}>
-                  {u.name}
-                </option>
-              ))}
-            </select>
-          </div>
 
-          {/* Archive Table */}
-          <div className="card" style={{ padding: 14 }}>
+            {/* Archive Table */}
             <div className="data-table-wrap">
-              <table className="data-table">
+              <table className="data-table" aria-label="ארכיון ביקורות">
                 <thead>
                   <tr>
-                    <th>מס׳ ארכיון</th>
-                    <th>תאריך ביצוע</th>
-                    <th>שם הביקורת</th>
-                    <th>ציוד מקושר</th>
-                    <th>בוצע ע״י</th>
-                    <th>תוצאת ביקורת</th>
-                    <th>סטטוס חתימה</th>
-                    <th>צפייה</th>
+                    <th scope="col">מס׳ ארכיון</th>
+                    <th scope="col">תאריך ביצוע</th>
+                    <th scope="col">שם הביקורת</th>
+                    <th scope="col">ציוד מקושר</th>
+                    <th scope="col">בוצע ע״י</th>
+                    <th scope="col">תוצאת ביקורת</th>
+                    <th scope="col">סטטוס חתימה</th>
+                    <th scope="col">צפייה</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredRecords.length === 0 ? (
                     <tr>
-                      <td colSpan={8} style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
-                        <div style={{ marginBottom: 8 }}>לא נמצאו ביקורות בארכיון התואמות לסינון הנוכחי.</div>
-                        <button
-                          type="button"
-                          className="btn-tactile"
-                          onClick={() => {
-                            setSearch('');
-                            setYearFilter('all');
-                            setTechFilter('all');
-                          }}
-                        >
-                          נקה סינון
-                        </button>
+                      <td colSpan={8}>
+                        <EmptyState inTable onReset={() => {
+                          setSearch('');
+                          setYearFilter('all');
+                          setTechFilter('all');
+                        }}>
+                          לא נמצאו ביקורות בארכיון התואמות לסינון הנוכחי.
+                        </EmptyState>
                       </td>
                     </tr>
                   ) : filteredRecords.map((rec) => {
@@ -184,30 +130,30 @@ export const InspectionsView: React.FC = () => {
                     const hasIssues = recResult === 'passed_with_issues';
                     return (
                       <tr key={rec.insp_id}>
-                        <td className="mono" style={{ fontWeight: 700, color: 'var(--led-start)' }}>
+                        <td data-label="מס׳ ארכיון" className="mono" style={{ fontWeight: 700, color: 'var(--led-text)' }}>
                           {rec.archive_ref}
                         </td>
-                        <td className="mono">{rec.performed_at}</td>
-                        <td style={{ fontWeight: 600 }}>{rec.title}</td>
-                        <td>
+                        <td data-label="תאריך ביצוע" className="mono">{rec.performed_at}</td>
+                        <td data-label="שם הביקורת" style={{ fontWeight: 600 }}>{rec.title}</td>
+                        <td data-label="ציוד מקושר">
                           <button className="entity-link" onClick={() => openEquipment(rec.eq_id)}>
                             {eq?.name || rec.eq_id}
                           </button>
                         </td>
-                        <td>{tech?.name || rec.performed_by}</td>
-                        <td>
-                          <span className="pill">
+                        <td data-label="בוצע ע״י">{tech?.name || rec.performed_by}</td>
+                        <td data-label="תוצאת ביקורת">
+                          <span className="pill" data-tone={hasIssues ? 'err' : 'ok'}>
                             <span className={`dot ${hasIssues ? 'dot-err' : 'dot-ok'}`} />
                             {hasIssues ? 'בוצעה עם ליקויים' : 'תקין'}
                           </span>
                         </td>
-                        <td>
-                          <span className="pill">
+                        <td data-label="סטטוס חתימה">
+                          <span className="pill" data-tone="info">
                             <span className="dot dot-info" />
                             חתום ומתויק
                           </span>
                         </td>
-                        <td>
+                        <td data-label="צפייה">
                           <button className="btn-tactile" style={{ padding: '5px 10px', fontSize: '0.78rem' }} onClick={() => setViewingRec(rec)}>
                             <Archive size={13} />
                             פתח תיק
@@ -245,7 +191,7 @@ export const InspectionsView: React.FC = () => {
             const canStart = Boolean(chosenEq);
 
             return (
-              <div key={tpl.template_id} className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
+              <div key={tpl.template_id} className="card template-entry">
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                     <span className="pill">
@@ -265,7 +211,7 @@ export const InspectionsView: React.FC = () => {
                         marginTop: 8,
                         padding: '8px 10px',
                         fontSize: '0.78rem',
-                        color: 'var(--status-err)',
+                        color: 'var(--status-err-text)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: 6,
@@ -386,7 +332,7 @@ export const InspectionsView: React.FC = () => {
             </div>
             <div style={{ padding: '16px 20px', background: 'var(--surface)', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <div>
-                <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--led-start)', fontWeight: 700 }}>
+                <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--led-text)', fontWeight: 700 }}>
                   {viewingRec.archive_ref}
                 </div>
                 <h3 style={{ fontWeight: 700, fontSize: '1.05rem' }}>{viewingRec.title}</h3>

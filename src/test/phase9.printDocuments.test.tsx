@@ -20,6 +20,17 @@ describe('Phase 9 — Print & Documents (A4 Inspection Forms)', () => {
     expect(printableModal?.querySelectorAll('.print-keep-together').length).toBeGreaterThan(1);
   });
 
+  it('prints the full findings and issue note outside scrolling inputs', () => {
+    const { container } = render(<App />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'התחל ביקורת' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'ליקוי' })[0]);
+    const note = 'שורה ארוכה '.repeat(50) + 'סיום';
+    fireEvent.change(screen.getByLabelText(/^פירוט ליקוי/), { target: { value: note } });
+    fireEvent.change(screen.getByLabelText('הערות טכנאי וממצאים'), { target: { value: 'א\nב' } });
+    expect(Array.from(container.querySelectorAll('.print-only.print-note'), el => el.textContent))
+      .toEqual([note, 'א\nב']);
+  });
+
   it('adds A4 print action and printable-modal-root to archived inspection record modal', () => {
     const { container } = render(<App />);
 

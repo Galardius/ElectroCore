@@ -12,15 +12,15 @@ export const RadialGauge: React.FC<RadialGaugeProps> = ({ percent, size = 64, la
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const offset = c - (clamped / 100) * c;
-  const gradId = `led-grad-${size}-${clamped}`;
+  const gradId = React.useId();
 
   return (
-    <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+    <span style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
+      <svg aria-hidden="true" width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <defs>
           <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#007FFF" />
-            <stop offset="100%" stopColor="#1CC8FF" />
+            <stop offset="0%" stopColor="var(--led-start)" />
+            <stop offset="100%" stopColor="var(--led-end)" />
           </linearGradient>
         </defs>
         <circle
@@ -43,10 +43,10 @@ export const RadialGauge: React.FC<RadialGaugeProps> = ({ percent, size = 64, la
           strokeDasharray={c}
           strokeDashoffset={offset}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          style={{ filter: 'drop-shadow(0 0 6px rgba(28, 200, 255, 0.45))', transition: 'stroke-dashoffset 0.4s ease' }}
+          style={{ filter: 'drop-shadow(0 0 6px rgba(28, 200, 255, 0.45))', transition: 'stroke-dashoffset var(--duration-slow) var(--ease-standard)' }}
         />
       </svg>
-      <div
+      <span
         className="mono"
         style={{
           position: 'absolute',
@@ -61,7 +61,7 @@ export const RadialGauge: React.FC<RadialGaugeProps> = ({ percent, size = 64, la
       >
         <span>{clamped}%</span>
         {label && <span style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>{label}</span>}
-      </div>
-    </div>
+      </span>
+    </span>
   );
 };

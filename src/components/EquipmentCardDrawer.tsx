@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
+import { useDialogPanel } from './useDialogPanel';
 import {
   AlertTriangle,
   Building2,
@@ -51,24 +52,13 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
     setActiveView,
   } = useMechanix();
 
-  const panelRef = useRef<HTMLElement | null>(null);
   const [tab, setTab] = useState<TabKey>('specs');
   const [rtsReason, setRtsReason] = useState('');
   const [rtsError, setRtsError] = useState('');
   const [caNotesById, setCaNotesById] = useState<Record<string, string>>({});
   const [caError, setCaError] = useState('');
 
-  useEffect(() => {
-    panelRef.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeEquipment();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [closeEquipment]);
+  const panelRef = useDialogPanel<HTMLElement>(true, closeEquipment);
 
   const dept = getDepartmentById(eq.dept_id);
   const linkedVendors = eq.vendor_ids.map((id) => getVendorById(id)).filter(Boolean);
@@ -137,7 +127,7 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
     <div className="overlay" onClick={closeEquipment}>
       <aside
         ref={panelRef}
-        className="drawer-panel"
+        className="drawer-panel equipment-drawer"
         role="dialog"
         aria-modal="true"
         aria-label={`כרטיס ציוד: ${eq.name}`}
@@ -158,7 +148,7 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-              <span className="pill mono" style={{ fontWeight: 700, color: 'var(--led-start)' }}>
+              <span className="pill mono" style={{ fontWeight: 700, color: 'var(--led-text)' }}>
                 {eq.eq_id}
               </span>
               {eq.serial && (
@@ -198,6 +188,7 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
               {(['maintenance', 'down'] as EquipmentStatus[]).map((st) => (
                 <button
                   key={st}
+                  aria-pressed={eq.status === st}
                   onClick={() => handleStatusChange(st)}
                   disabled={!canSetEquipmentDownOrMaintenance(currentUser.role)}
                   className="pill"
@@ -255,12 +246,12 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
           )}
 
           {rtsError && (
-            <div style={{ fontSize: '0.78rem', color: 'var(--status-err)', fontWeight: 600 }}>{rtsError}</div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--status-err-text)', fontWeight: 600 }}>{rtsError}</div>
           )}
         </div>
 
         {/* Tabs */}
-        <div
+        <div className="equipment-tabs"
           style={{
             display: 'flex',
             gap: 4,
@@ -279,6 +270,7 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
           ].map((t) => (
             <button
               key={t.id}
+              aria-pressed={tab === t.id}
               className={`nav-tab ${tab === t.id ? 'active' : ''}`}
               onClick={() => setTab(t.id as TabKey)}
             >
@@ -288,11 +280,11 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
         </div>
 
         {/* Content */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="equipment-details" style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
           {/* Open Corrective Actions Banner inside Drawer */}
           {openCorrectiveActions.length > 0 && (
             <div className="card-sm" style={{ padding: 13, borderRight: '4px solid var(--status-err)' }}>
-              <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--status-err)', marginBottom: 8 }}>
+              <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--status-err-text)', marginBottom: 8 }}>
                 משימות טיפול מתקן פתוחות ({openCorrectiveActions.length})
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -331,7 +323,7 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
                   </div>
                 ))}
                 {caError && (
-                  <div style={{ fontSize: '0.76rem', color: 'var(--status-err)', fontWeight: 600 }}>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--status-err-text)', fontWeight: 600 }}>
                     {caError}
                   </div>
                 )}

@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
+import { useDialogPanel } from './useDialogPanel';
 import { CheckCircle2, ClipboardCheck, Eraser, Printer, X } from 'lucide-react';
 import { validateInspectionSubmission } from '../domain/inspectionRules';
 import { canPerformInspection, canSelectOtherPerformer } from '../domain/permissions';
@@ -28,7 +29,6 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
     signAndArchiveInspection,
   } = useMechanix();
 
-  const panelRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
 
@@ -63,19 +63,7 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
     closeInspection();
   }, [isDirty, closeInspection]);
 
-  useEffect(() => {
-    panelRef.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        requestClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [requestClose]);
+  const panelRef = useDialogPanel<HTMLDivElement>(true, requestClose);
 
   const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -169,7 +157,7 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
     <div className="overlay-center printable-modal-root" onClick={requestClose}>
       <div
         ref={panelRef}
-        className="modal-panel"
+        className="modal-panel inspection-panel"
         role="dialog"
         aria-modal="true"
         aria-label={`טופס ביקורת: ${session.title}`}
@@ -238,7 +226,7 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
             {canPickOther ? (
               <select
                 className="input-recessed"
-                style={{ width: 220 }}
+                aria-label="טכנאי מבצע" style={{ width: 220 }}
                 value={performedBy}
                 onChange={(e) => setPerformedBy(e.target.value)}
               >
@@ -291,12 +279,12 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
                         </span>
                         {ans.item}
                         {isMandatory && (
-                          <span style={{ color: 'var(--status-err)', fontSize: '0.74rem', fontWeight: 700, marginRight: 6 }}>
+                          <span style={{ color: 'var(--status-err-text)', fontSize: '0.74rem', fontWeight: 700, marginRight: 6 }}>
                             (חובה)
                           </span>
                         )}
                       </div>
-                      <div style={{ display: 'flex', gap: 6 }}>
+                      <div className="answer-options" role="group" aria-label={ans.item}>
                         {(
                           [
                             { k: 'ok', label: 'תקין', dot: 'dot-ok' },
@@ -306,6 +294,7 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
                         ).map((opt) => (
                           <button
                             key={opt.k}
+                            aria-pressed={ans.status === opt.k}
                             type="button"
                             onClick={() => setItemStatus(idx, opt.k)}
                             className="pill"
@@ -322,17 +311,21 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
                       </div>
                     </div>
                     {showItemNote && (
-                      <input
-                        className="input-recessed"
-                        style={{ fontSize: '0.78rem', padding: '5px 9px' }}
-                        placeholder={
-                          ans.status === 'issue'
-                            ? 'פירוט הליקוי (אופציונלי — יצורף למשימת הטיפול המתקן)...'
-                            : 'נימוק לסימון לא רלוונטי (חובה לפי תבנית)...'
-                        }
-                        value={ans.note || ''}
-                        onChange={(e) => setItemNote(idx, e.target.value)}
-                      />
+                      <>
+                        <input
+                          className="input-recessed no-print"
+                          style={{ fontSize: '0.78rem', padding: '5px 9px' }}
+                          placeholder={
+                            ans.status === 'issue'
+                              ? 'פירוט הליקוי (אופציונלי — יצורף למשימת הטיפול המתקן)...'
+                              : 'נימוק לסימון לא רלוונטי (חובה לפי תבנית)...'
+                          }
+                          aria-label={(ans.status === 'issue' ? 'פירוט ליקוי' : 'נימוק לא רלוונטי') + ' — ' + ans.item}
+                          value={ans.note || ''}
+                          onChange={(e) => setItemNote(idx, e.target.value)}
+                        />
+                        <div className="print-only print-note">{ans.note || '____________________'}</div>
+                      </>
                     )}
                   </div>
                 );
@@ -346,17 +339,19 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
               הערות טכנאי / ממצאים / חלקים שהוחלפו:
             </label>
             <textarea
-              className="input-recessed"
+              className="input-recessed no-print"
+              aria-label="הערות טכנאי וממצאים"
               rows={2}
               placeholder="לדוגמה: בוצע ניקוי מסננים והחלפת אטם, לחץ קיטור תקין..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
+            <div className="print-only print-note">{notes}</div>
           </div>
 
           {/* Digital Signature Pad */}
           <div className="card-sm print-keep-together" style={{ padding: 14 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <div className="signature-heading">
               <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>חתימה דיגיטלית לאישור ותיוק בארכיון</span>
               <button type="button" className="btn-tactile no-print" onClick={clearSignature} style={{ padding: '5px 10px', fontSize: '0.78rem' }}>
                 <Eraser size={14} />
@@ -366,6 +361,8 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
             <div className="recessed" style={{ padding: 6, overflow: 'hidden' }}>
               <canvas
                 ref={canvasRef}
+                aria-label="משטח חתימה"
+                onPointerCancel={handlePointerUp}
                 width={640}
                 height={130}
                 onPointerDown={handlePointerDown}
@@ -385,7 +382,7 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
               חתום בעכבר או באצבע בתוך המסגרת. במקרה של ליקוי תיפתח משימת טיפול מתקן נפרדת; החזרת ציוד מושבת או בטיפול לכשירות מתבצעת בנפרד בכרטיס הציוד.
             </div>
             {errorMsg && (
-              <div style={{ color: 'var(--status-err)', fontSize: '0.82rem', fontWeight: 600, marginTop: 6 }}>
+              <div style={{ color: 'var(--status-err-text)', fontSize: '0.82rem', fontWeight: 600, marginTop: 6 }}>
                 {errorMsg}
               </div>
             )}
@@ -394,7 +391,7 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
 
         {/* Footer */}
         <div
-          className="no-print"
+          className="no-print inspection-footer"
           style={{
             padding: '14px 20px',
             background: 'var(--surface)',

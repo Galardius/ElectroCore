@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
+import { useDialogPanel } from './useDialogPanel';
 import { AlertTriangle, Bell, ClipboardCheck, Lock, ShieldAlert, X } from 'lucide-react';
 import { useMechanix } from '../store/MechanixContext';
 
@@ -19,17 +20,8 @@ export const NotificationBellDrawer: React.FC = () => {
     setActiveView,
   } = useMechanix();
 
-  const panelRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!bellOpen) return;
-    panelRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setBellOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [bellOpen, setBellOpen]);
+  const panelRef = useDialogPanel<HTMLElement>(bellOpen, () => setBellOpen(false));
 
   if (!bellOpen) return null;
 
@@ -92,7 +84,7 @@ export const NotificationBellDrawer: React.FC = () => {
                   alignItems: 'center',
                   gap: 7,
                   fontWeight: 700,
-                  color: 'var(--status-err)',
+                  color: 'var(--status-err-text)',
                   marginBottom: 10,
                   fontSize: '0.9rem',
                 }}
@@ -141,7 +133,7 @@ export const NotificationBellDrawer: React.FC = () => {
                 alignItems: 'center',
                 gap: 7,
                 fontWeight: 700,
-                color: 'var(--status-err)',
+                color: 'var(--status-err-text)',
                 marginBottom: 10,
                 fontSize: '0.9rem',
               }}
@@ -151,7 +143,7 @@ export const NotificationBellDrawer: React.FC = () => {
             </div>
 
             {overdueAlerts.length === 0 ? (
-              <div className="recessed" style={{ padding: 14, fontSize: '0.84rem', color: 'var(--status-ok)' }}>
+              <div className="recessed" style={{ padding: 14, fontSize: '0.84rem', color: 'var(--status-ok-text)' }}>
                 אין חריגות פתוחות! כל הביקורות החתומות מעודכנות בארכיון.
               </div>
             ) : (
@@ -166,7 +158,7 @@ export const NotificationBellDrawer: React.FC = () => {
                       style={{ padding: 14, borderRight: '4px solid var(--status-err)' }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-                        <span className="pill" style={{ color: 'var(--status-err)', fontWeight: 700 }}>
+                        <span className="pill" style={{ color: 'var(--status-err-text)', fontWeight: 700 }}>
                           <Lock size={11} />
                           חריגה של <span className="mono">{Math.abs(al.days_delta)}</span> ימים
                         </span>
@@ -259,7 +251,7 @@ export const NotificationBellDrawer: React.FC = () => {
                   alignItems: 'center',
                   gap: 7,
                   fontWeight: 700,
-                  color: 'var(--status-warn)',
+                  color: 'var(--status-warn-text)',
                   marginBottom: 10,
                   fontSize: '0.9rem',
                 }}
@@ -272,7 +264,7 @@ export const NotificationBellDrawer: React.FC = () => {
                   <div key={al.alert_id} className="card-sm" style={{ padding: 11 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
                       <span style={{ fontWeight: 600, fontSize: '0.84rem' }}>{al.title}</span>
-                      <span className="mono" style={{ fontSize: '0.74rem', color: al.severity === 'vendor_expired' ? 'var(--status-err)' : 'var(--status-warn)' }}>
+                      <span className="mono" style={{ fontSize: '0.74rem', color: al.severity === 'vendor_expired' ? 'var(--status-err-text)' : 'var(--status-warn-text)' }}>
                         {al.due_date}
                       </span>
                     </div>
