@@ -60,8 +60,7 @@ export const InspectionsView: React.FC = () => {
     <div className="view-stack">
       {/* Header & Switcher */}
       <ViewHeader icon={FileCheck2}
-        title="טפסי ביקורת וארכיון חתום"
-        description="טפסים לביצוע וחיפוש בארכיון לפי ציוד, שנה וטכנאי"
+        title="ביקורות וארכיון"
       >
         <SegmentedControl label="תצוגת ביקורות" value={tab} onChange={setTab}
           options={[
@@ -75,7 +74,7 @@ export const InspectionsView: React.FC = () => {
           {/* Archive Filters */}
           <div className="card records-panel">
             <div className="filter-bar">
-              <SearchField label="חיפוש בארכיון" placeholder="חפש בארכיון: מטבח, אוטוקלב 11, מס׳ תיוק..."
+              <SearchField label="חיפוש בארכיון" placeholder="שם, ציוד או מס׳ תיוק"
                 value={search} onChange={setSearch} />
               <select className="input-recessed" style={{ width: 130 }} aria-label="שנת ביקורת" value={yearFilter} onChange={(e) => setYearFilter(e.target.value)}>
                 <option value="all">כל השנים</option>
@@ -226,8 +225,8 @@ export const InspectionsView: React.FC = () => {
                     </div>
                   ) : (
                     <div style={{ marginTop: 8 }}>
-                      <label style={{ display: 'block', fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: 4 }}>
-                        בחר ציוד לביקורת ({candidates.length} התאמות):
+                      <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 4 }}>
+                        ציוד ({candidates.length}):
                       </label>
                       <select
                         className="input-recessed"
@@ -257,7 +256,7 @@ export const InspectionsView: React.FC = () => {
                   {chosenEq && matchingSchedules.length > 0 && (
                     <div style={{ marginTop: 8 }}>
                       <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 4 }}>
-                        קישור למשימה מתוזמנת (אופציונלי):
+                        קישור למשימה (אופציונלי):
                       </label>
                       <select
                         className="input-recessed"
@@ -270,7 +269,7 @@ export const InspectionsView: React.FC = () => {
                           }))
                         }
                       >
-                        <option value="">ביקורת יזומה (ללא קישור למשימה)</option>
+                        <option value="">ללא קישור (יזומה)</option>
                         {matchingSchedules.map((s) => (
                           <option key={s.sched_id} value={s.sched_id}>
                             מתוזמנת: {s.title} ({s.next_due_date})
@@ -397,15 +396,10 @@ export const InspectionsView: React.FC = () => {
                   <strong>הערות:</strong> {viewingRec.notes}
                 </div>
               )}
-              {viewingRec.signature_data_url ? (
+              {viewingRec.signature_data_url && (
                 <div className="card-sm" style={{ padding: 12 }}>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 6 }}>חתימה דיגיטלית שמורה:</div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 6 }}>חתימה דיגיטלית</div>
                   <img src={viewingRec.signature_data_url} alt="חתימה דיגיטלית" style={{ maxHeight: 90, background: '#fff', borderRadius: 8, padding: 4 }} />
-                </div>
-              ) : (
-                <div className="pill" style={{ alignSelf: 'flex-start' }}>
-                  <span className="dot dot-info" />
-                  חתום ומתויק בארכיון ההיסטורי
                 </div>
               )}
             </div>

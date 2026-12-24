@@ -8,7 +8,7 @@ describe('Phase 5 — Architecture Cleanup & Admin Review List', () => {
     fireEvent.click(screen.getByRole('button', { name: /לוח טיפולים/i }));
 
     const toggleBtn = screen.getByRole('button', {
-      name: /רשימת השלמות תזמון לאישור מנהל מערכת \(2 פריטי ציוד\)/i,
+      name: /השלמות תזמון לאישור מנהל \(2\)/i,
     });
     expect(toggleBtn).toBeInTheDocument();
 
@@ -22,7 +22,7 @@ describe('Phase 5 — Architecture Cleanup & Admin Review List', () => {
     const nav = screen.getAllByRole('navigation')[0];
     fireEvent.click(within(nav).getByRole('button', { name: 'אלפון מחלקות' }));
 
-    const input = screen.getByPlaceholderText(/חפש מחלקה/i);
+    const input = screen.getByPlaceholderText(/מחלקה, אחות אחראית/i);
     fireEvent.change(input, { target: { value: 'ZZZ-NO-DEPT' } });
     expect(screen.getByText(/לא נמצאו מחלקות התואמות לחיפוש/i)).toBeInTheDocument();
 

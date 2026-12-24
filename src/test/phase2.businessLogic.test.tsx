@@ -168,8 +168,8 @@ describe('Phase 2 — Integrated UI Workflows', () => {
     expect(confirmSpy).not.toHaveBeenCalled();
 
     // Verify open Corrective Action alert appears in Notification Bell
-    fireEvent.click(screen.getByTitle('פעמון התראות וסגירת מעגל'));
-    expect(screen.getByText(/ליקויים פתוחים — טיפול מתקן \(1\)/)).toBeInTheDocument();
+    fireEvent.click(screen.getByTitle('התראות'));
+    expect(screen.getByText(/ליקויים פתוחים \(1\)/)).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('סגור'));
 
     // Verify Archive separates 'בוצעה עם ליקויים' from 'חתום ומתויק'
@@ -194,7 +194,7 @@ describe('Phase 2 — Integrated UI Workflows', () => {
     const nav = screen.getAllByRole('navigation')[0];
     fireEvent.click(within(nav).getByRole('button', { name: 'ספקים ורגולציה' }));
 
-    fireEvent.click(screen.getAllByRole('button', { name: /הוסף אישור שנתי/i })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /הוסף אישור/i })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'שמור' }));
 
     expect(screen.getByText(/\(ממתין לאימות\)/)).toBeInTheDocument();
@@ -206,7 +206,7 @@ describe('Phase 2 — Integrated UI Workflows', () => {
     render(<App />);
 
     // Switch to technician (Adir)
-    const userSelect = screen.getByTitle('החלף משתמש פעיל (מנהל מערכת / מנהל תחום / טכנאי)');
+    const userSelect = screen.getByTitle('החלף משתמש פעיל');
     fireEvent.change(userSelect, { target: { value: 'u-adir' } });
 
     const nav = screen.getAllByRole('navigation')[0];

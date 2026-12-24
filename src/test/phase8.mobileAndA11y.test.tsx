@@ -39,13 +39,13 @@ describe('Phase 8 — Mobile Navigation, Responsive & Accessibility', () => {
 
     // NotificationBellDrawer dialog semantics
     fireEvent.click(screen.getByRole('button', { name: /פעמון התראות/ }));
-    const bellDialog = screen.getByRole('dialog', { name: 'מרכז התראות וסגירת מעגל' });
+    const bellDialog = screen.getByRole('dialog', { name: 'התראות' });
     expect(bellDialog).toHaveAttribute('aria-modal', 'true');
     fireEvent.keyDown(window, { key: 'Escape' });
 
     // QrScannerModal dialog semantics
     fireEvent.click(within(mobileNav).getByRole('button', { name: 'איתור מהיר לפי QR או ברקוד' }));
-    const qrDialog = screen.getByRole('dialog', { name: /איתור מהיר בשטח/ });
+    const qrDialog = screen.getByRole('dialog', { name: /איתור ציוד/ });
     expect(qrDialog).toHaveAttribute('aria-modal', 'true');
     fireEvent.keyDown(window, { key: 'Escape' });
   });
@@ -55,7 +55,7 @@ describe('Phase 8 — Mobile Navigation, Responsive & Accessibility', () => {
 
     // NotificationBellDrawer receives focus on open
     fireEvent.click(screen.getByRole('button', { name: /פעמון התראות/ }));
-    const bellDialog = screen.getByRole('dialog', { name: 'מרכז התראות וסגירת מעגל' });
+    const bellDialog = screen.getByRole('dialog', { name: 'התראות' });
     expect(bellDialog.contains(document.activeElement)).toBe(true);
     fireEvent.keyDown(window, { key: 'Escape' });
 

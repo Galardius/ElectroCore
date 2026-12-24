@@ -11,7 +11,7 @@ it('combines equipment filters and resets a non-empty result without opening a r
   fireEvent.click(statuses.getByRole('button', { name: 'בטיפול' }));
   const search = screen.getByLabelText('חיפוש ציוד');
   fireEvent.change(search, { target: { value: 'ac-13' } });
-  expect(screen.getByRole('status')).toHaveTextContent(/^1 מתוך /);
+  expect(screen.getByRole('status')).toHaveTextContent(/^1\//);
   expect(screen.getByRole('button', { name: 'כרטיס AC-13' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'נקה סינון' }));
   expect(search).toHaveValue('');

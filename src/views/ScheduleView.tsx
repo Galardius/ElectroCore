@@ -120,8 +120,8 @@ export const ScheduleView: React.FC = () => {
         <SegmentedControl label="גורם מבצע" value={filterType} onChange={setFilterType}
           options={[
             { id: 'all', label: 'הכל' },
-            { id: 'internal', label: 'צוות פנימי' },
-            { id: 'external', label: 'גורמי חוץ / תיאום' },
+            { id: 'internal', label: 'פנימי' },
+            { id: 'external', label: 'גורם חוץ' },
           ]}
         />
       </div>
@@ -168,7 +168,7 @@ export const ScheduleView: React.FC = () => {
                     <span className={isToday ? 'cal-day-today mono' : 'mono'} style={{ fontSize: '0.78rem', fontWeight: 600 }}>
                       {cell.day}
                     </span>
-                    {dayTasks.length > 0 && (
+                    {dayTasks.length > 1 && (
                       <span className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
                         {dayTasks.length}
                       </span>
@@ -230,7 +230,7 @@ export const ScheduleView: React.FC = () => {
 
       {/* Full Schedule List Table */}
       <div className="card records-panel">
-        <h2 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 12 }}>רשימת טיפולים מתוכננים ושיבוץ צוות</h2>
+        <h2 style={{ fontSize: '0.96rem', fontWeight: 700, marginBottom: 10 }}>טיפולים מתוכננים</h2>
         <div className="data-table-wrap">
           <table className="data-table" aria-label="טיפולים מתוכננים">
             <thead>
@@ -241,7 +241,7 @@ export const ScheduleView: React.FC = () => {
                 <th scope="col">סוג</th>
                 <th scope="col">תדירות</th>
                 <th scope="col">מדיניות</th>
-                <th scope="col">אחראי / שיבוץ</th>
+                <th scope="col">אחראי</th>
                 <th scope="col">פעולה</th>
               </tr>
             </thead>
@@ -271,7 +271,7 @@ export const ScheduleView: React.FC = () => {
                       </td>
                       <td data-label="תדירות">{s.frequency}</td>
                       <td data-label="מדיניות" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                        {policy === 'floating' ? 'Floating' : 'Fixed Calendar'}
+                        {policy === 'floating' ? 'משתנה' : 'קבועה'}
                       </td>
                       <td data-label="אחראי / שיבוץ">
                         {canAssign ? (
@@ -343,12 +343,12 @@ export const ScheduleView: React.FC = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <AlertCircle size={18} color="var(--status-warn)" />
-              <h2 style={{ fontSize: '0.98rem', fontWeight: 700 }}>
-                רשימת השלמות תזמון לאישור מנהל מערכת ({unscheduledItems.length} פריטי ציוד)
+              <AlertCircle size={17} color="var(--status-warn)" />
+              <h2 style={{ fontSize: '0.94rem', fontWeight: 700 }}>
+                השלמות תזמון לאישור מנהל ({unscheduledItems.length})
               </h2>
               <span className="pill" style={{ fontSize: '0.72rem' }}>
-                לעיון בלבד — ללא הפעלה אוטומטית
+                לקריאה בלבד
               </span>
             </div>
             {showUnscheduled ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
@@ -395,19 +395,19 @@ export const ScheduleView: React.FC = () => {
       {selectedTask && (
         <div className="overlay" onClick={() => setSelectedTaskId(null)}>
           <aside ref={panelRef} role="dialog" aria-modal="true" tabIndex={-1}
-            aria-label="פרטי טיפול והזזת מועד" className="drawer-panel task-drawer" style={{ width: 'min(420px, 100vw)' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ padding: '16px 18px', background: 'var(--surface)', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ fontWeight: 700 }}>פרטי טיפול והזזת מועד</h3>
+            aria-label="פרטי טיפול" className="drawer-panel task-drawer" style={{ width: 'min(420px, 100vw)' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ padding: '12px 16px', background: 'var(--surface)', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 style={{ fontWeight: 700, fontSize: '1rem' }}>פרטי טיפול</h3>
               <button className="btn-tactile" aria-label="סגור" onClick={() => setSelectedTaskId(null)}>
                 <X size={17} />
               </button>
             </div>
-            <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div style={{ fontWeight: 700, fontSize: '1.02rem' }}>{selectedTask.title}</div>
-              <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                ציוד:{' '}
+            <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>{selectedTask.title}</div>
+              <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                 <button
                   className="entity-link"
+                  style={{ padding: 0 }}
                   onClick={() => {
                     setSelectedTaskId(null);
                     openEquipment(selectedTask.eq_id);
@@ -417,14 +417,14 @@ export const ScheduleView: React.FC = () => {
                 </button>
               </div>
               {selectedTask.notes && (
-                <div className="recessed" style={{ padding: 11, fontSize: '0.83rem' }}>
+                <div className="recessed" style={{ padding: 10, fontSize: '0.82rem' }}>
                   {selectedTask.notes}
                 </div>
               )}
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 6 }}>
-                  שינוי תאריך יעד:
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: 5 }}>
+                  תאריך יעד
                 </label>
                 <input
                   type="date"
@@ -450,15 +450,15 @@ export const ScheduleView: React.FC = () => {
                   }}
                 />
                 {selectedTask.next_due_date < todayIso && (
-                  <div style={{ fontSize: '0.76rem', color: 'var(--status-err-text)', marginTop: 5, fontWeight: 600 }}>
-                    ביקורת בחריגה נעולה — לא ניתן לדחות תאריך עד חתימה ותיוק בארכיון.
+                  <div style={{ fontSize: '0.75rem', color: 'var(--status-err-text)', marginTop: 4, fontWeight: 600 }}>
+                    בחריגה נעולה — לא ניתן לדחות מועד
                   </div>
                 )}
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 6 }}>
-                  מדיניות תזמון מחזורית:
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: 5 }}>
+                  מדיניות תזמון
                 </label>
                 <select
                   className="input-recessed"
@@ -473,14 +473,14 @@ export const ScheduleView: React.FC = () => {
                     if (!res.ok && res.error) setDrawerError(res.error);
                   }}
                 >
-                  <option value="fixed_calendar">Fixed Calendar (ברירת מחדל — שומר עוגן שנתי)</option>
-                  <option value="floating">Floating (ממועד הביצוע בפועל)</option>
+                  <option value="fixed_calendar">קבועה (Fixed Calendar)</option>
+                  <option value="floating">משתנה (Floating)</option>
                 </select>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 6 }}>
-                  שיבוץ טכנאי מבצע:
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: 5 }}>
+                  אחראי
                 </label>
                 {canAssign ? (
                   <select

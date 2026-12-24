@@ -84,14 +84,14 @@ export const QrScannerModal: React.FC = () => {
         className="modal-panel lookup-panel"
         role="dialog"
         aria-modal="true"
-        aria-label="איתור מהיר בשטח (QR / ברקוד / מזהה)"
+        aria-label="איתור ציוד (QR / ברקוד / מזהה)"
         tabIndex={-1}
-        style={{ width: 'min(480px, 100%)' }}
+        style={{ width: 'min(440px, 100%)' }}
         onClick={(e) => e.stopPropagation()}
       >
         <div
           style={{
-            padding: '15px 18px',
+            padding: '12px 16px',
             background: 'var(--surface)',
             borderBottom: '1px solid var(--border)',
             display: 'flex',
@@ -100,37 +100,18 @@ export const QrScannerModal: React.FC = () => {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <QrCode size={19} color="var(--led-start)" />
-            <h2 style={{ fontSize: '1.05rem', fontWeight: 700 }}>איתור מהיר בשטח (QR / ברקוד / מזהה)</h2>
+            <QrCode size={18} color="var(--led-start)" />
+            <h2 style={{ fontSize: '1rem', fontWeight: 700 }}>איתור ציוד</h2>
           </div>
           <button className="btn-tactile" onClick={() => setQrOpen(false)} aria-label="סגור">
             <X size={18} />
           </button>
         </div>
 
-        <div className="lookup-body" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Manual / HID Scanner Info Viewport */}
-          <div
-            className="recessed lookup-guide"
-            style={{
-              minHeight: 132,
-              padding: '14px 16px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              position: 'relative',
-              border: '2px dashed var(--led-start)',
-            }}
-          >
-            <ScanLine size={36} color="var(--led-start)" />
-            <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
-              מצב איתור ידני / סורק ברקוד HID (הקלד מזהה ציוד, תג QR או מספר סידורי)
-            </div>
-            <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-              סריקת מצלמה חיה אינה מופעלת בגרסה זו — התאמה חלקית תציג רשימת בחירה מפורשת
-            </div>
+        <div className="lookup-body" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            <ScanLine size={16} color="var(--led-start)" aria-hidden="true" />
+            <span>הקלד מזהה, QR או סריקת HID</span>
           </div>
 
           {/* Manual / Barcode Input */}
@@ -208,8 +189,8 @@ export const QrScannerModal: React.FC = () => {
 
           {/* Quick Field Demo Scan Chips */}
           <div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 8 }}>
-              הדמיית סריקת תג מכונה בשטח (לחיצה אחת):
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 6 }}>
+              גישה מהירה
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {quickTags.map((id) => {

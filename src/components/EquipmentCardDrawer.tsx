@@ -262,11 +262,11 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
           }}
         >
           {[
-            { id: 'specs', label: 'מפרט וטכני' },
+            { id: 'specs', label: 'מפרט' },
             { id: 'schedule', label: `טיפולים (${linkedSchedules.length})` },
             { id: 'faults', label: `תקלות (${linkedFaults.length})` },
             { id: 'history', label: `ארכיון (${linkedRecords.length})` },
-            { id: 'contacts', label: 'ספקים ומחלקה' },
+            { id: 'contacts', label: 'קשר' },
           ].map((t) => (
             <button
               key={t.id}
@@ -280,7 +280,7 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
         </div>
 
         {/* Content */}
-        <div className="equipment-details" style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="equipment-details" style={{ flex: 1, overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           {/* Open Corrective Actions Banner inside Drawer */}
           {openCorrectiveActions.length > 0 && (
             <div className="card-sm" style={{ padding: 13, borderRight: '4px solid var(--status-err)' }}>
@@ -340,21 +340,21 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
                 </div>
               )}
               {eq.notes && (
-                <div className="card-sm" style={{ padding: 13, borderRight: '3px solid var(--led-start)' }}>
-                  <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>הערות תפעול ורגולציה</div>
-                  <div style={{ fontSize: '0.88rem', marginTop: 3 }}>{eq.notes}</div>
+                <div className="card-sm" style={{ padding: 12, borderRight: '3px solid var(--led-start)' }}>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>הערות</div>
+                  <div style={{ fontSize: '0.86rem', marginTop: 2 }}>{eq.notes}</div>
                 </div>
               )}
 
-              <div className="card-sm" style={{ padding: 14 }}>
-                <div style={{ fontWeight: 700, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
-                  <Wrench size={16} color="var(--led-start)" />
+              <div className="card-sm" style={{ padding: 12 }}>
+                <div style={{ fontWeight: 700, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.9rem' }}>
+                  <Wrench size={15} color="var(--led-start)" />
                   מפרט טיפולים תקופתיים
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {eq.specs.map((sp, i) => (
-                    <div key={i} className="recessed" style={{ padding: 11 }}>
-                      <span className="pill" style={{ marginBottom: 6 }}>
+                    <div key={i} className="recessed" style={{ padding: '9px 11px' }}>
+                      <span className="pill" style={{ marginBottom: 5 }}>
                         <span
                           className={`dot ${
                             sp.level === 'x' ? 'dot-ext' : sp.level === 'y' ? 'dot-warn' : sp.level === 'q' ? 'dot-info' : 'dot-ok'
@@ -362,20 +362,20 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
                         />
                         {sp.freq}
                       </span>
-                      <div style={{ fontSize: '0.86rem', lineHeight: 1.5 }}>{sp.text}</div>
+                      <div style={{ fontSize: '0.84rem', lineHeight: 1.45 }}>{sp.text}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
               {linkedModel && (
-                <div className="card-sm" style={{ padding: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                <div className="card-sm" style={{ padding: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                   <div>
-                    <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 7 }}>
-                      <Cpu size={16} color="var(--led-start)" />
-                      מודל הדרכה אינטראקטיבי משויך
+                    <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.9rem' }}>
+                      <Cpu size={15} color="var(--led-start)" />
+                      מודל הדרכה
                     </div>
-                    <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: 3 }}>
+                    <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 2 }}>
                       {linkedModel.title}
                     </div>
                   </div>
@@ -518,17 +518,17 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
           {tab === 'contacts' && (
             <>
               {dept && (
-                <div className="card-sm" style={{ padding: 14 }}>
-                  <div style={{ fontWeight: 700, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 7 }}>
-                    <Building2 size={16} color="var(--led-start)" />
-                    מחלקה מארחת — עדכון בהשבתה
+                <div className="card-sm" style={{ padding: 12 }}>
+                  <div style={{ fontWeight: 700, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.9rem' }}>
+                    <Building2 size={15} color="var(--led-start)" />
+                    מחלקה מארחת
                   </div>
-                  <div style={{ fontSize: '0.92rem', fontWeight: 600 }}>{dept.name}</div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: 3 }}>
+                  <div style={{ fontSize: '0.9rem', fontWeight: 600 }}>{dept.name}</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>
                     {dept.head_name} · {dept.head_nurse}
                   </div>
-                  <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <a href={`tel:${dept.phone}`} className="btn-led" style={{ textDecoration: 'none', padding: '7px 12px', fontSize: '0.82rem' }}>
+                  <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <a href={`tel:${dept.phone}`} className="btn-led" style={{ textDecoration: 'none', padding: '6px 12px', fontSize: '0.8rem' }}>
                       <Phone size={14} />
                       <span className="mono">{dept.phone}</span> (שלוחה <span className="mono">{dept.ext}</span>)
                     </a>
@@ -536,8 +536,8 @@ const EquipmentCardDrawerInner: React.FC<{ eq: Equipment }> = ({ eq }) => {
                 </div>
               )}
 
-              <div className="card-sm" style={{ padding: 14 }}>
-                <div style={{ fontWeight: 700, marginBottom: 10 }}>ספקים ונותני שירות משויכים</div>
+              <div className="card-sm" style={{ padding: 12 }}>
+                <div style={{ fontWeight: 700, marginBottom: 8, fontSize: '0.9rem' }}>ספקים משויכים</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {linkedVendors.map((v) =>
                     v ? (

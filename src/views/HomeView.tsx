@@ -87,8 +87,8 @@ export const HomeView: React.FC = () => {
         <div
           className="card-sm overview-alert"
           style={{
-            padding: '13px 16px',
-            borderRight: '4px solid var(--status-err)',
+            padding: '10px 14px',
+            borderRight: '3px solid var(--status-err)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -96,21 +96,16 @@ export const HomeView: React.FC = () => {
             gap: 10,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Lock size={19} color="var(--status-err)" />
-            <div>
-              <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-                {overdueAlerts.length > 0 && `קיימות ${overdueAlerts.length} ביקורות בחריגת זמן נעולות`}
-                {overdueAlerts.length > 0 && openDefectAlerts.length > 0 && ' · '}
-                {openDefectAlerts.length > 0 && `${openDefectAlerts.length} משימות טיפול מתקן פתוחות`}
-              </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                חריגות נעולות וליקויים פתוחים אינם נסגרים ידנית ונשארים פעילים עד השלמת הטיפול ואישור סגירה.
-              </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Lock size={17} color="var(--status-err)" />
+            <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>
+              {overdueAlerts.length > 0 && `${overdueAlerts.length} חריגות נעולות`}
+              {overdueAlerts.length > 0 && openDefectAlerts.length > 0 && ' · '}
+              {openDefectAlerts.length > 0 && `${openDefectAlerts.length} ליקויים פתוחים`}
             </div>
           </div>
           <button className="btn-danger" onClick={() => setBellOpen(true)}>
-            פתח התראות נעולות
+            הצג התראות
           </button>
         </div>
       )}
@@ -119,36 +114,36 @@ export const HomeView: React.FC = () => {
       <div className="grid-kpi overview-metrics">
         <div className="card availability">
           <div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>זמינות ציוד ומערכות</div>
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>זמינות ציוד</div>
             <div className="mono metric-value">
               {activeEqCount}/{equipment.length}<span className="compact-percent"> · {availabilityPct}%</span>
             </div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-              {downOrMaint.length} פריטים בטיפול/תקלה
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+              {downOrMaint.length === 1 ? 'פריט 1 בטיפול/תקלה' : `${downOrMaint.length} בטיפול/תקלה`}
             </div>
           </div>
           <RadialGauge percent={availabilityPct} size={52} />
         </div>
         <MetricCard
-          title="חריגות נעולות (אכיפה)"
+          title="חריגות נעולות"
           value={overdueAlerts.length}
-          detail={overdueAlerts.length > 0 ? 'ממתינות לחתימה ותיוק' : 'כל הביקורות סגורות בזמן'}
+          detail={overdueAlerts.length > 0 ? 'ממתינות לביצוע' : 'הכול בזמן'}
           tone={overdueAlerts.length ? 'err' : 'ok'}
-          icon={<Lock size={17} color={overdueAlerts.length > 0 ? 'var(--status-err)' : 'var(--status-ok)'} />}
+          icon={<Lock size={16} color={overdueAlerts.length > 0 ? 'var(--status-err)' : 'var(--status-ok)'} />}
           onClick={() => setBellOpen(true)}
         />
         <MetricCard
-          title="ביקורות חתומות בארכיון"
+          title="ארכיון ביקורות"
           value={records.length}
-          detail="תיעוד היסטורי מלא כולל חתימות"
-          icon={<FileCheck2 size={17} color="var(--led-start)" />}
+          detail="חתומות ומתויקות"
+          icon={<FileCheck2 size={16} color="var(--led-start)" />}
           onClick={() => setActiveView('inspections')}
         />
         <MetricCard
-          title="ספקים עם אישור בתוקף"
+          title="ספקים בתוקף"
           value={<>{validVendorsCount}/{vendors.length}</>}
-          detail={<>אישורי ספק מורשה לשנת {todayIso.slice(0, 4)}</>}
-          icon={<ShieldCheck size={17} color="var(--status-ok)" />}
+          detail={<>אישורי {todayIso.slice(0, 4)}</>}
+          icon={<ShieldCheck size={16} color="var(--status-ok)" />}
           onClick={() => setActiveView('vendors')}
         />
       </div>
@@ -156,17 +151,12 @@ export const HomeView: React.FC = () => {
       {/* Main Split: Task-Focused Schedule + Equipment Status / Manager Panel */}
       <div className="grid-2 overview-layout">
         {/* Task-Focused Home Panel (Today / Week / Month) */}
-        <section className="card" style={{ padding: 18 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-            <div>
-              <h2 style={{ fontSize: '1.08rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 7 }}>
-                <Calendar size={18} color="var(--led-start)" />
-                משימות וטיפולים מתוכננים
-              </h2>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                משולב: צוות אלקטרו-מכניקה פנימי + גורמי חוץ ורגולציה
-              </div>
-            </div>
+        <section className="card" style={{ padding: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+            <h2 style={{ fontSize: '1.02rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 7 }}>
+              <Calendar size={17} color="var(--led-start)" />
+              משימות וטיפולים מתוכננים
+            </h2>
             <SegmentedControl label="טווח משימות" value={range} onChange={setRange}
               options={[
                 { id: 'today', label: 'היום' },
@@ -176,9 +166,9 @@ export const HomeView: React.FC = () => {
             />
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {filteredTasks.length === 0 ? (
-              <div className="recessed" style={{ padding: 18, textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.86rem' }}>
+              <div className="recessed" style={{ padding: 16, textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
                 אין משימות פתוחות לטווח הנבחר.
               </div>
             ) : (
@@ -191,8 +181,8 @@ export const HomeView: React.FC = () => {
                     key={t.sched_id}
                     className="overview-row"
                     style={{
-                      padding: 13,
-                      borderRight: isOverdue ? '4px solid var(--status-err)' : t.type === 'external' ? '4px solid var(--status-ext)' : '4px solid var(--led-start)',
+                      padding: '10px 12px',
+                      borderRight: isOverdue ? '3px solid var(--status-err)' : t.type === 'external' ? '3px solid var(--status-ext)' : '3px solid var(--led-start)',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -201,22 +191,19 @@ export const HomeView: React.FC = () => {
                           <span className={`dot ${isOverdue ? 'dot-err' : t.delta === 0 ? 'dot-warn' : t.type === 'external' ? 'dot-ext' : 'dot-info'}`} />
                           {isOverdue ? `חריגה ${Math.abs(t.delta)} ימים` : t.delta === 0 ? 'היום' : `בעוד ${t.delta} ימים`}
                         </span>
-                        <span className="pill">{t.type === 'external' ? 'גורם חוץ' : 'צוות פנימי'}</span>
+                        <span className="pill">{t.type === 'external' ? 'גורם חוץ' : 'פנימי'}</span>
                       </div>
-                      <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      <span className="mono" style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
                         {t.next_due_date}
                       </span>
                     </div>
 
-                    <div style={{ fontWeight: 700, marginTop: 7, fontSize: '0.93rem' }}>{t.title}</div>
+                    <div style={{ fontWeight: 700, marginTop: 6, fontSize: '0.9rem' }}>{t.title}</div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                        ציוד:{' '}
-                        <button className="entity-link" style={{ fontSize: '0.8rem' }} onClick={() => openEquipment(t.eq_id)}>
-                          {eq?.name || t.eq_id}
-                        </button>
-                      </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+                      <button className="entity-link" style={{ fontSize: '0.8rem', padding: 0 }} onClick={() => openEquipment(t.eq_id)}>
+                        {eq?.name || t.eq_id}
+                      </button>
 
                       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                         {canAssignSchedule(currentUser.role) ? (
@@ -265,23 +252,23 @@ export const HomeView: React.FC = () => {
         {/* Right Column: Live Breakdown / Maintenance + Team Dispatch */}
         <div className="view-stack">
           {/* Breakdown / Attention Equipment */}
-          <section className="card" style={{ padding: 18 }}>
-            <h2 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 7 }}>
-              <AlertTriangle size={18} color="var(--status-warn)" />
-              ציוד בתקלה / טיפול פעיל ({downOrMaint.length})
+          <section className="card" style={{ padding: 16 }}>
+            <h2 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
+              <AlertTriangle size={17} color="var(--status-warn)" />
+              בטיפול / תקלה ({downOrMaint.length})
             </h2>
             {downOrMaint.length === 0 ? (
-              <div className="recessed" style={{ padding: 14, color: 'var(--status-ok-text)', fontSize: '0.86rem' }}>
-                כל המערכות במצב פעיל ותקין.
+              <div className="recessed" style={{ padding: 12, color: 'var(--status-ok-text)', fontSize: '0.84rem' }}>
+                כל הציוד תקין
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {downOrMaint.map((eq) => (
                   <div
                     key={eq.eq_id}
                     className="overview-row"
                     style={{
-                      padding: 13,
+                      padding: '10px 12px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -291,11 +278,11 @@ export const HomeView: React.FC = () => {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                         <span className={`dot ${eq.status === 'down' ? 'dot-err pulse-dot' : 'dot-warn'}`} />
-                        <button className="entity-link" onClick={() => openEquipment(eq.eq_id)}>
+                        <button className="entity-link" style={{ padding: 0 }} onClick={() => openEquipment(eq.eq_id)}>
                           {eq.name}
                         </button>
                       </div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 3 }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
                         {eq.location} {eq.notes ? `· ${eq.notes}` : ''}
                       </div>
                     </div>
@@ -307,11 +294,11 @@ export const HomeView: React.FC = () => {
           </section>
 
           {/* Team Workload & Manager Dispatch */}
-          <section className="card" style={{ padding: 18 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <h2 style={{ fontSize: '1.05rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 7 }}>
-                <Users size={18} color="var(--led-start)" />
-                עומס צוות אלקטרו-מכניקה
+          <section className="card" style={{ padding: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 6 }}>
+              <h2 style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 7 }}>
+                <Users size={17} color="var(--led-start)" />
+                עומס צוות
               </h2>
               <span className="pill">
                 {currentUser.role === 'admin' ? 'מצב מנהל מערכת (שיבוץ פעיל)' : canAssignSchedule(currentUser.role) ? 'מצב מנהל תחום (שיבוץ פעיל)' : `מחובר כ-${currentUser.name}`}

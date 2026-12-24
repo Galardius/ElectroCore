@@ -228,7 +228,7 @@ const MechanixShell: React.FC = () => {
               className="btn-tactile"
               style={{ position: 'relative' }}
               onClick={() => setBellOpen(true)}
-              title="פעמון התראות וסגירת מעגל"
+              title="התראות"
               aria-label={`פעמון התראות (${alerts.length})`}
             >
               <Bell size={17} color={overdueAlerts.length > 0 || openDefectAlerts.length > 0 ? 'var(--status-err)' : 'var(--led-start)'} />
@@ -237,14 +237,14 @@ const MechanixShell: React.FC = () => {
                   className="mono"
                   style={{
                     position: 'absolute',
-                    top: -6,
-                    left: -6,
-                    minWidth: 18,
-                    height: 18,
+                    top: -3,
+                    left: -3,
+                    minWidth: 17,
+                    height: 17,
                     borderRadius: 999,
                     background: overdueAlerts.length > 0 || openDefectAlerts.length > 0 ? 'var(--alert-solid)' : 'var(--led-cta-start)',
                     color: 'var(--on-cta)',
-                    fontSize: '0.68rem',
+                    fontSize: '0.66rem',
                     fontWeight: 700,
                     display: 'grid',
                     placeItems: 'center',
@@ -282,7 +282,7 @@ const MechanixShell: React.FC = () => {
                   className="input-recessed"
                   value={currentUser.user_id}
                   onChange={(e) => setCurrentUserId(e.target.value)}
-                  title="החלף משתמש פעיל (מנהל מערכת / מנהל תחום / טכנאי)"
+                  title="החלף משתמש פעיל"
                   aria-label="החלף משתמש פעיל"
                 >
                   {!currentUser.user_id && <option value="" disabled>בחר משתמש</option>}
@@ -417,7 +417,7 @@ const MechanixShell: React.FC = () => {
             </div>
             <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 10 }}>
               <label style={{ display: 'block', fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: 4 }}>
-                משתמש פעיל (הרשאות):
+                משתמש פעיל
               </label>
               <select
                 className="input-recessed"

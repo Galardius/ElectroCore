@@ -219,10 +219,10 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
         </div>
 
         {/* Body */}
-        <div className="modal-body-scroll" style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="modal-body-scroll" style={{ flex: 1, overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           {/* Performer */}
-          <div className="card-sm" style={{ padding: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-            <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>טכנאי מבצע (נשמר להיסטוריה בארכיון):</label>
+          <div className="card-sm" style={{ padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+            <label style={{ fontSize: '0.84rem', fontWeight: 600 }}>טכנאי מבצע</label>
             {canPickOther ? (
               <select
                 className="input-recessed"
@@ -244,8 +244,8 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
           </div>
 
           {/* Checklist */}
-          <div className="card-sm" style={{ padding: 14 }}>
-            <div style={{ fontWeight: 700, marginBottom: 10, fontSize: '0.92rem' }}>
+          <div className="card-sm" style={{ padding: 12 }}>
+            <div style={{ fontWeight: 700, marginBottom: 8, fontSize: '0.9rem' }}>
               סעיפי ביקורת ({answers.length})
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -335,14 +335,14 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
 
           {/* Notes */}
           <div>
-            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: 6 }}>
-              הערות טכנאי / ממצאים / חלקים שהוחלפו:
+            <label style={{ display: 'block', fontWeight: 600, fontSize: '0.84rem', marginBottom: 6 }}>
+              הערות וממצאים
             </label>
             <textarea
               className="input-recessed no-print"
               aria-label="הערות טכנאי וממצאים"
               rows={2}
-              placeholder="לדוגמה: בוצע ניקוי מסננים והחלפת אטם, לחץ קיטור תקין..."
+              placeholder="ממצאים או חלקים שהוחלפו..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
@@ -350,12 +350,12 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
           </div>
 
           {/* Digital Signature Pad */}
-          <div className="card-sm print-keep-together" style={{ padding: 14 }}>
+          <div className="card-sm print-keep-together" style={{ padding: 12 }}>
             <div className="signature-heading">
-              <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>חתימה דיגיטלית לאישור ותיוק בארכיון</span>
+              <span style={{ fontWeight: 700, fontSize: '0.88rem' }}>חתימה דיגיטלית לאישור ותיוק בארכיון</span>
               <button type="button" className="btn-tactile no-print" onClick={clearSignature} style={{ padding: '5px 10px', fontSize: '0.78rem' }}>
                 <Eraser size={14} />
-                נקה חתימה
+                נקה
               </button>
             </div>
             <div className="recessed" style={{ padding: 6, overflow: 'hidden' }}>
@@ -371,15 +371,15 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
                 onPointerLeave={handlePointerUp}
                 style={{
                   width: '100%',
-                  height: 120,
+                  height: 112,
                   touchAction: 'none',
                   cursor: 'crosshair',
                   display: 'block',
                 }}
               />
             </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 5 }}>
-              חתום בעכבר או באצבע בתוך המסגרת. במקרה של ליקוי תיפתח משימת טיפול מתקן נפרדת; החזרת ציוד מושבת או בטיפול לכשירות מתבצעת בנפרד בכרטיס הציוד.
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 4 }}>
+              ליקוי פותח משימת טיפול מתקן נפרדת; החזרה לכשירות מתבצעת בכרטיס הציוד.
             </div>
             {errorMsg && (
               <div style={{ color: 'var(--status-err-text)', fontSize: '0.82rem', fontWeight: 600, marginTop: 6 }}>

@@ -845,9 +845,13 @@ button.pill[aria-pressed] { cursor: pointer; min-height: 36px; }
 }
 
 .data-table td {
-  padding: 11px var(--space-3);
+  padding: 10px var(--space-3);
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
+}
+
+.data-table td.mono {
+  white-space: nowrap;
 }
 
 .data-table tr:hover td {
@@ -1101,7 +1105,11 @@ button.pill[aria-pressed] { cursor: pointer; min-height: 36px; }
 .pill[data-tone="warn"] { background: var(--status-warn-surface); color: var(--status-warn-text); }
 
 .overview .overview-alert { background: var(--status-err-surface); box-shadow: none; }
-.overview-alert .btn-danger { background: var(--surface); }
+.overview-alert .btn-danger {
+  background: var(--surface-elevated);
+  border-color: var(--danger-border);
+  color: var(--status-err-text);
+}
 .compact-percent { display: none; }
 .availability { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4); }
 .overview-layout { align-items: start; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }

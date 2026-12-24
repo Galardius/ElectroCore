@@ -24,10 +24,9 @@ export const FaultsView: React.FC = () => {
   return (
     <div className="view-stack">
       <ViewHeader icon={Wrench}
-        title={<>ספר תקלות ופתרונות מהיר ({faults.length})</>}
-        description="חיפוש לפי מכונה, קוד תקלה, תסמין או חלק חילוף"
+        title={<>ספר תקלות ({faults.length})</>}
       >
-        <SearchField label="חיפוש תקלות" placeholder="חפש קוד תקלה (F2082), מכונה, חלק חילוף או תסמין..."
+        <SearchField label="חיפוש תקלות" placeholder="קוד תקלה, מכונה, תסמין או חלק חילוף"
           value={search} onChange={setSearch} />
       </ViewHeader>
       {filtered.length === 0 ? (
@@ -62,7 +61,7 @@ export const FaultsView: React.FC = () => {
                 )}
 
                 <div>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, marginBottom: 4 }}>שלבי אבחון ופתרון:</div>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, marginBottom: 4 }}>שלבי פתרון:</div>
                   <ol className="step-list">
                     {f.steps.map((st, i) => (
                       <li key={i}>{st}</li>
@@ -73,9 +72,9 @@ export const FaultsView: React.FC = () => {
                 {/* Spare parts display (Decision 9) */}
                 {f.parts && f.parts.length > 0 && (
                   <div className="fault-parts">
-                    <div style={{ fontSize: '0.77rem', fontWeight: 700, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}>
                       <Package size={13} color="var(--led-start)" />
-                      חלקי חילוף רלוונטיים:
+                      חלקי חילוף:
                     </div>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       {f.parts.map((part, idx) => (

@@ -107,10 +107,10 @@ export const VendorsView: React.FC = () => {
   return (
     <div className="view-stack">
       <ViewHeader icon={ShieldCheck}
-        title={<>תיקי ספקים, אנשי שירות ורגולציה ({vendors.length})</>}
-        description={<>אישורי ספקים · התראה {vendorAlertDays} ימים לפני פקיעה</>}
+        title={<>ספקים ורגולציה ({vendors.length})</>}
+        description={<>התראת פקיעה: {vendorAlertDays} ימים</>}
       >
-        <SearchField label="חיפוש ספקים" placeholder="חפש ספק, מהנדס בודק או תחום..."
+        <SearchField label="חיפוש ספקים" placeholder="ספק, מהנדס בודק או תחום"
           value={search} onChange={setSearch} />
       </ViewHeader>
       {/* 2-Column Cyber White LED Domain Cards */}
@@ -203,13 +203,13 @@ export const VendorsView: React.FC = () => {
                                   : 'var(--status-ok)'
                             }
                           />
-                          אישורי ספק מורשה ({v.docs.length})
+                          אישורים ({v.docs.length})
                           {latestState === 'expired' && (
-                            <span style={{ color: 'var(--status-err-text)', fontWeight: 700 }}>· פג תוקף!</span>
+                            <span style={{ color: 'var(--status-err-text)', fontWeight: 700 }}>· פג תוקף</span>
                           )}
                           {latestState === 'expiring_soon' && (
                             <span style={{ color: 'var(--status-warn-text)', fontWeight: 700 }}>
-                              · פוקע תוך {vendorAlertDays} יום!
+                              · פוקע תוך {vendorAlertDays} יום
                             </span>
                           )}
                         </span>
@@ -222,7 +222,7 @@ export const VendorsView: React.FC = () => {
                               setAddingFor(addingFor === v.vendor_id ? null : v.vendor_id);
                             }}
                           >
-                            <Plus size={12} /> הוסף אישור שנתי
+                            <Plus size={12} /> הוסף אישור
                           </button>
                         )}
                       </div>
