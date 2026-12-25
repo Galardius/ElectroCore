@@ -21,6 +21,8 @@ import {
 } from '../components/ui/neumorphic';
 import { diffDaysIso } from '../domain/clock';
 import { canAssignSchedule } from '../domain/permissions';
+import { MobileAerospaceHome } from '../components/MobileAerospaceHome';
+import { useIsMobileConsole } from '../components/useIsMobileConsole';
 import { useMechanix } from '../store/MechanixContext';
 
 type RangeKey = 'today' | 'week' | 'month';
@@ -34,6 +36,7 @@ export const HomeView: React.FC = () => {
     vendors,
     users,
     currentUser,
+    mobilePreview,
     overdueAlerts,
     openDefectAlerts,
     openEquipment,
@@ -46,6 +49,7 @@ export const HomeView: React.FC = () => {
     getUserById,
   } = useMechanix();
 
+  const isMobileConsole = useIsMobileConsole(mobilePreview);
   const [range, setRange] = useState<RangeKey>('week');
 
   const activeEqCount = equipment.filter((e) => e.status === 'active').length;
@@ -61,6 +65,10 @@ export const HomeView: React.FC = () => {
   }, [schedules, todayIso, range]);
 
   const validVendorsCount = vendors.filter((v) => v.docs.some((d) => d.expiry_date >= todayIso)).length;
+
+  if (isMobileConsole) {
+    return <MobileAerospaceHome />;
+  }
 
   return (
     <div className="view-stack overview">
