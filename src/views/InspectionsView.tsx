@@ -318,10 +318,10 @@ export const InspectionsView: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="print-only print-doc-banner">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #0f172a', paddingBottom: 8, marginBottom: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid var(--foreground)', paddingBottom: 8, marginBottom: 10 }}>
                 <div>
                   <div style={{ fontWeight: 800, fontSize: '1.05rem' }}>המרכז הרפואי ברזילי · מחלקת אחזקה אלקטרו-מכנית</div>
-                  <div style={{ fontSize: '0.8rem', color: '#334155' }}>MECHANIX · העתק תיק ביקורת חתום מארכיון</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--muted-foreground)' }}>MECHANIX · העתק תיק ביקורת חתום מארכיון</div>
                 </div>
                 <div className="mono" style={{ fontSize: '0.8rem', textAlign: 'left' }}>
                   <div>{viewingRec.archive_ref}</div>
@@ -399,7 +399,7 @@ export const InspectionsView: React.FC = () => {
               {viewingRec.signature_data_url && (
                 <div className="card-sm" style={{ padding: 12 }}>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 6 }}>חתימה דיגיטלית</div>
-                  <img src={viewingRec.signature_data_url} alt="חתימה דיגיטלית" style={{ maxHeight: 90, background: '#fff', borderRadius: 8, padding: 4 }} />
+                  <img src={viewingRec.signature_data_url} alt="חתימה דיגיטלית" style={{ maxHeight: 90, background: 'var(--card)', borderRadius: 8, padding: 4 }} />
                 </div>
               )}
             </div>

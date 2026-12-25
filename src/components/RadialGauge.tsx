@@ -55,7 +55,7 @@ export const RadialGauge: React.FC<RadialGaugeProps> = ({ percent, size = 64, la
             strokeDashoffset={offset}
             transform={`rotate(-90 ${svgSize / 2} ${svgSize / 2})`}
             style={{
-              filter: 'drop-shadow(0 0 8px rgba(28, 200, 255, 0.5))',
+              filter: 'none',
               transition: 'stroke-dashoffset var(--duration-slow) var(--ease-standard)',
             }}
           />

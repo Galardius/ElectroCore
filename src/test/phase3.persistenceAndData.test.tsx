@@ -59,7 +59,7 @@ describe('Phase 3 — Data Integrity & Persistence Hardening', () => {
     localStorage.setItem(DOMAIN_STORAGE_KEY, JSON.stringify(remoteState));
 
     // Toggle theme in current tab -> must ONLY update UI prefs, NEVER overwrite DOMAIN_STORAGE_KEY
-    fireEvent.click(screen.getByTitle('עבור למצב כהה'));
+    fireEvent.click(screen.getByTitle('עבור למצב בהיר'));
     const storedAfterTheme = JSON.parse(localStorage.getItem(DOMAIN_STORAGE_KEY) || '{}');
     expect(storedAfterTheme.records.some((r: { insp_id: string }) => r.insp_id === 'insp-remote-tab')).toBe(true);
   });

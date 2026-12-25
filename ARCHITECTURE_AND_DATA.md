@@ -50,7 +50,7 @@ Storage, Auth & Backend Adapters (src/auth/*, src/storage/*)
 ## 3. שכבת האחסון והתמדה (`localStorage`)
 
 - **`mechanix_2_ssot_v1`** — נתוני הדומיין (`schemaVersion: 2`, `equipment`, `schedules`, `records`, `vendors`, `correctiveActions`, `rtsHistory`, `vendorAlertDays`).
-- **`mechanix_2_ui_prefs_v1`** — העדפות ממשק מופרדות (`theme`, `currentUserId`) למניעת דריסת נתוני דומיין בשינוי מצב כהה/בהיר בלשונית מקבילה.
+- **`mechanix_2_ui_prefs_v1`** — העדפות ממשק מופרדות (`theme`, `currentUserId`) למניעת דריסת נתוני דומיין בשינוי מצב כהה/בהיר בלשונית מקבילה. ברירת המחדל היא Matte Graphite כהה; בחירה שמורה מוחלת ב־`index.html` לפני הציור הראשון.
 - **`mechanix_2_corrupt_backup_<timestamp>`** — בידוד אוטומטי של JSON פגום או חלקי לפני טעינת נתוני בסיס, תוך הצגת התראת מערכת למשתמש.
 - **שמירה סינכרונית מאומתת:** כל שינוי (`commitDomainUpdate`) נכתב ל־`localStorage` לפני עדכון ה־State וסגירת מודאלים; כשל `QuotaExceededError` משאיר את הטופס פתוח ומציג שגיאה ברורה.
 - **סנכרון לשוניות:** האזנה לאירוע `window.storage` מעדכנת בזמן אמת לשוניות פתוחות באותו דפדפן.
