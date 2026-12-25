@@ -56,3 +56,17 @@
   2. `npm test`
   3. `npm run lint`
   4. בניית `vite build` נקייה (לתיקייה זמנית או `dist` לפי שלב).
+
+---
+
+## 3. עבודה חסכונית בטוקנים ובדיקות מדורגות
+
+- חפש עם `rg` לפני קריאת קובץ; קרא רק טווחי שורות ממוקדים בקבצים גדולים (`package-lock.json`, `seedData.ts`, `theme.css`, `MechanixContext.tsx`, `aerospace-mobile.css`).
+- בצע diff מינימלי, הרץ פקודות עם פלט שקט, והחזר סיכום קצר (עד 6 שורות).
+- **מדיניות בדיקות מדורגת:**
+  - תיעוד ← `npx vitest run src/test/phase5.architectureAndDocs.test.tsx`
+  - CSS (כולל `src/views/equipment.css`) ← `npx vitest run src/test/phase6.designTokens.test.tsx`
+  - רכיב בודד ← `npx eslint <file>` + הטסט הספציפי + `npm run typecheck`
+  - לוגיקה / נתונים / הרשאות / הדפסה ← הטסט התואם ב-`src/test/`
+  - סיום משימה ← `npm run typecheck && npm run lint && npm test && npm run build`
+
