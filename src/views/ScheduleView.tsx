@@ -14,6 +14,14 @@ const MONTHS_HE = [
   'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר',
 ];
 
+const getTaskTone = (task: MaintenanceSchedule, todayIso: string) => {
+  if (task.next_due_date < todayIso) return 'dot-err';
+  if (task.type === 'external') return 'dot-ext';
+  if (task.frequency === 'חודשי') return 'dot-monthly';
+  if (task.frequency === 'רבעוני') return 'dot-quarterly';
+  return 'dot-yearly';
+};
+
 export const ScheduleView: React.FC = () => {
   const {
     todayIso,
@@ -91,6 +99,19 @@ export const ScheduleView: React.FC = () => {
     setMonth(dt.getMonth());
   };
 
+  const monthTaskCount = visibleSchedules.filter((task) =>
+    monthDays.includes(task.next_due_date)
+  ).length;
+  const overdueTaskCount = visibleSchedules.filter((task) =>
+    task.next_due_date < todayIso
+  ).length;
+  const todayTaskCount = visibleSchedules.filter((task) =>
+    task.next_due_date === todayIso
+  ).length;
+  const externalTaskCount = visibleSchedules.filter((task) =>
+    task.type === 'external'
+  ).length;
+
   const openTaskDrawer = (task: MaintenanceSchedule) => {
     setDrawerError('');
     setSelectedTaskId(task.sched_id);
@@ -127,6 +148,25 @@ export const ScheduleView: React.FC = () => {
         />
       </div>
 
+      <section className="schedule-summary" aria-label="סיכום לוח טיפולים">
+        <div className="schedule-summary-item" data-tone="info">
+          <span>טיפולים בחודש</span>
+          <strong>{monthTaskCount}</strong>
+        </div>
+        <div className="schedule-summary-item" data-tone="err">
+          <span>באיחור</span>
+          <strong>{overdueTaskCount}</strong>
+        </div>
+        <div className="schedule-summary-item" data-tone="info">
+          <span>ליום הנוכחי</span>
+          <strong>{todayTaskCount}</strong>
+        </div>
+        <div className="schedule-summary-item" data-tone="external">
+          <span>גורמי חוץ</span>
+          <strong>{externalTaskCount}</strong>
+        </div>
+      </section>
+
       {/* Calendar Grid */}
       <div className="card month-panel">
         <div className="cal-grid" style={{ marginBottom: 8 }}>
@@ -141,9 +181,7 @@ export const ScheduleView: React.FC = () => {
             const dayTasks = cell.iso ? visibleSchedules.filter((s) => s.next_due_date === cell.iso) : [];
             const isToday = cell.iso === todayIso;
             const dayIso = cell.iso;
-            const markers = Array.from(new Set(dayTasks.map((task) =>
-              task.next_due_date < todayIso ? 'dot-err' : task.type === 'external' ? 'dot-ext' : 'dot-info'
-            )));
+            const markers = Array.from(new Set(dayTasks.map((task) => getTaskTone(task, todayIso))));
             return (
               <div
                 key={idx}
@@ -178,12 +216,14 @@ export const ScheduleView: React.FC = () => {
                 )}
                 <div className="calendar-desktop">
                   {dayTasks.map((t) => {
-                    const isOverdue = t.next_due_date < todayIso;
                     return (
                       <button
                         key={t.sched_id}
                         onClick={() => openTaskDrawer(t)}
-                        className="pill"
+                        className="pill schedule-task"
+                        data-frequency={t.frequency}
+                        data-external={t.type === 'external' ? 'true' : 'false'}
+                        data-overdue={t.next_due_date < todayIso ? 'true' : 'false'}
                         style={{
                           width: '100%',
                           justifyContent: 'flex-start',
@@ -195,7 +235,7 @@ export const ScheduleView: React.FC = () => {
                         }}
                         title={t.title}
                       >
-                        <span className={`dot ${isOverdue ? 'dot-err' : t.type === 'external' ? 'dot-ext' : 'dot-info'}`} />
+                        <span className={`dot ${getTaskTone(t, todayIso)}`} />
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {getEquipmentById(t.eq_id)?.group || t.eq_id}
                         </span>
@@ -218,7 +258,15 @@ export const ScheduleView: React.FC = () => {
         <h2 aria-live="polite">טיפולים ליום <bdi className="mono">{currentDay}</bdi> ({dailyTasks.length})</h2>
         {dailyTasks.length === 0 && <p>אין טיפולים ליום זה בסינון הנוכחי.</p>}
         {dailyTasks.map((task) => (
-          <button key={task.sched_id} type="button" onClick={() => openTaskDrawer(task)}>
+          <button
+            key={task.sched_id}
+            type="button"
+            className="schedule-task"
+            data-frequency={task.frequency}
+            data-external={task.type === 'external' ? 'true' : 'false'}
+            data-overdue={task.next_due_date < todayIso ? 'true' : 'false'}
+            onClick={() => openTaskDrawer(task)}
+          >
             <span>
               <strong>{task.title}</strong>
               <span>{getEquipmentById(task.eq_id)?.name || task.eq_id}</span>
@@ -270,7 +318,11 @@ export const ScheduleView: React.FC = () => {
                           {s.type === 'external' ? 'גורם חוץ' : 'פנימי'}
                         </span>
                       </td>
-                      <td data-label="תדירות">{s.frequency}</td>
+                      <td data-label="תדירות">
+                        <span className="pill frequency-pill" data-frequency={s.frequency}>
+                          {s.frequency}
+                        </span>
+                      </td>
                       <td data-label="מדיניות" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                         {policy === 'floating' ? 'משתנה' : 'קבועה'}
                       </td>
