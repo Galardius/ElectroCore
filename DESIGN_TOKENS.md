@@ -1,6 +1,6 @@
-# DESIGN_TOKENS.md — מערכת העיצוב של MECHANIX 2.0
+# DESIGN_TOKENS.md — מערכת העיצוב של MECHANIX
 
-שפת העיצוב של **MECHANIX 2.0** משלבת **Cyber White LED (Soft Ceramic)** במצב בהיר ו־**Matte Graphite** במצב כהה, תוך שמירה על קריאות גבוהה (WCAG AA) בסביבת שטח רפואית־הנדסית ו־RTL עברי מלא.
+שפת העיצוב של **MECHANIX** משלבת **Cyber White LED (Soft Ceramic)** במצב בהיר ו־**Matte Graphite** במצב כהה, תוך שמירה על קריאות גבוהה (WCAG AA) בסביבת שטח רפואית־הנדסית ו־RTL עברי מלא.
 
 ---
 
