@@ -7,7 +7,7 @@
     "dev": "vite --port 5173",
     "build": "tsc && vite build",
     "preview": "vite preview --port 4173",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
     "lint": "eslint src",
     "test": "vitest run",
     "test:watch": "vitest"
