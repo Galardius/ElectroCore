@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AlertTriangle, Info, Search, X, type LucideIcon } from 'lucide-react';
+import { NeuCard, SegmentedPill } from './ui/neumorphic';
 
 interface HeaderProps {
   icon: LucideIcon;
@@ -63,14 +64,14 @@ interface SegmentProps<T extends string> {
 
 export function SegmentedControl<T extends string>({ label, options, value, onChange }: SegmentProps<T>) {
   return (
-    <div className="recessed segmented" role="group" aria-label={label}>
-      {options.map((option) => (
-        <button type="button" key={option.id} aria-pressed={option.id === value}
-          onClick={() => onChange(option.id)}>
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <SegmentedPill<T>
+      className="recessed"
+      mode="group"
+      aria-label={label}
+      value={value}
+      onChange={onChange}
+      options={options.map((option) => ({ value: option.id, label: option.label }))}
+    />
   );
 }
 
@@ -82,9 +83,15 @@ interface ActionProps {
 
 export function ActionCard({ children, onClick, pressed }: ActionProps) {
   return (
-    <button type="button" className="card action-card" aria-pressed={pressed} onClick={onClick}>
+    <NeuCard
+      variant="sm"
+      radius="md"
+      className="card action-card"
+      aria-pressed={pressed}
+      onClick={onClick}
+    >
       {children}
-    </button>
+    </NeuCard>
   );
 }
 
