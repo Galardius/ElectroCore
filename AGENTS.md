@@ -48,34 +48,37 @@
 ## 2. כללי הנדסה ובטיחות קוד
 
 - **אסור להריץ `git init`, דחיפה ישירה ל־`main`, `merge` או Deploy לייצור** ללא אישור מפורש (דחיפה לענף ייעודי ופתיחת PR מותרות לפי סעיף 4).
+- **מנהל חבילות יחיד ותאימות לאחור:** מנהל החבילות היחיד בפרויקט הוא `npm` (`package-lock.json`) — ללא `bun.lock` וללא מחיקת ניקוי המטמון הישן `electrocore-app-` מ־`public/sw.js`.
 - **אין מנגנון fallback שקט לציוד שגוי** (כגון `|| equipment[0]`). כאשר יש מספר התאמות לציוד או בחיפוש QR — יש לחייב בחירה מפורשת; כאשר אין התאמה — לחסום ולהציג הודעה.
 - **שעון מערכת:** כל חישוב תאריך חייב לעבור דרך `src/domain/clock.ts` (`Asia/Jerusalem`). אין לקודד שנים או תאריכים קשיחים ברכיבי UI.
 - **שכבת אחסון:** העדפות UI (`theme`, `currentUserId`) נשמרות תחת מפתח נפרד (`mechanix_2_ui_prefs_v1`) כדי ששינוי ערכת נושא בלשונית אחת לא ידרוס נתוני תחזוקה בלשונית אחרת.
-- **אימות חובה לאחר כל שינוי:**
-  1. `npx tsc --noEmit --noUnusedLocals --noUnusedParameters`
-  2. `npm test`
-  3. `npm run lint`
-  4. בניית `vite build` נקייה (לתיקייה זמנית או `dist` לפי שלב).
+- **אימות ובדיקות:** לפי המדיניות המדורגת בסעיף 3 — בדיקה מדורגת לשינוי נקודתי, ובדיקה מלאה (`npm run typecheck && npm run lint && npm test && npm run build`) לפני פתיחת PR בשינויי קוד/מרובי קבצים.
 
 ---
 
 ## 3. עבודה חסכונית בטוקנים ובדיקות מדורגות
 
 - חפש עם `rg` לפני קריאת קובץ; קרא רק טווחי שורות ממוקדים בקבצים גדולים (`package-lock.json`, `seedData.ts`, `theme.css`, `MechanixContext.tsx`, `aerospace-mobile.css`).
-- בצע diff מינימלי, הרץ פקודות עם פלט שקט, והחזר סיכום קצר (עד 6 שורות).
+- בצע diff מינימלי והרץ פקודות עם פלט שקט. פורמט הסיכום הסופי מוגדר בסעיף 4.
 - **מדיניות בדיקות מדורגת:**
-  - תיעוד ← `npx vitest run src/test/phase5.architectureAndDocs.test.tsx`
+  - תיעוד (`*.md` בלבד) ← `npx vitest run src/test/phase5.architectureAndDocs.test.tsx`
   - CSS (כולל `src/views/equipment.css`) ← `npx vitest run src/test/phase6.designTokens.test.tsx`
   - רכיב בודד ← `npx eslint <file>` + הטסט הספציפי + `npm run typecheck`
-  - לוגיקה / נתונים / הרשאות / הדפסה ← הטסט התואם ב-`src/test/`
-  - סיום משימה ← `npm run typecheck && npm run lint && npm test && npm run build`
+  - מיפוי טסטים ממוקד (`src/test/`):
+    - `domain` ← `phase2.businessLogic.test.tsx`
+    - `storage` ← `phase3.persistenceAndData.test.tsx`
+    - `seedData.ts` ← `seedData.integrity.test.ts`
+    - `auth` ← `phase10.authAndBackend.test.tsx`
+    - הדפסה ← `phase9.printDocuments.test.tsx`
+    - פונקציונליות / קוקפיט / מוכנות ← `phase4.functionalFixes.test.tsx` / `phase7.desktopRefinement.test.tsx` / `phase11.pilotReadiness.test.tsx`
+  - לפני PR בשינויי קוד / שינויים מרובי קבצים ← `npm run typecheck && npm run lint && npm test && npm run build`
 
 ---
 
 ## 4. סנכרון אוטומטי וקישור תצוגה מקדימה
 
 - **בתחילת כל משימה:** בצע `git fetch origin` ופתח ענף ייעודי מ־`origin/main` העדכני (אין לעבוד ישירות על `main`).
-- **בסוף כל משימה** (לאחר שהבדיקות המדורגות עוברות): בצע `commit`, דחוף לענף ופתח PR ל־`main` (ללא `merge` וללא `deploy` ידני).
+- **בסוף כל משימה:** בשינויי קוד הרץ בדיקה מלאה (`npm run typecheck && npm run lint && npm test && npm run build`), ובשינויי תיעוד בלבד (`*.md`) הרץ רק `npx vitest run src/test/phase5.architectureAndDocs.test.tsx`. לאחר שהבדיקות עוברות בצע `commit`, דחוף לענף ופתח PR ל־`main` (ללא `merge` וללא `deploy` ידני).
 - **קישור לצפייה בסיכום** (רק בשינויי קוד/ממשק; דלג בשינויי `*.md` בלבד):
   1. אחרי פתיחת ה־PR, משוך את קישור התצוגה המקדימה (Preview URL) האמיתי מהבדיקות או התגובות של ה־PR (לדוגמה דרך `gh pr view --comments` ו־`gh pr checks` — אם הבנייה עדיין רצה, המתן עד ~90 שניות ובדוק שוב).
   2. רק אם לא נוצר Preview URL חיצוני, השתמש בקישור Preview חשוף של הסביבה (אם קיים). אל תציג קישור `localhost:3000` מת במצב Remote — ציין במפורש אם אין קישור חיצוני זמין.
