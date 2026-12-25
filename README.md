@@ -11,7 +11,7 @@
 - **React** 18.3 + **TypeScript** 5.6 (`strict: true`) + **Vite** 6
 - **Icons:** `lucide-react` (ללא ספריות UI חיצוניות כבדות)
 - **בדיקות ואיכות:** Vitest 5, Testing Library, jsdom, ESLint 10 (Flat Config)
-- **כיווניות ושפה:** עברית מלאה (`lang="he" dir="rtl"`) עם תמיכה ב־Light Mode (Cyber White LED) ו־Dark Mode (Matte Graphite)
+- **כיווניות ושפה:** עברית מלאה (`lang="he" dir="rtl"`) עם תמיכה ב־Dark Mode (Matte Graphite, ברירת מחדל) וב־Light Mode (Cyber White LED)
 
 ---
 
@@ -60,7 +60,7 @@ src/
 
 - [`AGENTS.md`](./AGENTS.md) — כללי עבודה מחייבים, 10 ההחלטות העסקיות ומגבלות פיתוח.
 - [`ARCHITECTURE_AND_DATA.md`](./ARCHITECTURE_AND_DATA.md) — ארכיטקטורה, מודל ישויות SSOT, שכבת האחסון ורשימת הציוד ללא תזמון. בנתוני האתחול יש שני פריטים לעומת 13 בהנחיות. שני האוטוקלבים במרפאת השיניים יישארו ללא תזמון בשלב זה. יתר הפער ממתין לבירור.
-- [`DESIGN_TOKENS.md`](./DESIGN_TOKENS.md) — מערכת העיצוב (Cyber White LED / Matte Graphite), טוקנים, RTL/BiDi ועקרונות תצוגה.
+- [`DESIGN_TOKENS.md`](./DESIGN_TOKENS.md) — מפרט העיצוב המחייב, טוקנים סמנטיים ב־OKLCH, מצבי theme, צבעי תדירות, RTL/BiDi והדפסה.
 
 ---
 

@@ -313,7 +313,7 @@ export const ScheduleView: React.FC = () => {
                         </button>
                       </td>
                       <td data-label="סוג">
-                        <span className="pill">
+                        <span className="pill external-pill" data-external={s.type === 'external' ? 'true' : 'false'}>
                           <span className={`dot ${s.type === 'external' ? 'dot-ext' : 'dot-info'}`} />
                           {s.type === 'external' ? 'גורם חוץ' : 'פנימי'}
                         </span>

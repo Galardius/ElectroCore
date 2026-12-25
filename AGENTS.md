@@ -54,6 +54,16 @@
 - **שכבת אחסון:** העדפות UI (`theme`, `currentUserId`) נשמרות תחת מפתח נפרד (`mechanix_2_ui_prefs_v1`) כדי ששינוי ערכת נושא בלשונית אחת לא ידרוס נתוני תחזוקה בלשונית אחרת.
 - **אימות ובדיקות:** לפי המדיניות המדורגת בסעיף 3 — בדיקה מדורגת לשינוי נקודתי, ובדיקה מלאה (`npm run typecheck && npm run lint && npm test && npm run build`) לפני פתיחת PR בשינויי קוד/מרובי קבצים.
 
+## 2.1 כללי עיצוב מחייבים
+
+- `DESIGN_TOKENS.md` הוא מקור האמת לשפה החזותית; הטוקנים ממומשים ב־`src/styles/theme.css` ומחוברים לערכת העיצוב הקיימת דרך aliases.
+- אין להכניס צבעי HEX/RGB/HSL/OKLCH לרכיבי React. השתמשו בטוקנים סמנטיים (`--background`, `--foreground`, `--card`, `--primary`, `--destructive`, `--warning`, `--success`, `--info`, `--border`, `--input`, `--ring`) ובטוקני תדירות רק בלוח הטיפולים.
+- שמרו צבעי success/warning/destructive למשמעות תפעולית. צבעי חודשי/רבעוני/שנתי/גורם חוץ נפרדים, מותרים רק לסיווג טיפול בלוח ולא לקישוטים.
+- הממשק מתחיל בכהה ומכבד בחירת theme שמורה ב־`mechanix_2_ui_prefs_v1`. אין לשנות את מפתח ההעדפות או להוסיף מערכת theme מקבילה.
+- השפה היא Matte Graphite / Cyber White LED ו־hairline: כרטיסים עם קו דק, צל מינימלי, ללא זוהר/גרדיאנט דקורטיבי. לא להוסיף תלויות Tailwind/shadcn או קובץ `components.json`; הפרויקט משתמש ב־React/CSS רגיל.
+- CSS חדש משתמש במאפיינים לוגיים (`margin-inline`, `padding-inline`, `inset-inline-*`, `border-inline-*`, `text-align: start/end`). קודים/תאריכים משתמשים ב־`.mech-code` או alias `.mono` עם `tabular-nums`, `direction:ltr`, ו־`unicode-bidi:isolate`.
+- כבדו `prefers-reduced-motion`, מגבלת אפקט כבד אחד למסך, והדפסה A4 נקייה מ־theme כהה, צללים, אנימציה ו־`.no-print`.
+
 ---
 
 ## 3. עבודה חסכונית בטוקנים ובדיקות מדורגות

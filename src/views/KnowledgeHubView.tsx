@@ -81,7 +81,7 @@ export const KnowledgeHubView: React.FC = () => {
                     width="170"
                     height="145"
                     rx="18"
-                    fill={phase.temp >= 130 ? 'rgba(255, 109, 0, 0.14)' : phase.pressure < 0 ? 'rgba(0, 127, 255, 0.12)' : 'var(--surface)'}
+                    fill={phase.temp >= 130 ? 'var(--status-warn-surface)' : phase.pressure < 0 ? 'var(--status-info-surface)' : 'var(--surface)'}
                     stroke={phase.temp >= 130 ? 'var(--status-warn)' : 'var(--led-start)'}
                     strokeWidth="3"
                   />
@@ -201,7 +201,7 @@ export const KnowledgeHubView: React.FC = () => {
             <>
               <div className="diagram">
                 <svg role="img" aria-label={model.title} viewBox="0 0 560 210" style={{ width: '100%', height: 'auto', display: 'block' }}>
-                  <rect x="20" y="55" width="130" height="100" rx="14" fill="rgba(255, 109, 0, 0.12)" stroke="var(--status-warn)" strokeWidth="2.5" />
+                  <rect x="20" y="55" width="130" height="100" rx="14" fill="var(--status-warn-surface)" stroke="var(--status-warn)" strokeWidth="2.5" />
                   <text x="85" y="96" textAnchor="middle" fill="var(--text)" fontSize="13" fontWeight="700">מחליף חום</text>
                   <text x="85" y="120" textAnchor="middle" fill="var(--status-warn-text)" fontSize="16" fontFamily="monospace" fontWeight="800" direction="ltr" unicodeBidi="bidi-override">60.5°C</text>
 

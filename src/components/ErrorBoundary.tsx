@@ -43,8 +43,8 @@ export class ErrorBoundary extends React.Component<
           display: 'grid',
           placeItems: 'center',
           padding: 24,
-          background: 'var(--bg, #eef2f7)',
-          color: 'var(--text, #0f172a)',
+          background: 'var(--background)',
+          color: 'var(--foreground)',
         }}
       >
         <div
@@ -57,16 +57,16 @@ export class ErrorBoundary extends React.Component<
             display: 'flex',
             flexDirection: 'column',
             gap: 14,
-            borderRight: '4px solid var(--status-err, #ef4444)',
+            borderInlineStart: '4px solid var(--destructive)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <AlertTriangle size={24} color="var(--status-err, #ef4444)" />
+            <AlertTriangle size={24} color="var(--destructive)" />
             <h1 style={{ fontSize: '1.15rem', fontWeight: 700, margin: 0 }}>
               אירעה שגיאה בלתי צפויה במערכת
             </h1>
           </div>
-          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary, #475569)', margin: 0 }}>
+          <p style={{ fontSize: '0.88rem', color: 'var(--muted-foreground)', margin: 0 }}>
             הנתונים המקומיים שלך לא נמחקו. ניתן לנסות לשחזר את התצוגה או לרענן את העמוד.
           </p>
           {this.state.errorMessage && (

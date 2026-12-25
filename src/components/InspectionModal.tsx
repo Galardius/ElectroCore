@@ -85,7 +85,7 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
     ctx.moveTo(x, y);
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#007FFF';
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--led').trim();
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -166,10 +166,10 @@ const InspectionModalInner: React.FC<InnerProps> = ({ session, eq, tpl }) => {
       >
         {/* Print-only A4 Institutional Banner */}
         <div className="print-only print-doc-banner">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #0f172a', paddingBottom: 8, marginBottom: 10 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid var(--foreground)', paddingBottom: 8, marginBottom: 10 }}>
             <div>
               <div style={{ fontWeight: 800, fontSize: '1.05rem' }}>המרכז הרפואי ברזילי · מחלקת אחזקה אלקטרו-מכנית</div>
-              <div style={{ fontSize: '0.8rem', color: '#334155' }}>MECHANIX · טופס ביקורת ותחזוקה מונעת (A4)</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--muted-foreground)' }}>MECHANIX · טופס ביקורת ותחזוקה מונעת (A4)</div>
             </div>
             <div className="mono" style={{ fontSize: '0.8rem', textAlign: 'left' }}>
               <div>{eq.eq_id}</div>

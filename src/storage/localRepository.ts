@@ -101,7 +101,7 @@ export function loadUiPrefs(defaultUserId = 'u-shimon'): UiPrefsState {
       const parsed = JSON.parse(raw) as Partial<UiPrefsState>;
       return {
         currentUserId: typeof parsed.currentUserId === 'string' ? parsed.currentUserId : '',
-        theme: parsed.theme === 'dark' ? 'dark' : 'light',
+        theme: parsed.theme === 'light' ? 'light' : 'dark',
       };
     }
     // Backwards-compatibility: migrate theme/user from v1 domain key if present
@@ -110,13 +110,13 @@ export function loadUiPrefs(defaultUserId = 'u-shimon'): UiPrefsState {
       const legacy = JSON.parse(legacyRaw) as Partial<UiPrefsState>;
       return {
         currentUserId: typeof legacy.currentUserId === 'string' ? legacy.currentUserId : defaultUserId,
-        theme: legacy.theme === 'dark' ? 'dark' : 'light',
+        theme: legacy.theme === 'light' ? 'light' : 'dark',
       };
     }
   } catch {
-    return { currentUserId: '', theme: 'light' };
+    return { currentUserId: '', theme: 'dark' };
   }
-  return { currentUserId: defaultUserId, theme: 'light' };
+  return { currentUserId: defaultUserId, theme: 'dark' };
 }
 
 export function saveUiPrefs(prefs: UiPrefsState): void {

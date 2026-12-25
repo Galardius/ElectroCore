@@ -3,7 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#007fff" />
+    <meta name="theme-color" content="#17191e" />
+    <script>
+      (() => {
+        let theme = 'dark';
+        try {
+          const prefs = localStorage.getItem('mechanix_2_ui_prefs_v1');
+          const legacy = localStorage.getItem('mechanix_2_ssot_v1');
+          const saved = prefs ? JSON.parse(prefs) : legacy ? JSON.parse(legacy) : null;
+          if (saved?.theme === 'light' || saved?.theme === 'dark') theme = saved.theme;
+        } catch {
+          // Use the documented dark default when browser storage is unavailable or invalid.
+        }
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute(
+          'content',
+          theme === 'dark' ? '#17191e' : '#fafbfc'
+        );
+      })();
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />

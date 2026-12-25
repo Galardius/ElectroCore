@@ -3,17 +3,27 @@ import { describe, expect, it } from 'vitest';
 import App from '../App';
 
 describe('Phase 6 — Design System & Tokens', () => {
-  it('applies Cyber White LED (light) by default and toggles to Matte Graphite (dark) cleanly', () => {
+  it('starts in Matte Graphite by default and toggles to Cyber White cleanly', () => {
     render(<App />);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-
-    fireEvent.click(screen.getByTitle('עבור למצב כהה'));
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+
+    fireEvent.click(screen.getByTitle('עבור למצב בהיר'));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
 
     // Theme persists in dedicated UI prefs key without touching domain storage
     const prefsRaw = localStorage.getItem('mechanix_2_ui_prefs_v1');
     expect(prefsRaw).toBeTruthy();
-    expect(JSON.parse(prefsRaw!).theme).toBe('dark');
+    expect(JSON.parse(prefsRaw!).theme).toBe('light');
+  });
+
+  it('honors a previously saved light theme on initial load', () => {
+    localStorage.setItem('mechanix_2_ui_prefs_v1', JSON.stringify({
+      currentUserId: 'u-shimon',
+      theme: 'light',
+    }));
+
+    render(<App />);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 
   it('renders core ceramic design system surface and action classes across the shell', () => {

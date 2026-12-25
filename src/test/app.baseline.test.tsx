@@ -28,13 +28,13 @@ describe('MECHANIX Baseline UI & Workflows', () => {
 
   it('toggles between light and dark themes and updates data-theme on documentElement', () => {
     render(<App />);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-
-    fireEvent.click(screen.getByTitle('עבור למצב כהה'));
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 
     fireEvent.click(screen.getByTitle('עבור למצב בהיר'));
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+
+    fireEvent.click(screen.getByTitle('עבור למצב כהה'));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 
   it('switches active user and reflects role change in dashboard', () => {
