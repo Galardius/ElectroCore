@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDialogPanel } from './components/useDialogPanel';
+import { useIsMobileConsole } from './components/useIsMobileConsole';
 import {
   Bell,
   BookOpen,
@@ -176,8 +177,11 @@ const MechanixShell: React.FC = () => {
     }
   };
 
+  const isMobileConsole = useIsMobileConsole(mobilePreview);
+  const isAeroMobileHome = activeView === 'home' && isMobileConsole;
+
   return (
-    <div className={`app-shell ${mobilePreview ? 'mobile-frame' : ''}`}>
+    <div className={`app-shell ${mobilePreview ? 'mobile-frame' : ''} ${isAeroMobileHome ? 'aero-mobile-home-active' : ''}`}>
       {/* Sticky Header */}
       <header className="app-header no-print">
         <div className="app-header-inner">
