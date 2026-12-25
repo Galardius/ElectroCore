@@ -1,4 +1,4 @@
-# ARCHITECTURE_AND_DATA.md — ארכיטקטורה ומודל נתונים (MECHANIX 2.0)
+# ARCHITECTURE_AND_DATA.md — ארכיטקטורה ומודל נתונים (MECHANIX)
 
 ---
 
