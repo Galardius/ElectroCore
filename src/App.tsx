@@ -351,14 +351,16 @@ const MechanixShell: React.FC = () => {
         ))}
         <button
           type="button"
-          className="mobile-nav-btn"
+          className="mobile-nav-btn mobile-nav-qr"
           aria-label="איתור מהיר לפי QR או ברקוד"
           onClick={() => {
             setMobileMoreOpen(false);
             setQrOpen(true);
           }}
         >
-          <QrCode size={19} color="var(--led-start)" />
+          <span className="mobile-nav-qr-orb" aria-hidden="true">
+            <QrCode size={19} />
+          </span>
           <span>QR</span>
         </button>
         <button

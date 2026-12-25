@@ -10,9 +10,15 @@ import {
   QrCode,
   ShieldCheck,
   Users,
+  Wrench,
 } from 'lucide-react';
-import { MetricCard, SegmentedControl } from '../components/ViewControls';
 import { RadialGauge } from '../components/RadialGauge';
+import {
+  CircleButton,
+  IconWell,
+  NeuCard,
+  SegmentedPill,
+} from '../components/ui/neumorphic';
 import { diffDaysIso } from '../domain/clock';
 import { canAssignSchedule } from '../domain/permissions';
 import { useMechanix } from '../store/MechanixContext';
@@ -62,8 +68,9 @@ export const HomeView: React.FC = () => {
         <h1>מרכז שליטה</h1>
         <time className="mono" dateTime={todayIso}>{todayIso}</time>
       </div>
+
       {/* Mobile Quick Field Action Bar */}
-      <div className="qr-fab-mobile" style={{ gap: 8, width: '100%' }}>
+      <div className="qr-fab-mobile" style={{ gap: 8, width: '100%', alignItems: 'center' }}>
         <button className="btn-led" style={{ flex: 1 }} onClick={() => setQrOpen(true)}>
           <QrCode size={17} />
           סריקת תג QR
@@ -74,12 +81,16 @@ export const HomeView: React.FC = () => {
           style={{ textDecoration: 'none', padding: '9px 13px' }}
           title="טלפון תורן / מוקד 106"
         >
-          <Phone size={16} color="var(--led-start)" />
+          <Phone size={16} color="var(--led-text)" />
           <span className="mono">4507</span>
         </a>
-        <button className="btn-tactile" onClick={() => setActiveView('departments')} title="אלפון מחלקות" aria-label="אלפון מחלקות">
-          <Building2 size={16} />
-        </button>
+        <CircleButton
+          aria-label="אלפון מחלקות"
+          title="אלפון מחלקות"
+          onClick={() => setActiveView('departments')}
+        >
+          <Building2 size={17} />
+        </CircleButton>
       </div>
 
       {/* Overdue Lock & Open Defects Enforcement Banner */}
@@ -87,8 +98,8 @@ export const HomeView: React.FC = () => {
         <div
           className="card-sm overview-alert"
           style={{
-            padding: '10px 14px',
-            borderRight: '3px solid var(--status-err)',
+            padding: '12px 16px',
+            borderInlineStart: '4px solid var(--status-err)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -96,9 +107,9 @@ export const HomeView: React.FC = () => {
             gap: 10,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Lock size={17} color="var(--status-err)" />
-            <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Lock size={18} color="var(--status-err)" />
+            <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
               {overdueAlerts.length > 0 && `${overdueAlerts.length} חריגות נעולות`}
               {overdueAlerts.length > 0 && openDefectAlerts.length > 0 && ' · '}
               {openDefectAlerts.length > 0 && `${openDefectAlerts.length} ליקויים פתוחים`}
@@ -110,65 +121,149 @@ export const HomeView: React.FC = () => {
         </div>
       )}
 
-      {/* Desktop KPI Telemetry Row */}
-      <div className="grid-kpi overview-metrics">
-        <div className="card availability">
-          <div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>זמינות ציוד</div>
+      {/* Sculpted Hero Dial + 2×2 Telemetry Grid */}
+      <div className="overview-hero">
+        <NeuCard className="overview-dial-card card">
+          <RadialGauge percent={availabilityPct} size={136} label="זמינות" />
+          <div className="overview-dial-meta">
+            <span className="overview-dial-kicker">זמינות ציוד</span>
             <div className="mono metric-value">
-              {activeEqCount}/{equipment.length}<span className="compact-percent"> · {availabilityPct}%</span>
+              {activeEqCount}/{equipment.length}
             </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-              {downOrMaint.length === 1 ? 'פריט 1 בטיפול/תקלה' : `${downOrMaint.length} בטיפול/תקלה`}
-            </div>
+            <p className="overview-dial-sub">
+              {downOrMaint.length === 0
+                ? 'כלל הציוד כשיר ופעיל'
+                : downOrMaint.length === 1
+                  ? 'פריט 1 בטיפול או תקלה'
+                  : `${downOrMaint.length} פריטים בטיפול או תקלה`}
+            </p>
+            <button
+              type="button"
+              className="btn-tactile"
+              onClick={() => setActiveView('equipment')}
+            >
+              לכרטיסי ציוד
+            </button>
           </div>
-          <RadialGauge percent={availabilityPct} size={52} />
+        </NeuCard>
+
+        <div className="overview-grid-2x2">
+          <NeuCard
+            variant="sm"
+            radius="md"
+            className="overview-tile"
+            onClick={() => setBellOpen(true)}
+          >
+            <div className="overview-tile-top">
+              <span className="overview-tile-label">חריגות נעולות</span>
+              <IconWell size="md">
+                <Lock
+                  size={18}
+                  color={overdueAlerts.length > 0 ? 'var(--status-err)' : 'var(--status-ok)'}
+                />
+              </IconWell>
+            </div>
+            <span
+              className="mono metric-value"
+              data-tone={overdueAlerts.length ? 'err' : 'ok'}
+            >
+              {overdueAlerts.length}
+            </span>
+            <span className="metric-detail">
+              {overdueAlerts.length > 0 ? 'ממתינות לביצוע' : 'הכול בזמן'}
+            </span>
+          </NeuCard>
+
+          <NeuCard
+            variant="sm"
+            radius="md"
+            className="overview-tile"
+            onClick={() => setActiveView('inspections')}
+          >
+            <div className="overview-tile-top">
+              <span className="overview-tile-label">ארכיון ביקורות</span>
+              <IconWell size="md">
+                <FileCheck2 size={18} />
+              </IconWell>
+            </div>
+            <span className="mono metric-value">{records.length}</span>
+            <span className="metric-detail">חתומות ומתויקות</span>
+          </NeuCard>
+
+          <NeuCard
+            variant="sm"
+            radius="md"
+            className="overview-tile"
+            onClick={() => setActiveView('vendors')}
+          >
+            <div className="overview-tile-top">
+              <span className="overview-tile-label">ספקים בתוקף</span>
+              <IconWell size="md">
+                <ShieldCheck size={18} color="var(--status-ok)" />
+              </IconWell>
+            </div>
+            <span className="mono metric-value">
+              {validVendorsCount}/{vendors.length}
+            </span>
+            <span className="metric-detail">אישורי {todayIso.slice(0, 4)}</span>
+          </NeuCard>
+
+          <NeuCard
+            variant="sm"
+            radius="md"
+            className="overview-tile"
+            onClick={() => setActiveView('equipment')}
+          >
+            <div className="overview-tile-top">
+              <span className="overview-tile-label">בטיפול / תקלה</span>
+              <IconWell size="md">
+                <Wrench
+                  size={18}
+                  color={downOrMaint.length > 0 ? 'var(--status-warn)' : 'var(--status-ok)'}
+                />
+              </IconWell>
+            </div>
+            <span
+              className="mono metric-value"
+              data-tone={downOrMaint.length === 0 ? 'ok' : undefined}
+            >
+              {downOrMaint.length}
+            </span>
+            <span className="metric-detail">
+              {downOrMaint.length === 0 ? 'כל הציוד תקין' : 'דורשים מעקב'}
+            </span>
+          </NeuCard>
         </div>
-        <MetricCard
-          title="חריגות נעולות"
-          value={overdueAlerts.length}
-          detail={overdueAlerts.length > 0 ? 'ממתינות לביצוע' : 'הכול בזמן'}
-          tone={overdueAlerts.length ? 'err' : 'ok'}
-          icon={<Lock size={16} color={overdueAlerts.length > 0 ? 'var(--status-err)' : 'var(--status-ok)'} />}
-          onClick={() => setBellOpen(true)}
-        />
-        <MetricCard
-          title="ארכיון ביקורות"
-          value={records.length}
-          detail="חתומות ומתויקות"
-          icon={<FileCheck2 size={16} color="var(--led-start)" />}
-          onClick={() => setActiveView('inspections')}
-        />
-        <MetricCard
-          title="ספקים בתוקף"
-          value={<>{validVendorsCount}/{vendors.length}</>}
-          detail={<>אישורי {todayIso.slice(0, 4)}</>}
-          icon={<ShieldCheck size={16} color="var(--status-ok)" />}
-          onClick={() => setActiveView('vendors')}
-        />
       </div>
 
       {/* Main Split: Task-Focused Schedule + Equipment Status / Manager Panel */}
       <div className="grid-2 overview-layout">
         {/* Task-Focused Home Panel (Today / Week / Month) */}
-        <section className="card" style={{ padding: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
-            <h2 style={{ fontSize: '1.02rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 7 }}>
-              <Calendar size={17} color="var(--led-start)" />
-              משימות וטיפולים מתוכננים
+        <NeuCard as="section" className="overview-panel card">
+          <div className="overview-panel-head">
+            <h2 className="overview-panel-title">
+              <IconWell size="md">
+                <Calendar size={18} />
+              </IconWell>
+              <span>משימות וטיפולים מתוכננים</span>
             </h2>
-            <SegmentedControl label="טווח משימות" value={range} onChange={setRange}
+            <SegmentedPill<RangeKey>
+              className="recessed"
+              mode="group"
+              aria-label="טווח משימות"
+              value={range}
+              onChange={setRange}
               options={[
-                { id: 'today', label: 'היום' },
-                { id: 'week', label: 'השבוע' },
-                { id: 'month', label: 'החודש' },
+                { value: 'today', label: 'היום' },
+                { value: 'week', label: 'השבוע' },
+                { value: 'month', label: 'החודש' },
               ]}
             />
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="overview-list">
             {filteredTasks.length === 0 ? (
-              <div className="recessed" style={{ padding: 16, textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+              <div className="recessed overview-empty">
                 אין משימות פתוחות לטווח הנבחר.
               </div>
             ) : (
@@ -180,36 +275,31 @@ export const HomeView: React.FC = () => {
                   <div
                     key={t.sched_id}
                     className="overview-row"
-                    style={{
-                      padding: '10px 12px',
-                      borderRight: isOverdue ? '3px solid var(--status-err)' : t.type === 'external' ? '3px solid var(--status-ext)' : '3px solid var(--led-start)',
-                    }}
+                    data-accent={isOverdue ? 'err' : t.type === 'external' ? 'ext' : 'info'}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <div className="overview-row-top">
+                      <div className="overview-row-pills">
                         <span className="pill" data-tone={isOverdue ? 'err' : t.delta === 0 ? 'warn' : 'info'}>
                           <span className={`dot ${isOverdue ? 'dot-err' : t.delta === 0 ? 'dot-warn' : t.type === 'external' ? 'dot-ext' : 'dot-info'}`} />
                           {isOverdue ? `חריגה ${Math.abs(t.delta)} ימים` : t.delta === 0 ? 'היום' : `בעוד ${t.delta} ימים`}
                         </span>
                         <span className="pill">{t.type === 'external' ? 'גורם חוץ' : 'פנימי'}</span>
                       </div>
-                      <span className="mono" style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                        {t.next_due_date}
-                      </span>
+                      <span className="mono overview-row-date">{t.next_due_date}</span>
                     </div>
 
-                    <div style={{ fontWeight: 700, marginTop: 6, fontSize: '0.9rem' }}>{t.title}</div>
+                    <div className="overview-row-title">{t.title}</div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
-                      <button className="entity-link" style={{ fontSize: '0.8rem', padding: 0 }} onClick={() => openEquipment(t.eq_id)}>
+                    <div className="overview-row-footer">
+                      <button className="entity-link" style={{ fontSize: '0.82rem', padding: 0 }} onClick={() => openEquipment(t.eq_id)}>
                         {eq?.name || t.eq_id}
                       </button>
 
-                      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      <div className="overview-row-actions">
                         {canAssignSchedule(currentUser.role) ? (
                           <select
                             className="input-recessed"
-                            style={{ width: 118, padding: '5px 8px', fontSize: '0.78rem' }}
+                            style={{ width: 122, padding: '5px 8px', fontSize: '0.78rem' }}
                             value={t.assigned_to}
                             onChange={(e) => reassignSchedule(t.sched_id, e.target.value)}
                             title="שיבוץ טכנאי (מנהל תחום)"
@@ -247,34 +337,25 @@ export const HomeView: React.FC = () => {
               })
             )}
           </div>
-        </section>
+        </NeuCard>
 
-        {/* Right Column: Live Breakdown / Maintenance + Team Dispatch */}
+        {/* Secondary Column: Live Breakdown / Maintenance + Team Dispatch */}
         <div className="view-stack">
-          {/* Breakdown / Attention Equipment */}
-          <section className="card" style={{ padding: 16 }}>
-            <h2 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
-              <AlertTriangle size={17} color="var(--status-warn)" />
-              בטיפול / תקלה ({downOrMaint.length})
+          <NeuCard as="section" className="overview-panel card">
+            <h2 className="overview-panel-title" style={{ marginBottom: 12 }}>
+              <IconWell size="md">
+                <AlertTriangle size={18} color="var(--status-warn)" />
+              </IconWell>
+              <span>בטיפול / תקלה ({downOrMaint.length})</span>
             </h2>
             {downOrMaint.length === 0 ? (
-              <div className="recessed" style={{ padding: 12, color: 'var(--status-ok-text)', fontSize: '0.84rem' }}>
+              <div className="recessed overview-empty" style={{ color: 'var(--status-ok-text)' }}>
                 כל הציוד תקין
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="overview-list">
                 {downOrMaint.map((eq) => (
-                  <div
-                    key={eq.eq_id}
-                    className="overview-row"
-                    style={{
-                      padding: '10px 12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 10,
-                    }}
-                  >
+                  <div key={eq.eq_id} className="overview-row overview-row-eq">
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                         <span className={`dot ${eq.status === 'down' ? 'dot-err pulse-dot' : 'dot-warn'}`} />
@@ -282,7 +363,7 @@ export const HomeView: React.FC = () => {
                           {eq.name}
                         </button>
                       </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                      <div className="overview-row-note">
                         {eq.location} {eq.notes ? `· ${eq.notes}` : ''}
                       </div>
                     </div>
@@ -291,50 +372,35 @@ export const HomeView: React.FC = () => {
                 ))}
               </div>
             )}
-          </section>
+          </NeuCard>
 
-          {/* Team Workload & Manager Dispatch */}
-          <section className="card" style={{ padding: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 6 }}>
-              <h2 style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 7 }}>
-                <Users size={17} color="var(--led-start)" />
-                עומס צוות
+          <NeuCard as="section" className="overview-panel card">
+            <div className="overview-panel-head">
+              <h2 className="overview-panel-title">
+                <IconWell size="md">
+                  <Users size={18} />
+                </IconWell>
+                <span>עומס צוות</span>
               </h2>
               <span className="pill">
-                {currentUser.role === 'admin' ? 'מצב מנהל מערכת (שיבוץ פעיל)' : canAssignSchedule(currentUser.role) ? 'מצב מנהל תחום (שיבוץ פעיל)' : `מחובר כ-${currentUser.name}`}
+                {currentUser.role === 'admin'
+                  ? 'מצב מנהל מערכת (שיבוץ פעיל)'
+                  : canAssignSchedule(currentUser.role)
+                    ? 'מצב מנהל תחום (שיבוץ פעיל)'
+                    : `מחובר כ-${currentUser.name}`}
               </span>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="overview-list">
               {users.map((u) => {
                 const count = schedules.filter((s) => s.assigned_to === u.user_id).length;
                 const doneCount = records.filter((r) => r.performed_by === u.user_id).length;
                 return (
-                  <div
-                    key={u.user_id}
-                    className="overview-person"
-                    style={{
-                      padding: '10px 13px',
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 10,
-                    }}
-                  >
+                  <div key={u.user_id} className="overview-person">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <div
-                        style={{
-                          width: 34,
-                          height: 34,
-                          borderRadius: '50%',
-                          background: u.role === 'manager' ? 'linear-gradient(135deg, var(--led-cta-start), var(--led-cta-end))' : 'var(--surface)',
-                          color: u.role === 'manager' ? '#fff' : 'var(--text)',
-                          border: '1px solid var(--border)',
-                          display: 'grid',
-                          placeItems: 'center',
-                          fontWeight: 700,
-                        }}
+                        className="overview-avatar"
+                        data-manager={u.role === 'manager' ? 'true' : undefined}
                       >
                         {u.initial}
                       </div>
@@ -343,22 +409,28 @@ export const HomeView: React.FC = () => {
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{u.title}</div>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                    <div className="overview-row-actions">
                       <span className="pill">
                         <strong className="mono">{count}</strong> משובצות
                       </span>
                       <span className="pill">
                         <strong className="mono">{doneCount}</strong> בארכיון
                       </span>
-                      <a href={`tel:${u.phone}`} className="btn-tactile" style={{ padding: '5px 8px', textDecoration: 'none' }} title={u.phone}>
-                        <Phone size={13} />
+                      <a
+                        href={`tel:${u.phone}`}
+                        className="neu-circle-btn"
+                        style={{ width: 38, height: 38, minWidth: 38, minHeight: 38, textDecoration: 'none' }}
+                        aria-label={`התקשר אל ${u.name}`}
+                        title={u.phone}
+                      >
+                        <Phone size={15} />
                       </a>
                     </div>
                   </div>
                 );
               })}
             </div>
-          </section>
+          </NeuCard>
         </div>
       </div>
     </div>

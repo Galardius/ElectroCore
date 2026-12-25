@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useDialogPanel } from '../components/useDialogPanel';
 import { AlertCircle, Calendar, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ClipboardCheck, X } from 'lucide-react';
 import { Notice, SegmentedControl } from '../components/ViewControls';
+import { CircleButton } from '../components/ui/neumorphic';
 import { canAssignSchedule, canRescheduleTask } from '../domain/permissions';
 import { getUnscheduledEquipmentReport } from '../domain/unscheduledReport';
 import { useMechanix } from '../store/MechanixContext';
@@ -100,19 +101,19 @@ export const ScheduleView: React.FC = () => {
       {/* Toolbar */}
       <div className="schedule-heading">
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <Calendar size={20} color="var(--led-start)" />
+          <Calendar size={20} color="var(--led-text)" />
           <h1>לוח טיפולים משולב</h1>
-          <div style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-            <button className="btn-tactile" style={{ padding: '6px 9px' }} onClick={() => moveMonth(-1)} aria-label="חודש קודם">
-              <ChevronRight size={16} />
-            </button>
+          <div style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+            <CircleButton onClick={() => moveMonth(-1)} aria-label="חודש קודם">
+              <ChevronRight size={17} />
+            </CircleButton>
             <span style={{ fontWeight: 700, minWidth: 104, textAlign: 'center' }}>
               {MONTHS_HE[month]} <span className="mono">{year}</span>
             </span>
-            <button className="btn-tactile" style={{ padding: '6px 9px' }} onClick={() => moveMonth(1)} aria-label="חודש הבא">
-              <ChevronLeft size={16} />
-            </button>
-            <button className="btn-tactile" style={{ padding: '6px 10px', fontSize: '0.78rem' }} onClick={jumpToToday}>
+            <CircleButton onClick={() => moveMonth(1)} aria-label="חודש הבא">
+              <ChevronLeft size={17} />
+            </CircleButton>
+            <button className="btn-tactile" style={{ padding: '8px 14px', fontSize: '0.8rem' }} onClick={jumpToToday}>
               היום
             </button>
           </div>

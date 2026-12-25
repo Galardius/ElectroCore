@@ -73,7 +73,7 @@ export const FaultsView: React.FC = () => {
                 {f.parts && f.parts.length > 0 && (
                   <div className="fault-parts">
                     <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <Package size={13} color="var(--led-start)" />
+                      <Package size={13} color="var(--led-text)" />
                       חלקי חילוף:
                     </div>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -97,7 +97,7 @@ export const FaultsView: React.FC = () => {
                   {vendor &&
                     (dialable ? (
                       <a href={toTelHref(vendor.phone)} className="btn-tactile" style={{ textDecoration: 'none', padding: '5px 10px', fontSize: '0.78rem' }}>
-                        <Phone size={13} color="var(--led-start)" />
+                        <Phone size={13} color="var(--led-text)" />
                         הסלמה: {vendor.name.split(' ')[0]}
                       </a>
                     ) : (
