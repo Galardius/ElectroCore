@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../App';
 
-describe('MECHANIX 2.0 Baseline UI & Workflows', () => {
+describe('MECHANIX Baseline UI & Workflows', () => {
   it('renders the application shell and switches cleanly across all 8 desktop views', () => {
     render(<App />);
     expect(screen.getByText('MECHANIX')).toBeInTheDocument();
